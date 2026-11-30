@@ -11,3 +11,5 @@
 /.venv/
 /calibration_image_sample_data_20x128x128x3_float32.npy
 /Notebooks/calibration_image_sample_data_20x128x128x3_float32.npy
+.ipynb_checkpoints/
+__pycache__/

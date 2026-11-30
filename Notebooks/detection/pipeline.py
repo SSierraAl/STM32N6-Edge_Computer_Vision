@@ -20,13 +20,18 @@ from time import perf_counter
 from model_adapter import Artifact, TrainingContext, TrainingResult, ground_truth_boxes, prepare_image
 
 SPLITS = ("train", "val", "test")
+# A quantized output grid rarely contains 1.0 exactly; accept and clip that overshoot.
+SCORE_TOLERANCE = 0.05
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+# optimizer=auto would pick AdamW with lr0 = 0.01 / (4 + nc), too small for a new head.
+NEW_HEAD_TRAINING = {"optimizer": "AdamW", "lr0": 0.001, "momentum": 0.9, "warmup_bias_lr": 0.0}
 MODELS = {
-    "yolov8n": ("yolov8n.pt", "COCO-pretrained YOLOv8n detection checkpoint"),
-    "yolo11n": ("yolo11n.pt", "COCO-pretrained YOLO11n detection checkpoint"),
+    "yolov8n": ("yolov8n.pt", "COCO-pretrained YOLOv8n detection checkpoint", {}),
+    "yolo11n": ("yolo11n.pt", "COCO-pretrained YOLO11n detection checkpoint", {}),
     "mobilenetv3-large": (
         str(Path(__file__).with_name("mobilenetv3-large.yaml").resolve()),
         "ImageNet-pretrained MobileNetV3-Large backbone with a newly initialized detection head",
+        NEW_HEAD_TRAINING,
     ),
 }
 
@@ -255,10 +260,11 @@ def evaluate(artifact, samples, names, size, directory):
         output = np.asarray(raw, dtype=np.float32)
         if output.ndim != 2 or output.shape[1] != 6 or not np.isfinite(output).all():
             raise ValueError(f"{artifact.path}: expected finite N×6 detections for {sample['image']}")
-        if (np.any(output[:, 4] < 0) or np.any(output[:, 4] > 1)
+        if (np.any(output[:, 4] < -SCORE_TOLERANCE) or np.any(output[:, 4] > 1 + SCORE_TOLERANCE)
                 or np.any(output[:, 5] != np.floor(output[:, 5]))
                 or np.any(output[:, 5] < 0) or np.any(output[:, 5] >= len(names))):
             raise ValueError(f"{artifact.path}: expected scores in [0, 1] and valid class IDs")
+        output[:, 4] = output[:, 4].clip(0, 1)
         output = output[output[:, 4] >= 0.001]
         output = output[np.argsort(-output[:, 4], kind="stable")[:300]]
         # Clip boxes to the image itself because the square input includes padding.
@@ -325,11 +331,12 @@ def yolo_predictor(path):
 def train_ultralytics(name, context, data, calibration_data):
     from ultralytics import YOLO
 
-    source, initialization = MODELS[name]
+    source, initialization, training = MODELS[name]
     model = YOLO(source, task="detect")
     model.train(data=str(data), imgsz=context.size, epochs=context.epochs,
                 batch=context.batch, workers=0, seed=context.seed, deterministic=True,
-                device=context.device, project=str(context.output), name="training", plots=True)
+                device=context.device, project=str(context.output), name="training", plots=True,
+                **training)
     best = Path(model.trainer.best).resolve()
     if not best.is_file():
         raise FileNotFoundError(best)
