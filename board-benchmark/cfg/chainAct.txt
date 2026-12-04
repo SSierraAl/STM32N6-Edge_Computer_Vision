@@ -1,0 +1,4 @@
+ft_relu6_split_percentile work/ft_relu6_256_split_Percentile_qdq.onnx 256
+ft_silu_split_percentile work/ft_silu_256_split_Percentile_qdq.onnx 256
+ft_silu_split_minmax_silu6 work/ft_silu_256_split_MinMax_silu6_qdq.onnx 256
+ft_relu6_split_minmax work/ft_relu6_256_split_MinMax_qdq.onnx 256

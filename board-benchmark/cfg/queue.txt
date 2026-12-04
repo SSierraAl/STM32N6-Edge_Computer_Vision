@@ -1,0 +1,5 @@
+EVAL=ip102eval N=100 bash tools/run_chain.sh cfg/chainIP.txt
+N=100 bash tools/run_variant.sh v8n_ul_stedgeai work/yolov8n_256_ulstedgeai_qdq.onnx 100 256
+bash tools/validate_target.sh split_percentile work/yolov8n_256_split_Percentile_qdq.onnx 10
+N=100 bash tools/run_chain.sh cfg/chainF.txt
+N=100 bash tools/run_chain.sh cfg/chainE.txt

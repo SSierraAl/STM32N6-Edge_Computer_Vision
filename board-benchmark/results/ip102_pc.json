@@ -1,0 +1,75 @@
+{
+ "set": "IP102 test split, 500 evenly sampled images",
+ "results": {
+  "fp32": {
+   "desc": "FP32 reference",
+   "n_images": 500,
+   "mAP50-95": 0.2791,
+   "mAP50": 0.4244,
+   "P_maxF1": 0.5087,
+   "R_maxF1": 0.4248,
+   "P@0.25": 0.5111,
+   "R@0.25": 0.6274
+  },
+  "calib_MinMax": {
+   "desc": "COCO calibration images, MinMax",
+   "n_images": 500,
+   "mAP50-95": 0.2508,
+   "mAP50": 0.3921,
+   "P_maxF1": 0.5175,
+   "R_maxF1": 0.3818,
+   "P@0.25": 0.5058,
+   "R@0.25": 0.5966
+  },
+  "calib_Percentile": {
+   "desc": "COCO calibration images, Percentile",
+   "n_images": 500,
+   "mAP50-95": 0.2675,
+   "mAP50": 0.4097,
+   "P_maxF1": 0.4333,
+   "R_maxF1": 0.4504,
+   "P@0.25": 0.4951,
+   "R@0.25": 0.6068
+  },
+  "calib_Entropy": {
+   "desc": "COCO calibration images, Entropy",
+   "n_images": 500,
+   "mAP50-95": 0.2673,
+   "mAP50": 0.4098,
+   "P_maxF1": 0.4377,
+   "R_maxF1": 0.4475,
+   "P@0.25": 0.5168,
+   "R@0.25": 0.6034
+  },
+  "ip102calib_MinMax": {
+   "desc": "insect calibration images, MinMax",
+   "n_images": 500,
+   "mAP50-95": 0.2719,
+   "mAP50": 0.4194,
+   "P_maxF1": 0.5096,
+   "R_maxF1": 0.3828,
+   "P@0.25": 0.4883,
+   "R@0.25": 0.6068
+  },
+  "ip102calib_Percentile": {
+   "desc": "insect calibration images, Percentile",
+   "n_images": 500,
+   "mAP50-95": 0.2829,
+   "mAP50": 0.4337,
+   "P_maxF1": 0.4046,
+   "R_maxF1": 0.4918,
+   "P@0.25": 0.5042,
+   "R@0.25": 0.6137
+  },
+  "ip102calib_Entropy": {
+   "desc": "insect calibration images, Entropy",
+   "n_images": 500,
+   "mAP50-95": 0.2667,
+   "mAP50": 0.4169,
+   "P_maxF1": 0.475,
+   "R_maxF1": 0.4019,
+   "P@0.25": 0.487,
+   "R@0.25": 0.6103
+  }
+ }
+}

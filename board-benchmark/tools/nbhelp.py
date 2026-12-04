@@ -1,0 +1,125 @@
+"""Small helpers for the notebooks: read the collected numbers in board-benchmark/results and show them as tables and plain charts."""
+from pathlib import Path
+import json, re, collections, subprocess, sys
+import pandas as pd
+BB = Path(__file__).resolve().parents[1]; RES = BB/"results"
+BLUE, ORANGE, INK, MUTED, SURFACE, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#fcfcfb", "#e6e5e1"
+def _j(name): p = RES/name; return json.loads(p.read_text()) if p.exists() else None
+
+def refresh():
+    """re-read the board results from variants/ when that folder is present (it is not part of the repository)"""
+    if (BB/"variants").exists():
+        rows = [json.loads(p.read_text()) for p in sorted((BB/"variants").glob("*/result.json"))]; (RES/"board_results.json").write_text(json.dumps(rows, indent=1))
+    return len(_j("board_results.json") or [])
+
+def board(rows):
+    """table of board measurements. rows: list of (variant name, readable label)"""
+    R = {r["name"]: r for r in (_j("board_results.json") or [])}; out = []
+    for v, label in rows:
+        r = R.get(v)
+        if r is None: out.append({"variant": label, **{k: "" for k in ("ms per image", "mAP50-95", "mAP50", "precision@0.25", "recall@0.25", "flash MB", "RAM KiB", "CPU steps", "images")}, "status": "not measured yet"}); continue
+        out.append({"variant": label, "ms per image": round(r["ms"], 2), "mAP50-95": round(r["mAP50-95"], 3), "mAP50": round(r["mAP50"], 3), "precision@0.25": round(r["P@0.25"], 2),
+                    "recall@0.25": round(r["R@0.25"], 2), "flash MB": round(r["flash_weights"] / 1e6, 2), "RAM KiB": round(r["ram_activations"] / 1024), "CPU steps": r["sw_epochs"], "images": r["n"], "status": "measured"})
+    return pd.DataFrame(out, dtype=object).set_index("variant")
+
+def measured(table):
+    """rows of a board table that have numbers, as label -> row"""
+    return {k: r for k, r in table.iterrows() if r["status"] == "measured"}
+
+def all_board():
+    R = _j("board_results.json") or []
+    d = pd.DataFrame([{"variant": r["name"], "ms per image": round(r["ms"], 2), "mAP50-95": round(r["mAP50-95"], 3), "flash MB": round(r["flash_weights"] / 1e6, 2), "RAM KiB": round(r["ram_activations"] / 1024),
+                       "CPU steps": r["sw_epochs"], "images": r["n"]} for r in R])
+    return d.sort_values("mAP50-95", ascending=False).set_index("variant") if len(d) else d
+
+def fp32_ref(key="yolov8n_256"):
+    r = (_j("fp32_reference.json") or {}).get("results", {}).get(key); return r["mAP50-95"] if r else None
+
+def pc(keys):
+    """table of PC measurements (200 held-out COCO images). keys from results/pc_results.json"""
+    R = (_j("pc_results.json") or {}).get("results", {}); ref = R.get("fp32", {}).get("mAP50-95"); out = []
+    for k in keys:
+        r = R.get(k)
+        if r is None: out.append({"variant": k, **{c: "" for c in ("mAP50-95", "loss vs FP32 (points)", "mAP50", "precision@0.25", "recall@0.25")}, "status": "not measured yet"}); continue
+        out.append({"variant": r["desc"], "mAP50-95": round(r["mAP50-95"], 3), "loss vs FP32 (points)": round((ref - r["mAP50-95"]) * 100, 1) if ref else "", "mAP50": round(r["mAP50"], 3),
+                    "precision@0.25": round(r["P@0.25"], 2), "recall@0.25": round(r["R@0.25"], 2), "status": "measured"})
+    return pd.DataFrame(out, dtype=object).set_index("variant")
+
+def ip102():
+    R = (_j("ip102_pc.json") or {}).get("results", {}); ref = R.get("fp32", {}).get("mAP50-95")
+    d = pd.DataFrame([{"variant": r["desc"], "mAP50-95": round(r["mAP50-95"], 3), "loss vs FP32 (points)": round((ref - r["mAP50-95"]) * 100, 1), "mAP50": round(r["mAP50"], 3)} for r in R.values()])
+    return d.set_index("variant") if len(d) else d
+
+def intervals():
+    d = pd.DataFrame([{"comparison": f'{r["a"]}  minus  {r["b"]}', "difference (points)": round(r["diff"] * 100, 1), "95 % interval": f'{r["lo"] * 100:+.1f} to {r["hi"] * 100:+.1f}',
+                       "verdict": "confirmed" if r["lo"] > 0 or r["hi"] < 0 else "not confirmed", "images": r["n"]} for r in (_j("bootstrap.json") or [])])
+    return d.set_index("comparison") if len(d) else d
+
+def decomposition(tag):
+    d = _j(f"yolov8n_256_split_decompose_{tag}.json")
+    if d is None: return pd.DataFrame()
+    lab = {"FP32": "FP32 (nothing quantized)", "W8A32": "only weights in 8 bit", "W32A8": "only activations in 8 bit", "W8A8": "both in 8 bit (the real INT8 model)"}; ref = d["stages"]["FP32"]["mAP50-95"]
+    return pd.DataFrame([{"stage": lab[k], "mAP50-95": round(v["mAP50-95"], 3), "loss vs FP32 (points)": round((ref - v["mAP50-95"]) * 100, 1), "box output error %": round(v["box"], 1), "class output error %": round(v["cls"], 1)}
+                         for k, v in d["stages"].items()]).set_index("stage")
+
+def _kind(t):
+    if t == "images": return "input image"
+    if "/conv/Conv" in t or re.search(r"cv[23]\.\d/cv[23]\.\d\.2/Conv", t): return "conv output before SiLU"
+    if "/act/Mul" in t: return "SiLU output"
+    if "Concat" in t: return "Concat output"
+    if "Slice" in t: return "Slice output"
+    return "other"
+def _stage(t):
+    m = re.match(r"/model\.(\d+)", t); i = int(m.group(1)) if m else -1
+    return "stem (layers 0-2)" if i <= 2 else "backbone (3-9)" if i <= 9 else "neck (10-21)" if i <= 21 else "head (22)"
+
+def sensitivity(tag, top=10):
+    d = _j(f"yolov8n_256_split_decompose_{tag}.json")
+    if d is None: return pd.DataFrame()
+    return pd.DataFrame([{"tensor": e["tensor"], "kind": _kind(e["tensor"]), "box error %": round(e["box"], 2), "class error %": round(e["cls"], 2)} for e in d["activations"][:top]]).set_index("tensor")
+
+def shares(tags=("MinMax", "PercentileSilu6"), by="kind"):
+    """share of the summed single-tensor error per kind of tensor or per part of the network, in percent"""
+    cols = {}
+    for tag in tags:
+        d = _j(f"yolov8n_256_split_decompose_{tag}.json")
+        if d is None: continue
+        c = collections.defaultdict(float)
+        for e in d["activations"]: c[(_kind if by == "kind" else _stage)(e["tensor"])] += e["box"] + e["cls"]
+        tot = sum(c.values()); cols[tag] = {k: round(v / tot * 100) for k, v in c.items()}
+    return pd.DataFrame(cols).fillna(0).astype(int).sort_values(list(cols)[0], ascending=False) if cols else pd.DataFrame()
+
+def _style(ax):
+    for s in ("top", "right", "left"): ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(GRID); ax.tick_params(colors=MUTED, length=0); ax.set_facecolor(SURFACE); ax.figure.set_facecolor(SURFACE)
+    ax.xaxis.label.set_color(MUTED); ax.yaxis.label.set_color(MUTED); ax.title.set_color(INK)
+
+def barh(values, title, xlabel, fmt="{:.1f}", ref=None, ref_label=None, start=0):
+    """horizontal bars, one series, value written at the end of each bar. values: dict label -> number (first on top)"""
+    import matplotlib.pyplot as plt
+    labels = list(values)[::-1]; v = [values[k] for k in labels]; fig, ax = plt.subplots(figsize=(8.5, 0.42 * len(v) + 1.1)); ax.barh(labels, v, color=BLUE, height=0.55)
+    for i, x in enumerate(v): ax.text(x, i, fmt.format(x) + "  ", va="center", ha="right", color="#ffffff", fontsize=9)     # value inside the bar end, so it never collides with the reference line
+    if ref is not None: ax.axvline(ref, color=MUTED, lw=1, ls=(0, (3, 3))); ax.text(ref, len(v) - 0.35, " " + (ref_label or ""), color=MUTED, fontsize=9, va="bottom")
+    ax.set_title(title, loc="left", fontsize=11); ax.set_xlabel(xlabel); ax.set_xlim(start, max(v + [ref or 0]) + (max(v + [ref or 0]) - start) * 0.15); ax.xaxis.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True); _style(ax); plt.show()
+
+def scatter(points, title, xlabel, ylabel, ref=None, ref_label=None):
+    """one dot per variant with its name next to it. points: dict label -> (x, y)"""
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(8.5, 4.6)); xs = [p[0] for p in points.values()]; ys = [p[1] for p in points.values()]
+    ax.scatter(xs, ys, s=46, color=BLUE, edgecolor=SURFACE, linewidth=2, zorder=3)
+    for k, (x, y) in points.items(): ax.annotate(k, (x, y), xytext=(6, 4), textcoords="offset points", fontsize=8.5, color=INK)
+    if ref is not None: ax.axhline(ref, color=MUTED, lw=1, ls=(0, (3, 3))); ax.text(min(xs), ref, " " + (ref_label or ""), color=MUTED, fontsize=9, va="bottom")
+    ax.set_title(title, loc="left", fontsize=11); ax.set_xlabel(xlabel); ax.set_ylabel(ylabel); ax.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True); _style(ax); plt.show()
+
+def act_compare():
+    """SiLU against ReLU6 after identical fine-tuning, PC, the 100 board test images (results/act_compare_pc.json)"""
+    R = _j("act_compare_pc.json") or {}; out = []
+    for act in ("silu", "relu6"):
+        f = R.get(f"ft_{act}_256_full")
+        if f is None: continue
+        row = {"activation": "SiLU" if act == "silu" else "ReLU6", "FP32": round(f["mAP50-95"], 3)}
+        for k, label in (("split_MinMax", "INT8 MinMax"), ("split_Percentile", "INT8 Percentile"), ("split_MinMax_silu6", "INT8 MinMax + SiLU bound")):
+            r = R.get(f"ft_{act}_256_{k}_qdq")
+            row[label] = f'{r["mAP50-95"]:.3f} ({(r["mAP50-95"] - f["mAP50-95"]) * 100:+.1f})' if r else "–"
+        out.append(row)
+    return pd.DataFrame(out).set_index("activation") if out else pd.DataFrame()

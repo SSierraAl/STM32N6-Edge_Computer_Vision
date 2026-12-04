@@ -1,0 +1,65 @@
+[
+ {
+  "a": "v8n_qdq_split",
+  "b": "v8n_tflite_pertensor",
+  "diff": 0.0091,
+  "lo": -0.0018,
+  "hi": 0.031,
+  "sd": 0.0086,
+  "n": 100
+ },
+ {
+  "a": "v8n_tflite_perchannel",
+  "b": "v8n_tflite_pertensor",
+  "diff": 0.004,
+  "lo": -0.0069,
+  "hi": 0.021,
+  "sd": 0.0067,
+  "n": 100
+ },
+ {
+  "a": "v8n_qdq_decodefloat",
+  "b": "v8n_qdq_minmax",
+  "diff": 0.0122,
+  "lo": 0.0046,
+  "hi": 0.0238,
+  "sd": 0.0047,
+  "n": 100
+ },
+ {
+  "a": "v8n_split_percentile",
+  "b": "v8n_qdq_split",
+  "diff": 0.0036,
+  "lo": -0.0109,
+  "hi": 0.0179,
+  "sd": 0.008,
+  "n": 100
+ },
+ {
+  "a": "v8n_split_taac",
+  "b": "v8n_qdq_split",
+  "diff": 0.0075,
+  "lo": -0.0082,
+  "hi": 0.0206,
+  "sd": 0.0077,
+  "n": 100
+ },
+ {
+  "a": "v8n_split_taac",
+  "b": "v8n_tflite_pertensor",
+  "diff": 0.0166,
+  "lo": 0.0067,
+  "hi": 0.0367,
+  "sd": 0.0075,
+  "n": 100
+ },
+ {
+  "a": "v8n_qdq_split_expsoftmax",
+  "b": "v8n_qdq_split",
+  "diff": -0.0076,
+  "lo": -0.0137,
+  "hi": -0.0007,
+  "sd": 0.0033,
+  "n": 100
+ }
+]

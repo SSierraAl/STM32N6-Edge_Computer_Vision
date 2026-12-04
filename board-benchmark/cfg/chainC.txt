@@ -1,0 +1,17 @@
+v8n_split_entropy work/yolov8n_256_split_Entropy_qdq.onnx 256
+v8n_qdq_split_expsoftmax work/yolov8n_256_split_MinMax_qdq.onnx 256 nucleo-O3-sm
+v8n_qdq_entropy work/yolov8n_256_full_Entropy_qdq.onnx 256
+v8n_qdq_minmax_expsoftmax work/yolov8n_256_full_MinMax_qdq.onnx 256 nucleo-O3-sm
+v8n_qdq_split_w8a16box work/yolov8n_256_split_w8a16box_qdq.onnx 256
+v8n_192_qdq_minmax work/yolov8n_192_full_MinMax_qdq.onnx 192
+v8n_192_qdq_split work/yolov8n_192_split_MinMax_qdq.onnx 192
+v8n_320_qdq_minmax work/yolov8n_320_full_MinMax_qdq.onnx 320
+v8n_320_qdq_split work/yolov8n_320_split_MinMax_qdq.onnx 320
+y11n_tflite_pertensor work/yolo11n_256_tflite_per-tensor.tflite 256
+y11n_tflite_perchannel work/yolo11n_256_tflite_per-channel.tflite 256
+y11n_qdq_minmax work/yolo11n_256_full_MinMax_qdq.onnx 256
+y11n_qdq_split work/yolo11n_256_split_MinMax_qdq.onnx 256
+v8n_qdq_headfloat work/yolov8n_256_full_MinMax_hf_qdq.onnx 256
+y11n_qdq_decodefloat work/yolo11n_256_full_MinMax_df_qdq.onnx 256
+v8n_split_percentile_silu6 work/yolov8n_256_split_Percentile_silu6_qdq.onnx 256
+v8n_split_minmax_silu6 work/yolov8n_256_split_MinMax_silu6_qdq.onnx 256

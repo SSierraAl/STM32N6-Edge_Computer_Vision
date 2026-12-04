@@ -1,0 +1,3 @@
+v8n_split_quark_adaquant_silu6 work/yolov8n_256_split_quark_adaquant_silu6_qdq.onnx 256
+v8n_split_qattop16_percentile work/yolov8n_256_split_qattop16_Percentile_qdq.onnx 256
+v8n_split_brecq_percentile_silu6 work/yolov8n_256_split_brecq_Percentile_silu6_qdq.onnx 256

@@ -1,0 +1,13 @@
+# Large or machine-specific files. Scripts (tools/), settings (cfg/) and collected numbers (results/) are kept.
+data/
+work/
+variants/
+logs/
+.bbvenv/
+.quarkvenv/
+.ulvenv/
+.ulcfg/
+ai_runner.log
+quantized_info.csv
+*.npy
+cfg/network.c.after_smoke

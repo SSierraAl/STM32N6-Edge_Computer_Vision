@@ -1,0 +1,4 @@
+ip102_split_coco_minmax work/ip102v8n_256_split_calib_MinMax_qdq.onnx 256
+ip102_split_ip102_minmax work/ip102v8n_256_split_ip102calib_MinMax_qdq.onnx 256
+ip102_split_ip102_percentile work/ip102v8n_256_split_ip102calib_Percentile_qdq.onnx 256
+ip102_split_coco_percentile work/ip102v8n_256_split_calib_Percentile_qdq.onnx 256

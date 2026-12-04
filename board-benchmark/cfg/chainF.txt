@@ -1,0 +1,3 @@
+v8n_dsplit_percentile_silu6_sig8 work/yolov8n_256d_split_Percentile_silu6_sig8_qdq.onnx 256
+v8n_dsplit_percentile_silu6_sig6 work/yolov8n_256d_split_Percentile_silu6_sig6_qdq.onnx 256
+v8n_dsplit_percentile work/yolov8n_256d_split_Percentile_qdq.onnx 256

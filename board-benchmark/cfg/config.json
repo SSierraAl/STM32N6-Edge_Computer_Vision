@@ -1,0 +1,9 @@
+{
+  "compiler_type": "gcc",
+  "gdb_server_path": "/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.stlink-gdb-server.macosaarch64_1.0.100.202604010938/tools/bin/",
+  "gcc_binary_path": "/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.macosaarch64_1.0.0.202602081740/tools/bin/",
+  "objcopy_binary_path": "/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.macosaarch64_1.0.0.202602081740/tools/bin/arm-none-eabi-objcopy",
+  "cubeProgrammerCLI_binary_path": "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/Resources/bin/STM32_Programmer_CLI",
+  "make_binary_path": "/usr/bin/make",
+  "cubeide_path": "/Applications/STM32CubeIDE.app/Contents/Eclipse"
+}
