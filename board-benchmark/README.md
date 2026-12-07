@@ -18,7 +18,7 @@ The files in `cfg/`:
 | `neural_art.json`, `nucleo.mpool` | Compiler profiles and the memory map of the board. All variants use `nucleo-O3`; `nucleo-O3-sm` adds `--expand-softmax` |
 | `config.json` | Paths of the ST tools for ST's `n6_loader.py`. Adjust them on another computer |
 | `chain*.txt` | Lists of variants for `run_chain.sh`, one measurement series each |
-| `queue.txt` | Commands for `queue.sh`. It still holds the queue of 3 Dec |
+| `queue.txt` | Commands for `queue.sh`, one per line |
 
 ## Measure one variant on the board
 
@@ -45,6 +45,17 @@ python tools/pcval.py work/q_final.onnx                                    # acc
 ```
 
 Use the project environment (`../.venv`) for these scripts.
+
+## Figures
+
+`tools/make_figures.py` draws the figures of the study from `results/`, `variants/` and the training runs and writes them to `docs/figures/` (PNG, kept in git, and PDF for print), together with `captions.md`. Notebook 04 shows the PNGs.
+
+```bash
+../.venv/bin/python tools/make_figures.py                   # all figures, about 90 s (bootstrap cached after the first run)
+../.venv/bin/python tools/make_figures.py fig_resolution    # only the named figures
+```
+
+`variants/`, `work/`, `../detection-runs/` and the `.pt` files are not in git. In a checkout without them, set `STM32N6_BB_DATA`, `STM32N6_RUNS` and `STM32N6_WEIGHTS` to the folders that hold them (see the docstring of the script).
 
 ## Things that cost us time
 

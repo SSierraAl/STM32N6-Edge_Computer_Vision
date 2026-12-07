@@ -3,10 +3,13 @@
 Every table function returns a pandas DataFrame; missing result files give empty tables or rows marked "not measured yet".
 """
 from pathlib import Path
-import json, re, collections, subprocess, sys
+import json, re, collections, subprocess, sys, os
 import pandas as pd
 BB = Path(__file__).resolve().parents[1]
 RES = BB/"results"
+# variants/ and work/ are not in git; in a checkout without them, STM32N6_BB_DATA points to the folder that holds them
+DATA = Path(os.environ.get("STM32N6_BB_DATA", BB)).expanduser()
+FIGS = BB.parent/"docs"/"figures"  # thesis figures, written by tools/make_figures.py
 # Chart colours: one blue series, grey for reference lines, labels and grid.
 BLUE, ORANGE, INK, MUTED, SURFACE, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#fcfcfb", "#e6e5e1"
 def _j(name):
@@ -15,9 +18,9 @@ def _j(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 def refresh():
-    """re-read the board results from variants/ when that folder is present (it is not part of the repository)"""
-    if (BB/"variants").exists():
-        rows = [json.loads(p.read_text()) for p in sorted((BB/"variants").glob("*/result.json"))]
+    """re-read the board results from variants/ when that folder is present (it is not part of the repository; see DATA)"""
+    if (DATA/"variants").exists():
+        rows = [json.loads(p.read_text()) for p in sorted((DATA/"variants").glob("*/result.json"))]
         (RES/"board_results.json").write_text(json.dumps(rows, indent=1))
     return len(_j("board_results.json") or [])
 
@@ -194,3 +197,14 @@ def act_compare():
             row[label] = f'{r["mAP50-95"]:.3f} ({(r["mAP50-95"] - f["mAP50-95"]) * 100:+.1f})' if r else "–"
         out.append(row)
     return pd.DataFrame(out).set_index("activation") if out else pd.DataFrame()
+
+def figure(name):
+    """Show the thesis figure docs/figures/<name>.png. A missing file is first generated with tools/make_figures.py, which needs the
+    board data (variants/ and work/, see DATA) and the training runs; without them a short note is printed instead of the figure."""
+    from IPython.display import Image
+    p = FIGS/f"{name}.png"
+    if not p.exists():
+        subprocess.run([sys.executable, str(BB/"tools"/"make_figures.py"), name], check=False)
+    if p.exists():
+        return Image(filename=str(p))
+    print(f"{p.name} is missing and could not be generated; see the docstring of board-benchmark/tools/make_figures.py")

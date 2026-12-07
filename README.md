@@ -8,7 +8,7 @@ This repository runs **YOLOv8n instance segmentation on the NUCLEO-N657X0-Q**. I
 | C execution and configuration reference | [Source walkthrough](Doc/Source-Walkthrough.md) |
 | Run the existing model on the board | [Run the bundled demo](#1-run-the-bundled-demo) |
 | Train on a custom dataset | [Notebook 01 — Train and quantize](Notebooks/01_Train_and_Quantize_STM32N6.ipynb) |
-| Compare bounding-box detectors | [Notebook 03 — Automated object detection](Notebooks/03_Automated_Object_Detection.ipynb) and [command-line guide](Notebooks/detection/README.md) |
+| Compare bounding-box detectors on the insect data set IP102 | [Notebook 03 — Architecture comparison on IP102](Notebooks/03_Automated_Object_Detection.ipynb) and [command-line guide](Notebooks/detection/README.md) |
 | Measure INT8 variants on the board | [Notebook 04 — INT8 board benchmark](Notebooks/04_INT8_Board_Benchmark_STM32N6.ipynb) and [board-benchmark guide](board-benchmark/README.md) |
 | Deploy one INT8 detector step by step and read time, memory and predictions from the board | [Notebook 05 — Deploy a detector on the NUCLEO-N6](Notebooks/05_Deploy_Detector_on_NUCLEO_N6.ipynb) |
 | Compile a custom model with ST Edge AI Core | [Notebook 02 — Compile and deploy](Notebooks/02_Compile_and_Deploy_NUCLEO_N6.ipynb) or [manual commands](#3-generate-the-model-files) |

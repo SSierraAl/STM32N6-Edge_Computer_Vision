@@ -1,6 +1,6 @@
 # Find insects with boxes
 
-Give the model an image. It draws a box around each insect it finds and tells you which class it belongs to. In [Notebook 03](../03_Automated_Object_Detection.ipynb), you can check the boxes, train models, and compare their results.
+Give the model an image. It draws a box around each insect it finds and tells you which class it belongs to. [Notebook 03](../03_Automated_Object_Detection.ipynb) compares YOLOv8n, YOLO11n and MobileNetV2 with the YOLOv8n neck on IP102: data set, training settings, learning curves, accuracy, size and time.
 
 ## Try a short run
 
