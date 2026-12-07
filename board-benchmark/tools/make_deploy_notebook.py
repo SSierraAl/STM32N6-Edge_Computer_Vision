@@ -23,7 +23,7 @@ The board runs ST's unmodified **NPU_Validation** firmware from ST Edge AI Core.
 
 | Setting | Effect |
 | --- | --- |
-| `RUN_ON_BOARD = False` (default) | No tool is started. Every output is read from the **recorded** board run in `board-benchmark/variants/v8n_split_percentile_silu6/` (3 Dec 2026). The per-epoch profile and the board-against-PC comparison come from the `stedgeai validate` run of 4 Dec 2026 for the same graph with plain Percentile calibration (section 6.3). Each output cell names its source. Without the data folders, for example in a fresh clone, the cells read the stored copy `board-benchmark/results/deploy_example_<variant>.json`. |
+| `RUN_ON_BOARD = False` (default) | No tool is started. Every output is read from the **recorded** board run in `board-benchmark/variants/v8n_split_percentile_silu6/`. The per-epoch profile and the board-against-PC comparison come from the `stedgeai validate` run for the same graph with plain Percentile calibration (section 6.3). Each output cell names its source. Without the data folders, for example in a fresh clone, the cells read the stored copy `board-benchmark/results/deploy_example_<variant>.json`. |
 | `RUN_ON_BOARD = True` | Every section executes its step: compile, flash, run the test images, profile per epoch, score. New files go to `board-benchmark/variants/deploy_<variant>/`. About 15 minutes with the board connected. |
 | `REBUILD_MODEL = True` | Sections 1 and 2 export and quantize the model again into `board-benchmark/work/deploy/`. |
 
@@ -442,7 +442,7 @@ md(r"""
 bash board-benchmark/tools/validate_target.sh <name> <model.onnx> 10
 ```
 
-The script compiles and loads the model again and writes `variants/_validate_<name>/validate.log`. In recorded mode the log of 4 Dec 2026 for `v8n_split_percentile` is used: the same graph with the same 107 epochs (identical epoch table in the report), calibrated without the SiLU bound, so only scales and zero points differ.
+The script compiles and loads the model again and writes `variants/_validate_<name>/validate.log`. In recorded mode the recorded log for `v8n_split_percentile` is used: the same graph with the same 107 epochs (identical epoch table in the report), calibrated without the SiLU bound, so only scales and zero points differ.
 """)
 code(r"""
 if RUN_ON_BOARD:
