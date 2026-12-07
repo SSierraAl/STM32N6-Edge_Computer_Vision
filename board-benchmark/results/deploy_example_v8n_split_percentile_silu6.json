@@ -1,0 +1,3581 @@
+{
+ "candidates": {
+  "v8n_tflite_perchannel": {
+   "name": "v8n_tflite_perchannel",
+   "opts": "",
+   "ms": 28.552953929901122,
+   "mAP50-95": 0.26213083342989396,
+   "mAP50": 0.4088258099775718,
+   "P@0.25": 0.6906474820143885,
+   "R@0.25": 0.2659279778393352,
+   "P_maxF1": 0.6325228970974331,
+   "R_maxF1": 0.3321505871296952,
+   "flash_weights": 3206705,
+   "ram_activations": 652288,
+   "epochs": 124,
+   "sw_epochs": 1,
+   "hybrid_epochs": 15,
+   "sw_ops": [
+    "Softmax"
+   ],
+   "n": 100,
+   "outputs": [
+    {
+     "name": "Transpose_577_out_0",
+     "type": "int8",
+     "shape": [
+      1,
+      84,
+      1344
+     ],
+     "scale": 0.0059765721671283245,
+     "zp": -119
+    }
+   ],
+   "inputs": [
+    {
+     "type": "uint8",
+     "shape": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "scale": 0.003921568859368563,
+     "zp": 0
+    }
+   ]
+  },
+  "v8n_split_percentile": {
+   "name": "v8n_split_percentile",
+   "opts": "",
+   "ms": 27.26777494430542,
+   "mAP50-95": 0.2707881079940128,
+   "mAP50": 0.4250013232007752,
+   "P@0.25": 0.6892857142857143,
+   "R@0.25": 0.2673130193905817,
+   "P_maxF1": 0.5965439460575651,
+   "R_maxF1": 0.38076864587935105,
+   "flash_weights": 3214673,
+   "ram_activations": 647168,
+   "epochs": 107,
+   "sw_epochs": 8,
+   "hybrid_epochs": 4,
+   "sw_ops": [
+    "DequantizeLinear",
+    "Div(float)",
+    "QuantizeLinear",
+    "Softmax",
+    "Sub(float)"
+   ],
+   "n": 100,
+   "outputs": [
+    {
+     "name": "Div_552_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Sub_548_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Quantize_529_out_0",
+     "type": "int8",
+     "shape": [
+      1,
+      80,
+      1344
+     ],
+     "scale": 0.003508250694721937,
+     "zp": -128
+    }
+   ],
+   "inputs": [
+    {
+     "type": "uint8",
+     "shape": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "scale": 0.003919653594493866,
+     "zp": 0
+    }
+   ]
+  },
+  "v8n_split_percentile_silu6": {
+   "name": "v8n_split_percentile_silu6",
+   "opts": "",
+   "ms": 27.258273372650148,
+   "mAP50-95": 0.2750986934889475,
+   "mAP50": 0.4326621471624481,
+   "P@0.25": 0.6931034482758621,
+   "R@0.25": 0.278393351800554,
+   "P_maxF1": 0.5641062938515407,
+   "R_maxF1": 0.38873156578725154,
+   "flash_weights": 3213745,
+   "ram_activations": 647168,
+   "epochs": 107,
+   "sw_epochs": 8,
+   "hybrid_epochs": 4,
+   "sw_ops": [
+    "DequantizeLinear",
+    "Div(float)",
+    "QuantizeLinear",
+    "Softmax",
+    "Sub(float)"
+   ],
+   "n": 100,
+   "outputs": [
+    {
+     "name": "Div_552_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Sub_548_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Quantize_529_out_0",
+     "type": "int8",
+     "shape": [
+      1,
+      80,
+      1344
+     ],
+     "scale": 0.003508250694721937,
+     "zp": -128
+    }
+   ],
+   "inputs": [
+    {
+     "type": "uint8",
+     "shape": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "scale": 0.003919653594493866,
+     "zp": 0
+    }
+   ]
+  },
+  "v8n_dsplit_percentile_silu6_sig8": {
+   "name": "v8n_dsplit_percentile_silu6_sig8",
+   "opts": "",
+   "ms": 27.320203056335448,
+   "mAP50-95": 0.2756898669362279,
+   "mAP50": 0.41809624189901917,
+   "P@0.25": 0.678082191780822,
+   "R@0.25": 0.2742382271468144,
+   "P_maxF1": 0.5615759323528223,
+   "R_maxF1": 0.3575817185879632,
+   "flash_weights": 3205713,
+   "ram_activations": 647168,
+   "epochs": 108,
+   "sw_epochs": 6,
+   "hybrid_epochs": 5,
+   "sw_ops": [
+    "DequantizeLinear",
+    "Div(float)",
+    "Softmax",
+    "Sub(float)"
+   ],
+   "n": 100,
+   "outputs": [
+    {
+     "name": "Div_527_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Sub_523_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Quantize_550_out_0",
+     "type": "int8",
+     "shape": [
+      1,
+      80,
+      1344
+     ],
+     "scale": 0.003508250694721937,
+     "zp": -128
+    }
+   ],
+   "inputs": [
+    {
+     "type": "uint8",
+     "shape": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "scale": 0.003919653594493866,
+     "zp": 0
+    }
+   ]
+  },
+  "v8n_dsplit_percentile_silu6_sig6": {
+   "name": "v8n_dsplit_percentile_silu6_sig6",
+   "opts": "",
+   "ms": 27.31720603942871,
+   "mAP50-95": 0.28202358934330946,
+   "mAP50": 0.4281936608908707,
+   "P@0.25": 0.696113074204947,
+   "R@0.25": 0.27285318559556787,
+   "P_maxF1": 0.5609089030775637,
+   "R_maxF1": 0.35447322203993825,
+   "flash_weights": 3205553,
+   "ram_activations": 647168,
+   "epochs": 108,
+   "sw_epochs": 6,
+   "hybrid_epochs": 5,
+   "sw_ops": [
+    "DequantizeLinear",
+    "Div(float)",
+    "Softmax",
+    "Sub(float)"
+   ],
+   "n": 100,
+   "outputs": [
+    {
+     "name": "Div_527_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Sub_523_out_0",
+     "type": "float32",
+     "shape": [
+      1,
+      2,
+      1344
+     ],
+     "scale": 0.0,
+     "zp": 0
+    },
+    {
+     "name": "Quantize_550_out_0",
+     "type": "int8",
+     "shape": [
+      1,
+      80,
+      1344
+     ],
+     "scale": 0.003508250694721937,
+     "zp": -128
+    }
+   ],
+   "inputs": [
+    {
+     "type": "uint8",
+     "shape": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "scale": 0.003919653594493866,
+     "zp": 0
+    }
+   ]
+  }
+ },
+ "onnx_fp32": {
+  "file": "yolov8n_256_split.onnx",
+  "MB": 12.71,
+  "opset": 17,
+  "inputs": [
+   {
+    "name": "images",
+    "shape": [
+     1,
+     3,
+     256,
+     256
+    ]
+   }
+  ],
+  "outputs": [
+   {
+    "name": "/model.22/Div_1_output_0",
+    "shape": [
+     1,
+     2,
+     1344
+    ]
+   },
+   {
+    "name": "/model.22/Sub_1_output_0",
+    "shape": [
+     1,
+     2,
+     1344
+    ]
+   },
+   {
+    "name": "/model.22/Sigmoid_output_0",
+    "shape": [
+     1,
+     80,
+     1344
+    ]
+   }
+  ],
+  "nodes": 240,
+  "ops": {
+   "Conv": 64,
+   "Sigmoid": 58,
+   "Mul": 58,
+   "Slice": 20,
+   "Concat": 17,
+   "Add": 8,
+   "Reshape": 5,
+   "MaxPool": 3,
+   "Resize": 2,
+   "Sub": 2,
+   "Transpose": 1,
+   "Softmax": 1,
+   "Div": 1
+  },
+  "initializer_types": {
+   "FLOAT": 132,
+   "INT64": 13
+  },
+  "int8_weight_tensors": 0,
+  "per_channel_weight_tensors": 0,
+  "int32_bias_tensors": 0,
+  "activation_quantizers": 0
+ },
+ "onnx_qdq": {
+  "file": "yolov8n_256_split_Percentile_silu6_qdq.onnx",
+  "MB": 3.52,
+  "opset": 17,
+  "inputs": [
+   {
+    "name": "images",
+    "shape": [
+     1,
+     3,
+     256,
+     256
+    ]
+   }
+  ],
+  "outputs": [
+   {
+    "name": "/model.22/Div_1_output_0",
+    "shape": [
+     1,
+     2,
+     1344
+    ]
+   },
+   {
+    "name": "/model.22/Sub_1_output_0",
+    "shape": [
+     1,
+     2,
+     1344
+    ]
+   },
+   {
+    "name": "/model.22/Sigmoid_output_0",
+    "shape": [
+     1,
+     80,
+     1344
+    ]
+   }
+  ],
+  "nodes": 847,
+  "ops": {
+   "DequantizeLinear": 368,
+   "QuantizeLinear": 239,
+   "Conv": 64,
+   "Sigmoid": 58,
+   "Mul": 58,
+   "Slice": 20,
+   "Concat": 17,
+   "Add": 8,
+   "Reshape": 5,
+   "MaxPool": 3,
+   "Resize": 2,
+   "Sub": 2,
+   "Transpose": 1,
+   "Softmax": 1,
+   "Div": 1
+  },
+  "initializer_types": {
+   "INT64": 13,
+   "FLOAT": 340,
+   "INT8": 340,
+   "INT32": 126
+  },
+  "int8_weight_tensors": 66,
+  "per_channel_weight_tensors": 63,
+  "int32_bias_tensors": 63,
+  "activation_quantizers": 239
+ },
+ "silu_bound": {
+  "activation_tensors": 239,
+  "changed": 56,
+  "rows": [
+   {
+    "tensor": "/model.0/conv/Conv_output_0",
+    "before": [
+     -41.031,
+     41.354,
+     0.323
+    ],
+    "after": [
+     -5.942,
+     41.411,
+     0.186
+    ]
+   },
+   {
+    "tensor": "/model.1/conv/Conv_output_0",
+    "before": [
+     -109.936,
+     109.077,
+     0.859
+    ],
+    "after": [
+     -5.867,
+     109.21,
+     0.451
+    ]
+   },
+   {
+    "tensor": "/model.2/cv1/conv/Conv_output_0",
+    "before": [
+     -69.433,
+     45.538,
+     0.451
+    ],
+    "after": [
+     -6.063,
+     45.474,
+     0.202
+    ]
+   },
+   {
+    "tensor": "/model.2/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -34.866,
+     33.525,
+     0.268
+    ],
+    "after": [
+     -6.045,
+     33.48,
+     0.155
+    ]
+   },
+   {
+    "tensor": "/model.2/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -32.842,
+     32.586,
+     0.257
+    ],
+    "after": [
+     -6.053,
+     32.533,
+     0.151
+    ]
+   },
+   {
+    "tensor": "/model.2/cv2/conv/Conv_output_0",
+    "before": [
+     -24.34,
+     15.193,
+     0.155
+    ],
+    "after": [
+     -5.984,
+     15.209,
+     0.083
+    ]
+   },
+   {
+    "tensor": "/model.3/conv/Conv_output_0",
+    "before": [
+     -8.474,
+     8.407,
+     0.066
+    ],
+    "after": [
+     -5.989,
+     8.418,
+     0.056
+    ]
+   },
+   {
+    "tensor": "/model.4/cv1/conv/Conv_output_0",
+    "before": [
+     -9.658,
+     9.287,
+     0.074
+    ],
+    "after": [
+     -5.995,
+     9.292,
+     0.06
+    ]
+   },
+   {
+    "tensor": "/model.4/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -6.298,
+     5.34,
+     0.046
+    ],
+    "after": [
+     -6.003,
+     5.336,
+     0.044
+    ]
+   },
+   {
+    "tensor": "/model.4/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -7.522,
+     6.081,
+     0.053
+    ],
+    "after": [
+     -6.017,
+     6.064,
+     0.047
+    ]
+   },
+   {
+    "tensor": "/model.4/m.1/cv1/conv/Conv_output_0",
+    "before": [
+     -6.663,
+     5.054,
+     0.046
+    ],
+    "after": [
+     -5.982,
+     5.072,
+     0.043
+    ]
+   },
+   {
+    "tensor": "/model.4/m.1/cv2/conv/Conv_output_0",
+    "before": [
+     -9.315,
+     9.242,
+     0.073
+    ],
+    "after": [
+     -5.977,
+     9.265,
+     0.06
+    ]
+   },
+   {
+    "tensor": "/model.4/cv2/conv/Conv_output_0",
+    "before": [
+     -7.847,
+     7.785,
+     0.061
+    ],
+    "after": [
+     -6.001,
+     7.785,
+     0.054
+    ]
+   },
+   {
+    "tensor": "/model.5/conv/Conv_output_0",
+    "before": [
+     -8.589,
+     7.635,
+     0.064
+    ],
+    "after": [
+     -5.989,
+     7.646,
+     0.053
+    ]
+   },
+   {
+    "tensor": "/model.6/cv1/conv/Conv_output_0",
+    "before": [
+     -9.889,
+     8.653,
+     0.073
+    ],
+    "after": [
+     -5.976,
+     8.677,
+     0.057
+    ]
+   },
+   {
+    "tensor": "/model.6/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -8.43,
+     6.816,
+     0.06
+    ],
+    "after": [
+     -5.981,
+     6.835,
+     0.05
+    ]
+   },
+   {
+    "tensor": "/model.6/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -7.328,
+     7.271,
+     0.057
+    ],
+    "after": [
+     -5.985,
+     7.286,
+     0.052
+    ]
+   },
+   {
+    "tensor": "/model.6/m.1/cv1/conv/Conv_output_0",
+    "before": [
+     -7.563,
+     7.504,
+     0.059
+    ],
+    "after": [
+     -5.984,
+     7.52,
+     0.053
+    ]
+   },
+   {
+    "tensor": "/model.6/m.1/cv2/conv/Conv_output_0",
+    "before": [
+     -13.717,
+     13.61,
+     0.107
+    ],
+    "after": [
+     -5.998,
+     13.612,
+     0.077
+    ]
+   },
+   {
+    "tensor": "/model.6/cv2/conv/Conv_output_0",
+    "before": [
+     -7.059,
+     7.004,
+     0.055
+    ],
+    "after": [
+     -6.018,
+     6.987,
+     0.051
+    ]
+   },
+   {
+    "tensor": "/model.7/conv/Conv_output_0",
+    "before": [
+     -8.028,
+     7.965,
+     0.063
+    ],
+    "after": [
+     -6.024,
+     7.941,
+     0.055
+    ]
+   },
+   {
+    "tensor": "/model.8/cv1/conv/Conv_output_0",
+    "before": [
+     -10.328,
+     10.247,
+     0.081
+    ],
+    "after": [
+     -5.989,
+     10.258,
+     0.064
+    ]
+   },
+   {
+    "tensor": "/model.8/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -10.82,
+     10.735,
+     0.085
+    ],
+    "after": [
+     -5.972,
+     10.763,
+     0.066
+    ]
+   },
+   {
+    "tensor": "/model.8/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -15.093,
+     14.975,
+     0.118
+    ],
+    "after": [
+     -6.005,
+     14.97,
+     0.082
+    ]
+   },
+   {
+    "tensor": "/model.8/cv2/conv/Conv_output_0",
+    "before": [
+     -11.062,
+     10.975,
+     0.086
+    ],
+    "after": [
+     -5.991,
+     10.984,
+     0.067
+    ]
+   },
+   {
+    "tensor": "/model.9/cv1/conv/Conv_output_0",
+    "before": [
+     -7.047,
+     6.992,
+     0.055
+    ],
+    "after": [
+     -6.012,
+     6.98,
+     0.051
+    ]
+   },
+   {
+    "tensor": "/model.9/cv2/conv/Conv_output_0",
+    "before": [
+     -8.479,
+     8.413,
+     0.066
+    ],
+    "after": [
+     -5.991,
+     8.422,
+     0.057
+    ]
+   },
+   {
+    "tensor": "/model.12/cv1/conv/Conv_output_0",
+    "before": [
+     -7.859,
+     7.798,
+     0.061
+    ],
+    "after": [
+     -6.006,
+     7.792,
+     0.054
+    ]
+   },
+   {
+    "tensor": "/model.12/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -9.572,
+     9.204,
+     0.074
+    ],
+    "after": [
+     -6.022,
+     9.182,
+     0.06
+    ]
+   },
+   {
+    "tensor": "/model.12/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -8.18,
+     8.116,
+     0.064
+    ],
+    "after": [
+     -5.979,
+     8.138,
+     0.055
+    ]
+   },
+   {
+    "tensor": "/model.12/cv2/conv/Conv_output_0",
+    "before": [
+     -9.069,
+     7.217,
+     0.064
+    ],
+    "after": [
+     -6.013,
+     7.205,
+     0.052
+    ]
+   },
+   {
+    "tensor": "/model.15/cv1/conv/Conv_output_0",
+    "before": [
+     -8.38,
+     6.058,
+     0.057
+    ],
+    "after": [
+     -6.006,
+     6.053,
+     0.047
+    ]
+   },
+   {
+    "tensor": "/model.15/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -7.002,
+     6.948,
+     0.055
+    ],
+    "after": [
+     -5.991,
+     6.956,
+     0.051
+    ]
+   },
+   {
+    "tensor": "/model.15/cv2/conv/Conv_output_0",
+    "before": [
+     -7.349,
+     7.292,
+     0.057
+    ],
+    "after": [
+     -5.994,
+     7.298,
+     0.052
+    ]
+   },
+   {
+    "tensor": "/model.16/conv/Conv_output_0",
+    "before": [
+     -7.667,
+     7.607,
+     0.06
+    ],
+    "after": [
+     -5.976,
+     7.631,
+     0.053
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.0/cv2.0.0/conv/Conv_output_0",
+    "before": [
+     -14.455,
+     8.727,
+     0.091
+    ],
+    "after": [
+     -6.006,
+     8.721,
+     0.058
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.0/cv3.0.0/conv/Conv_output_0",
+    "before": [
+     -10.182,
+     8.633,
+     0.074
+    ],
+    "after": [
+     -6.025,
+     8.608,
+     0.057
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.0/cv2.0.1/conv/Conv_output_0",
+    "before": [
+     -31.234,
+     34.59,
+     0.258
+    ],
+    "after": [
+     -6.049,
+     34.541,
+     0.159
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.0/cv3.0.1/conv/Conv_output_0",
+    "before": [
+     -61.856,
+     61.372,
+     0.483
+    ],
+    "after": [
+     -6.077,
+     61.296,
+     0.264
+    ]
+   },
+   {
+    "tensor": "/model.18/cv1/conv/Conv_output_0",
+    "before": [
+     -8.492,
+     8.426,
+     0.066
+    ],
+    "after": [
+     -5.997,
+     8.429,
+     0.057
+    ]
+   },
+   {
+    "tensor": "/model.18/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -8.104,
+     5.954,
+     0.055
+    ],
+    "after": [
+     -6.0,
+     5.953,
+     0.047
+    ]
+   },
+   {
+    "tensor": "/model.18/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -11.838,
+     11.746,
+     0.092
+    ],
+    "after": [
+     -5.985,
+     11.761,
+     0.07
+    ]
+   },
+   {
+    "tensor": "/model.18/cv2/conv/Conv_output_0",
+    "before": [
+     -12.81,
+     7.479,
+     0.08
+    ],
+    "after": [
+     -6.026,
+     7.453,
+     0.053
+    ]
+   },
+   {
+    "tensor": "/model.19/conv/Conv_output_0",
+    "before": [
+     -11.393,
+     11.483,
+     0.09
+    ],
+    "after": [
+     -6.033,
+     11.449,
+     0.069
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.1/cv2.1.0/conv/Conv_output_0",
+    "before": [
+     -15.355,
+     14.085,
+     0.115
+    ],
+    "after": [
+     -5.986,
+     14.099,
+     0.079
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.1/cv3.1.0/conv/Conv_output_0",
+    "before": [
+     -13.031,
+     9.122,
+     0.087
+    ],
+    "after": [
+     -5.989,
+     9.132,
+     0.059
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.1/cv2.1.1/conv/Conv_output_0",
+    "before": [
+     -33.417,
+     36.43,
+     0.274
+    ],
+    "after": [
+     -5.99,
+     36.44,
+     0.166
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.1/cv3.1.1/conv/Conv_output_0",
+    "before": [
+     -98.707,
+     97.936,
+     0.771
+    ],
+    "after": [
+     -6.114,
+     97.822,
+     0.408
+    ]
+   },
+   {
+    "tensor": "/model.21/cv1/conv/Conv_output_0",
+    "before": [
+     -10.985,
+     10.077,
+     0.083
+    ],
+    "after": [
+     -5.989,
+     10.087,
+     0.063
+    ]
+   },
+   {
+    "tensor": "/model.21/m.0/cv1/conv/Conv_output_0",
+    "before": [
+     -9.164,
+     8.406,
+     0.069
+    ],
+    "after": [
+     -5.988,
+     8.418,
+     0.056
+    ]
+   },
+   {
+    "tensor": "/model.21/m.0/cv2/conv/Conv_output_0",
+    "before": [
+     -11.808,
+     11.716,
+     0.092
+    ],
+    "after": [
+     -5.975,
+     11.741,
+     0.069
+    ]
+   },
+   {
+    "tensor": "/model.21/cv2/conv/Conv_output_0",
+    "before": [
+     -17.107,
+     11.219,
+     0.111
+    ],
+    "after": [
+     -6.01,
+     11.209,
+     0.068
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.2/cv2.2.0/conv/Conv_output_0",
+    "before": [
+     -14.369,
+     12.975,
+     0.107
+    ],
+    "after": [
+     -6.027,
+     12.948,
+     0.074
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.2/cv3.2.0/conv/Conv_output_0",
+    "before": [
+     -22.509,
+     9.557,
+     0.126
+    ],
+    "after": [
+     -5.979,
+     9.578,
+     0.061
+    ]
+   },
+   {
+    "tensor": "/model.22/cv2.2/cv2.2.1/conv/Conv_output_0",
+    "before": [
+     -21.7,
+     21.53,
+     0.17
+    ],
+    "after": [
+     -6.046,
+     21.485,
+     0.108
+    ]
+   },
+   {
+    "tensor": "/model.22/cv3.2/cv3.2.1/conv/Conv_output_0",
+    "before": [
+     -69.431,
+     69.978,
+     0.547
+    ],
+    "after": [
+     -5.959,
+     70.019,
+     0.298
+    ]
+   }
+  ]
+ },
+ "compiler": {
+  "tool": "ST Edge AI Core v4.0.1-20581 7ed50de05",
+  "model file": "board-benchmark/variants/v8n_split_percentile_silu6/model.onnx",
+  "type": "onnx",
+  "c_name": "network",
+  "compression": "lossless",
+  "options": "allocate-inputs, allocate-outputs, use-lite-runtime, use-st-ai",
+  "optimization": "balanced",
+  "target/series": "stm32n6npu",
+  "workspace dir": "board-benchmark/variants/v8n_split_percentile_silu6/st_ai_ws",
+  "output dir": "board-benchmark/variants/v8n_split_percentile_silu6/st_ai_output",
+  "model_fmt": "ss/ua per channel",
+  "model_name": "model",
+  "model_hash": "0xa1a3fe9239af864bb09110e761373ced",
+  "params #": "3,162,657 items (12.06 MiB)",
+  "input 1/1": "'Input_3_out_0', uint8(1x256x256x3), 192.00 KBytes, QLinear(0.003919654,0,uint8), activations",
+  "output 1/3": "'Div_552_out_0', f32(1x2x1344), 10.50 KBytes, activations",
+  "output 2/3": "'Sub_548_out_0', f32(1x2x1344), 10.50 KBytes, activations",
+  "output 3/3": "'Quantize_529_out_0', int8(1x80x1344), 105.00 KBytes, QLinear(0.003508251,-128,int8), activations",
+  "outputs (total)": "126.00 KBytes",
+  "macc": "702,075,904",
+  "weights (ro)": "3,213,745 B (3.06 MiB) (1 segment) / -9,436,883(-74.6%) vs float model",
+  "activations (rw)": "647,168 B (632.00 KiB) (2 segments) *",
+  "ram (total)": "647,168 B (632.00 KiB) = 647,168 + 0 + 0"
+ },
+ "files": [
+  {
+   "file": "LICENSE.txt",
+   "bytes": 10648,
+   "purpose": "Licence of the generated code"
+  },
+  {
+   "file": "model_OE_3_3_1.onnx",
+   "bytes": 12769012,
+   "purpose": "Graph after the ST Edge AI front end; input of the Neural-ART compiler (atonn)"
+  },
+  {
+   "file": "model_OE_3_3_1_Q.json",
+   "bytes": 1216343,
+   "purpose": "Quantization parameters of that graph; second input of atonn"
+  },
+  {
+   "file": "network.c",
+   "bytes": 2286140,
+   "purpose": "Configuration of the model for the Neural-ART runtime (ll_ATON): one block per epoch with the NPU unit settings, the calls of software kernels for SW and hybrid epochs, and the buffer addresses"
+  },
+  {
+   "file": "network.h",
+   "bytes": 1975,
+   "purpose": "Minimal interface: number, size and alignment of the input and output buffers"
+  },
+  {
+   "file": "network_atonbuf.xSPI2.hex",
+   "bytes": 9039554,
+   "purpose": "The same data as Intel HEX with base address 0x71000000. Written by n6_loader.py before flashing, not by the compiler"
+  },
+  {
+   "file": "network_atonbuf.xSPI2.raw",
+   "bytes": 3213745,
+   "purpose": "Memory initializer of the external flash pool (octoFlash on xSPI2): all weights and constants"
+  },
+  {
+   "file": "network_c_info.json",
+   "bytes": 1754285,
+   "purpose": "Machine-readable form of the report: memory footprint, buffers, pools"
+  },
+  {
+   "file": "network_generate_report.txt",
+   "bytes": 242987,
+   "purpose": "Full compiler report: layer table, memory pools, epochs"
+  },
+  {
+   "file": "stai_network.c",
+   "bytes": 167714,
+   "purpose": "ST Edge AI API (stai_*) around network.c: initialisation, run, buffer handling"
+  },
+  {
+   "file": "stai_network.h",
+   "bytes": 467126,
+   "purpose": "Tensor descriptors of the stai_* API: shape, format, scale and zero point of every input and output"
+  },
+  {
+   "file": "network_ecblobs.h",
+   "bytes": 0,
+   "purpose": "Not generated: written only with --enable-epoch-controller (command stream of the epoch controller), which this profile does not use"
+  }
+ ],
+ "pools": {
+  "pools": [
+   {
+    "pool": "flexMEM",
+    "start": "0x34000000",
+    "end": "0x34000000",
+    "size": 0,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   },
+   {
+    "pool": "cpuRAM1",
+    "start": "0x34064000",
+    "end": "0x34064000",
+    "size": 0,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   },
+   {
+    "pool": "cpuRAM2",
+    "start": "0x34100000",
+    "end": "0x34200000",
+    "size": 1048576,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   },
+   {
+    "pool": "npuRAM3",
+    "start": "0x34200000",
+    "end": "0x34270000",
+    "size": 458752,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   },
+   {
+    "pool": "npuRAM4",
+    "start": "0x34270000",
+    "end": "0x342E0000",
+    "size": 458752,
+    "used": 196608,
+    "weights": 0,
+    "activations": 196608
+   },
+   {
+    "pool": "npuRAM5",
+    "start": "0x342E0000",
+    "end": "0x34350000",
+    "size": 458752,
+    "used": 450560,
+    "weights": 0,
+    "activations": 450560
+   },
+   {
+    "pool": "npuRAM6",
+    "start": "0x34350000",
+    "end": "0x343C0000",
+    "size": 458752,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   },
+   {
+    "pool": "octoFlash",
+    "start": "0x71000000",
+    "end": "0x78000000",
+    "size": 117440512,
+    "used": 3213885,
+    "weights": 3213885,
+    "activations": 0
+   },
+   {
+    "pool": "hyperRAM",
+    "start": "0x90000000",
+    "end": "0x90000000",
+    "size": 0,
+    "used": 0,
+    "weights": 0,
+    "activations": 0
+   }
+  ],
+  "weights_bytes": 3213745,
+  "activations_bytes": 647168
+ },
+ "epochs": {
+  "total": 107,
+  "sw": 8,
+  "hybrid": 4,
+  "hw": 95,
+  "ec_blobs": 0,
+  "not_hw": [
+   {
+    "epoch": "epoch_57",
+    "type": "Hybrid",
+    "operator": "DepthToSpace"
+   },
+   {
+    "epoch": "epoch_68",
+    "type": "Hybrid",
+    "operator": "DepthToSpace"
+   },
+   {
+    "epoch": "epoch_114",
+    "type": "Hybrid",
+    "operator": "Concat"
+   },
+   {
+    "epoch": "epoch_116",
+    "type": "Hybrid",
+    "operator": "Transpose"
+   },
+   {
+    "epoch": "epoch_118",
+    "type": "SW",
+    "operator": "Softmax"
+   },
+   {
+    "epoch": "epoch_123",
+    "type": "SW",
+    "operator": "DequantizeLinear"
+   },
+   {
+    "epoch": "epoch_124",
+    "type": "SW",
+    "operator": "Sub(float)"
+   },
+   {
+    "epoch": "epoch_125",
+    "type": "SW",
+    "operator": "QuantizeLinear"
+   },
+   {
+    "epoch": "epoch_127",
+    "type": "SW",
+    "operator": "DequantizeLinear"
+   },
+   {
+    "epoch": "epoch_128",
+    "type": "SW",
+    "operator": "Sub(float)"
+   },
+   {
+    "epoch": "epoch_130",
+    "type": "SW",
+    "operator": "DequantizeLinear"
+   },
+   {
+    "epoch": "epoch_131",
+    "type": "SW",
+    "operator": "Div(float)"
+   }
+  ]
+ },
+ "loader": {
+  "steps": [
+   {
+    "time": "20:15:43",
+    "step": "Preparing compiler GCC"
+   },
+   {
+    "time": "20:15:43",
+    "step": "Setting a breakpoint in main.c at line 137 (before the infinite loop)"
+   },
+   {
+    "time": "20:15:43",
+    "step": "Copying network.c to project: -> $ST/Projects/STM32N6570-DK/Applications/NPU_Validation/X-CUBE-AI/App/network.c"
+   },
+   {
+    "time": "20:15:43",
+    "step": "Extracting information from the c-file"
+   },
+   {
+    "time": "20:15:43",
+    "step": "Converting memory files in results/<model>/generation/ to Intel-hex with proper offsets"
+   },
+   {
+    "time": "20:15:43",
+    "step": "arm-none-eabi-objcopy --change-addresses 0x71000000 -Ibinary -Oihex network_atonbuf.xSPI2.raw network_atonbuf.xSPI2.hex"
+   },
+   {
+    "time": "20:15:44",
+    "step": "Resetting the board..."
+   },
+   {
+    "time": "20:15:45",
+    "step": "Launching command: STM32_Programmer_CLI ..."
+   },
+   {
+    "time": "20:15:46",
+    "step": "Flashing memory xSPI2 -- 3 213.745 kB"
+   },
+   {
+    "time": "20:15:46",
+    "step": "Flashing memory command: STM32_Programmer_CLI ..."
+   },
+   {
+    "time": "20:16:13",
+    "step": "Building project (conf= N6-Nucleo)"
+   },
+   {
+    "time": "20:16:13",
+    "step": "Compiling project with command: make ..."
+   },
+   {
+    "time": "20:16:15",
+    "step": "Loading internal memories & Running the program"
+   },
+   {
+    "time": "20:16:15",
+    "step": "Starting gdbserver with command: ST-LINK_gdbserver ..."
+   },
+   {
+    "time": "20:16:15",
+    "step": "gdbserver waiting for connections..."
+   },
+   {
+    "time": "20:16:15",
+    "step": "Debugging with command: arm-none-eabi-gdb ..."
+   },
+   {
+    "time": "20:16:18",
+    "step": "Start operation achieved successfully"
+   }
+  ],
+  "programmer": "2.22.0",
+  "stlink_fw": "V3J16M9",
+  "board": "NUCLEO-N657X0-Q",
+  "device": "ST32N657",
+  "flash_file": "network_atonbuf.xSPI2.hex",
+  "flash_size": "3.06 MB",
+  "flash_address": "0x71000000",
+  "erased_sectors": "256 305",
+  "download_time": "00:00:18.661",
+  "verify_time": "00:00:07.785",
+  "verified": true,
+  "error_lines": [
+   "Error: Cannot connect to access port 1!  If you are trying to connect to a device with TrustZone enabled please try to connect with HotPlug mode.  If you are trying to connect to a device which supports Debug Authentication with certificate or password, please open your device using it.",
+   "Error: Unable to get core ID"
+  ],
+  "started": true,
+  "firmware_sections": [
+   {
+    "section": ".isr_vector",
+    "bytes": 844,
+    "address": "0x34000000"
+   },
+   {
+    "section": ".text",
+    "bytes": 120172,
+    "address": "0x34000350"
+   },
+   {
+    "section": ".gnu.sgstubs",
+    "bytes": 32,
+    "address": "0x3401d8c0"
+   },
+   {
+    "section": ".rodata",
+    "bytes": 124960,
+    "address": "0x3401d8e0"
+   },
+   {
+    "section": ".ARM",
+    "bytes": 8,
+    "address": "0x3403c100"
+   },
+   {
+    "section": ".init_array",
+    "bytes": 4,
+    "address": "0x3403c108"
+   },
+   {
+    "section": ".fini_array",
+    "bytes": 4,
+    "address": "0x3403c10c"
+   },
+   {
+    "section": ".data",
+    "bytes": 648,
+    "address": "0x3403c110"
+   }
+  ],
+  "firmware_load_bytes": 246672,
+  "firmware_size": {
+   "text": 246016,
+   "data": 656,
+   "bss": 32208,
+   "total": 278880
+  },
+  "firmware_region": {
+   "region": "AXISRAM1_S",
+   "used": 278888,
+   "size": 1048576,
+   "percent": 26.6
+  }
+ },
+ "serial": {
+  "config": {
+   "version": "1.0",
+   "dev_id": "0x486",
+   "mcu_freq": "800000000",
+   "noc_freq": "400000000",
+   "npu_freq": "1000000000",
+   "nic_freq": "900000000",
+   "npu_cache": "1"
+  },
+  "device": "stm32 family - 0x486 - STM32N6xx @800/400MHz, ['fpu', 'core_icache', 'core_dcache', 'npu_cache=1', 'mcu_freq=800MHz', 'noc_freq=400MHz', 'npu_freq=1000MHz', 'nic_freq=900MHz']",
+  "runtime": "ST Neural ART (LL_ATON api), id=0x7010004, compiler=GCC, act=False, params=False, macc=False",
+  "model": {
+   "name": "network",
+   "compile_datetime": "Dec  1 2026 16:27:38",
+   "n_nodes": "107",
+   "runtime_desc": "atonn-v1.1.3-275-g6770925d 92EFADA9",
+   "n_init_time": "0.006645"
+  },
+  "io": {
+   "inputs": [
+    {
+     "name": "Input_3_out_0",
+     "dims": [
+      1,
+      256,
+      256,
+      3
+     ],
+     "size": 196608,
+     "scale": 0.0039196536,
+     "zero_point": 0,
+     "address": "0x342e0000"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "Div_552_out_0",
+     "dims": [
+      1,
+      2,
+      1344
+     ],
+     "size": 2688,
+     "scale": 0.0,
+     "zero_point": 0,
+     "address": "0x3432c200"
+    },
+    {
+     "name": "Sub_548_out_0",
+     "dims": [
+      1,
+      2,
+      1344
+     ],
+     "size": 2688,
+     "scale": 0.0,
+     "zero_point": 0,
+     "address": "0x34329800"
+    },
+    {
+     "name": "Quantize_529_out_0",
+     "dims": [
+      1,
+      80,
+      1344
+     ],
+     "size": 107520,
+     "scale": 0.0035082507,
+     "zero_point": -128,
+     "address": "0x3430f400"
+    }
+   ]
+  },
+  "io_format": {
+   "Div_552_out_0": {
+    "tag": "O_0",
+    "address": "0x3432c200",
+    "tensor": "f32[1,2,1344]",
+    "bytes": 10752,
+    "quantization": ""
+   },
+   "Sub_548_out_0": {
+    "tag": "O_1",
+    "address": "0x34329800",
+    "tensor": "f32[1,2,1344]",
+    "bytes": 10752,
+    "quantization": ""
+   },
+   "Quantize_529_out_0": {
+    "tag": "O_2",
+    "address": "0x3430f400",
+    "tensor": "int8[1,80,1344]",
+    "bytes": 107520,
+    "quantization": "QLinear(0.003508251,-128,int8)"
+   }
+  },
+  "inferences": [
+   {
+    "ms": 27.283,
+    "cycles": 21826219
+   },
+   {
+    "ms": 27.277,
+    "cycles": 21821465
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814153
+   },
+   {
+    "ms": 27.234,
+    "cycles": 21787401
+   },
+   {
+    "ms": 27.235,
+    "cycles": 21787689
+   },
+   {
+    "ms": 27.247,
+    "cycles": 21797857
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809667
+   },
+   {
+    "ms": 27.281,
+    "cycles": 21824607
+   },
+   {
+    "ms": 27.231,
+    "cycles": 21785087
+   },
+   {
+    "ms": 27.221,
+    "cycles": 21776621
+   },
+   {
+    "ms": 27.244,
+    "cycles": 21795069
+   },
+   {
+    "ms": 27.254,
+    "cycles": 21803377
+   },
+   {
+    "ms": 27.252,
+    "cycles": 21801873
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809771
+   },
+   {
+    "ms": 27.255,
+    "cycles": 21804377
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798125
+   },
+   {
+    "ms": 27.256,
+    "cycles": 21805133
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21811743
+   },
+   {
+    "ms": 27.284,
+    "cycles": 21827237
+   },
+   {
+    "ms": 27.234,
+    "cycles": 21786877
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21808353
+   },
+   {
+    "ms": 27.242,
+    "cycles": 21793577
+   },
+   {
+    "ms": 27.271,
+    "cycles": 21816777
+   },
+   {
+    "ms": 27.244,
+    "cycles": 21795453
+   },
+   {
+    "ms": 27.235,
+    "cycles": 21788205
+   },
+   {
+    "ms": 27.264,
+    "cycles": 21811483
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798073
+   },
+   {
+    "ms": 27.261,
+    "cycles": 21808549
+   },
+   {
+    "ms": 27.257,
+    "cycles": 21805715
+   },
+   {
+    "ms": 27.266,
+    "cycles": 21812997
+   },
+   {
+    "ms": 27.275,
+    "cycles": 21819645
+   },
+   {
+    "ms": 27.271,
+    "cycles": 21816427
+   },
+   {
+    "ms": 27.24,
+    "cycles": 21792151
+   },
+   {
+    "ms": 27.258,
+    "cycles": 21806373
+   },
+   {
+    "ms": 27.294,
+    "cycles": 21834913
+   },
+   {
+    "ms": 27.275,
+    "cycles": 21819825
+   },
+   {
+    "ms": 27.255,
+    "cycles": 21804189
+   },
+   {
+    "ms": 27.231,
+    "cycles": 21785009
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21815603
+   },
+   {
+    "ms": 27.231,
+    "cycles": 21784449
+   },
+   {
+    "ms": 27.236,
+    "cycles": 21788419
+   },
+   {
+    "ms": 27.277,
+    "cycles": 21821583
+   },
+   {
+    "ms": 27.243,
+    "cycles": 21794729
+   },
+   {
+    "ms": 27.235,
+    "cycles": 21787707
+   },
+   {
+    "ms": 27.264,
+    "cycles": 21811089
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816119
+   },
+   {
+    "ms": 27.249,
+    "cycles": 21799407
+   },
+   {
+    "ms": 27.269,
+    "cycles": 21814841
+   },
+   {
+    "ms": 27.266,
+    "cycles": 21812447
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807071
+   },
+   {
+    "ms": 27.269,
+    "cycles": 21815345
+   },
+   {
+    "ms": 27.239,
+    "cycles": 21791321
+   },
+   {
+    "ms": 27.266,
+    "cycles": 21813093
+   },
+   {
+    "ms": 27.274,
+    "cycles": 21819335
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813753
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21812375
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807273
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813261
+   },
+   {
+    "ms": 27.257,
+    "cycles": 21805915
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21806979
+   },
+   {
+    "ms": 27.225,
+    "cycles": 21780307
+   },
+   {
+    "ms": 27.272,
+    "cycles": 21817425
+   },
+   {
+    "ms": 27.253,
+    "cycles": 21802035
+   },
+   {
+    "ms": 27.274,
+    "cycles": 21819391
+   },
+   {
+    "ms": 27.23,
+    "cycles": 21784219
+   },
+   {
+    "ms": 27.273,
+    "cycles": 21818189
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809963
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21821019
+   },
+   {
+    "ms": 27.258,
+    "cycles": 21806197
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21812119
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816367
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814077
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814473
+   },
+   {
+    "ms": 27.273,
+    "cycles": 21818573
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21820673
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816053
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21811947
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813339
+   },
+   {
+    "ms": 27.264,
+    "cycles": 21811289
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21808335
+   },
+   {
+    "ms": 27.251,
+    "cycles": 21801077
+   },
+   {
+    "ms": 27.251,
+    "cycles": 21800735
+   },
+   {
+    "ms": 27.256,
+    "cycles": 21805093
+   },
+   {
+    "ms": 27.23,
+    "cycles": 21783701
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813375
+   },
+   {
+    "ms": 27.274,
+    "cycles": 21818953
+   },
+   {
+    "ms": 27.25,
+    "cycles": 21799783
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798093
+   },
+   {
+    "ms": 27.274,
+    "cycles": 21818957
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807125
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798375
+   },
+   {
+    "ms": 27.287,
+    "cycles": 21829471
+   },
+   {
+    "ms": 27.247,
+    "cycles": 21797687
+   },
+   {
+    "ms": 27.253,
+    "cycles": 21802627
+   },
+   {
+    "ms": 27.263,
+    "cycles": 21810009
+   },
+   {
+    "ms": 27.243,
+    "cycles": 21794657
+   },
+   {
+    "ms": 27.23,
+    "cycles": 21783741
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21821127
+   },
+   {
+    "ms": 27.263,
+    "cycles": 21810489
+   },
+   {
+    "ms": 27.258,
+    "cycles": 21806643
+   }
+  ],
+  "host_seconds": 505,
+  "host_images": 100
+ },
+ "validate": {
+  "model_file": "board-benchmark/variants/_validate_split_percentile/model.onnx",
+  "samples": 10,
+  "ms_mean": 27.247,
+  "ms_min": 27.223,
+  "ms_max": 27.26,
+  "ms_std": 0.01,
+  "share": {
+   "HW": 65.7,
+   "SW": 23.7,
+   "SW ctrl": 10.7
+  },
+  "epochs": [
+   {
+    "c_id": 0,
+    "type": "epoch",
+    "ms": 0.205,
+    "percent": 0.75,
+    "cycles": [
+     3733,
+     157999,
+     1946
+    ],
+    "name": "EpochBlock_2"
+   },
+   {
+    "c_id": 1,
+    "type": "epoch",
+    "ms": 0.411,
+    "percent": 1.51,
+    "cycles": [
+     10635,
+     315591,
+     2242
+    ],
+    "name": "EpochBlock_3"
+   },
+   {
+    "c_id": 2,
+    "type": "epoch",
+    "ms": 1.07,
+    "percent": 3.93,
+    "cycles": [
+     13710,
+     839728,
+     2867
+    ],
+    "name": "EpochBlock_4"
+   },
+   {
+    "c_id": 3,
+    "type": "epoch",
+    "ms": 0.155,
+    "percent": 0.57,
+    "cycles": [
+     14475,
+     106736,
+     2867
+    ],
+    "name": "EpochBlock_5"
+   },
+   {
+    "c_id": 4,
+    "type": "epoch",
+    "ms": 0.158,
+    "percent": 0.58,
+    "cycles": [
+     1771,
+     123919,
+     942
+    ],
+    "name": "EpochBlock_6"
+   },
+   {
+    "c_id": 5,
+    "type": "epoch",
+    "ms": 0.166,
+    "percent": 0.61,
+    "cycles": [
+     5252,
+     125061,
+     2520
+    ],
+    "name": "EpochBlock_8"
+   },
+   {
+    "c_id": 6,
+    "type": "epoch",
+    "ms": 0.156,
+    "percent": 0.57,
+    "cycles": [
+     11561,
+     110092,
+     2834
+    ],
+    "name": "EpochBlock_9"
+   },
+   {
+    "c_id": 7,
+    "type": "epoch",
+    "ms": 0.156,
+    "percent": 0.57,
+    "cycles": [
+     12318,
+     110012,
+     2852
+    ],
+    "name": "EpochBlock_10"
+   },
+   {
+    "c_id": 8,
+    "type": "epoch",
+    "ms": 0.088,
+    "percent": 0.32,
+    "cycles": [
+     3614,
+     64497,
+     1897
+    ],
+    "name": "EpochBlock_11"
+   },
+   {
+    "c_id": 9,
+    "type": "epoch",
+    "ms": 0.221,
+    "percent": 0.81,
+    "cycles": [
+     14196,
+     159865,
+     2867
+    ],
+    "name": "EpochBlock_13"
+   },
+   {
+    "c_id": 10,
+    "type": "epoch",
+    "ms": 0.559,
+    "percent": 2.05,
+    "cycles": [
+     20732,
+     421984,
+     4153
+    ],
+    "name": "EpochBlock_14"
+   },
+   {
+    "c_id": 11,
+    "type": "epoch",
+    "ms": 0.103,
+    "percent": 0.38,
+    "cycles": [
+     22716,
+     55338,
+     4179
+    ],
+    "name": "EpochBlock_15"
+   },
+   {
+    "c_id": 12,
+    "type": "epoch",
+    "ms": 0.083,
+    "percent": 0.3,
+    "cycles": [
+     1754,
+     63347,
+     927
+    ],
+    "name": "EpochBlock_16"
+   },
+   {
+    "c_id": 13,
+    "type": "epoch",
+    "ms": 0.121,
+    "percent": 0.44,
+    "cycles": [
+     5087,
+     88871,
+     2470
+    ],
+    "name": "EpochBlock_18"
+   },
+   {
+    "c_id": 14,
+    "type": "epoch",
+    "ms": 0.098,
+    "percent": 0.36,
+    "cycles": [
+     15079,
+     58820,
+     4166
+    ],
+    "name": "EpochBlock_19"
+   },
+   {
+    "c_id": 15,
+    "type": "epoch",
+    "ms": 0.098,
+    "percent": 0.36,
+    "cycles": [
+     15248,
+     58924,
+     4117
+    ],
+    "name": "EpochBlock_20"
+   },
+   {
+    "c_id": 16,
+    "type": "epoch",
+    "ms": 0.118,
+    "percent": 0.43,
+    "cycles": [
+     4492,
+     87885,
+     2185
+    ],
+    "name": "EpochBlock_21"
+   },
+   {
+    "c_id": 17,
+    "type": "epoch",
+    "ms": 0.099,
+    "percent": 0.36,
+    "cycles": [
+     16187,
+     59010,
+     4165
+    ],
+    "name": "EpochBlock_22"
+   },
+   {
+    "c_id": 18,
+    "type": "epoch",
+    "ms": 0.101,
+    "percent": 0.37,
+    "cycles": [
+     18076,
+     58818,
+     4131
+    ],
+    "name": "EpochBlock_23"
+   },
+   {
+    "c_id": 19,
+    "type": "epoch",
+    "ms": 0.117,
+    "percent": 0.43,
+    "cycles": [
+     3640,
+     88017,
+     1903
+    ],
+    "name": "EpochBlock_24"
+   },
+   {
+    "c_id": 20,
+    "type": "epoch",
+    "ms": 0.169,
+    "percent": 0.62,
+    "cycles": [
+     22392,
+     108278,
+     4758
+    ],
+    "name": "EpochBlock_26"
+   },
+   {
+    "c_id": 21,
+    "type": "epoch",
+    "ms": 0.584,
+    "percent": 2.14,
+    "cycles": [
+     37871,
+     423558,
+     5671
+    ],
+    "name": "EpochBlock_27"
+   },
+   {
+    "c_id": 22,
+    "type": "epoch",
+    "ms": 0.117,
+    "percent": 0.43,
+    "cycles": [
+     32103,
+     56368,
+     4826
+    ],
+    "name": "EpochBlock_28"
+   },
+   {
+    "c_id": 23,
+    "type": "epoch",
+    "ms": 0.02,
+    "percent": 0.07,
+    "cycles": [
+     1726,
+     13676,
+     942
+    ],
+    "name": "EpochBlock_29"
+   },
+   {
+    "c_id": 24,
+    "type": "epoch",
+    "ms": 0.137,
+    "percent": 0.5,
+    "cycles": [
+     27604,
+     76003,
+     5669
+    ],
+    "name": "EpochBlock_31"
+   },
+   {
+    "c_id": 25,
+    "type": "epoch",
+    "ms": 0.132,
+    "percent": 0.49,
+    "cycles": [
+     24387,
+     75885,
+     5662
+    ],
+    "name": "EpochBlock_32"
+   },
+   {
+    "c_id": 26,
+    "type": "epoch",
+    "ms": 0.023,
+    "percent": 0.08,
+    "cycles": [
+     3035,
+     13684,
+     1590
+    ],
+    "name": "EpochBlock_33"
+   },
+   {
+    "c_id": 27,
+    "type": "epoch",
+    "ms": 0.135,
+    "percent": 0.5,
+    "cycles": [
+     26350,
+     76337,
+     5688
+    ],
+    "name": "EpochBlock_34"
+   },
+   {
+    "c_id": 28,
+    "type": "epoch",
+    "ms": 0.132,
+    "percent": 0.48,
+    "cycles": [
+     24622,
+     76184,
+     4783
+    ],
+    "name": "EpochBlock_35"
+   },
+   {
+    "c_id": 29,
+    "type": "epoch",
+    "ms": 0.024,
+    "percent": 0.09,
+    "cycles": [
+     3588,
+     13692,
+     1897
+    ],
+    "name": "EpochBlock_36"
+   },
+   {
+    "c_id": 30,
+    "type": "epoch",
+    "ms": 0.192,
+    "percent": 0.7,
+    "cycles": [
+     37339,
+     110829,
+     5451
+    ],
+    "name": "EpochBlock_38"
+   },
+   {
+    "c_id": 31,
+    "type": "epoch",
+    "ms": 2.197,
+    "percent": 8.06,
+    "cycles": [
+     48982,
+     1705533,
+     2883
+    ],
+    "name": "EpochBlock_39"
+   },
+   {
+    "c_id": 32,
+    "type": "epoch",
+    "ms": 0.241,
+    "percent": 0.88,
+    "cycles": [
+     55768,
+     132322,
+     4799
+    ],
+    "name": "EpochBlock_40"
+   },
+   {
+    "c_id": 33,
+    "type": "epoch",
+    "ms": 0.012,
+    "percent": 0.05,
+    "cycles": [
+     1836,
+     7151,
+     971
+    ],
+    "name": "EpochBlock_41"
+   },
+   {
+    "c_id": 34,
+    "type": "epoch",
+    "ms": 0.419,
+    "percent": 1.54,
+    "cycles": [
+     34707,
+     296287,
+     4601
+    ],
+    "name": "EpochBlock_43"
+   },
+   {
+    "c_id": 35,
+    "type": "epoch",
+    "ms": 0.413,
+    "percent": 1.51,
+    "cycles": [
+     30956,
+     296303,
+     2806
+    ],
+    "name": "EpochBlock_44"
+   },
+   {
+    "c_id": 36,
+    "type": "epoch",
+    "ms": 0.016,
+    "percent": 0.06,
+    "cycles": [
+     3656,
+     7148,
+     1907
+    ],
+    "name": "EpochBlock_45"
+   },
+   {
+    "c_id": 37,
+    "type": "epoch",
+    "ms": 0.323,
+    "percent": 1.19,
+    "cycles": [
+     55230,
+     198636,
+     4781
+    ],
+    "name": "EpochBlock_47"
+   },
+   {
+    "c_id": 38,
+    "type": "epoch",
+    "ms": 0.13,
+    "percent": 0.48,
+    "cycles": [
+     32561,
+     66828,
+     4832
+    ],
+    "name": "EpochBlock_48"
+   },
+   {
+    "c_id": 39,
+    "type": "epoch",
+    "ms": 0.014,
+    "percent": 0.05,
+    "cycles": [
+     2622,
+     7348,
+     1263
+    ],
+    "name": "EpochBlock_49"
+   },
+   {
+    "c_id": 40,
+    "type": "epoch",
+    "ms": 0.037,
+    "percent": 0.13,
+    "cycles": [
+     6689,
+     19396,
+     3166
+    ],
+    "name": "EpochBlock_50"
+   },
+   {
+    "c_id": 41,
+    "type": "epoch",
+    "ms": 0.036,
+    "percent": 0.13,
+    "cycles": [
+     6819,
+     18932,
+     3102
+    ],
+    "name": "EpochBlock_51"
+   },
+   {
+    "c_id": 42,
+    "type": "epoch",
+    "ms": 0.032,
+    "percent": 0.12,
+    "cycles": [
+     4610,
+     18483,
+     2208
+    ],
+    "name": "EpochBlock_52"
+   },
+   {
+    "c_id": 43,
+    "type": "epoch",
+    "ms": 0.038,
+    "percent": 0.14,
+    "cycles": [
+     2304,
+     26868,
+     1299
+    ],
+    "name": "EpochBlock_54"
+   },
+   {
+    "c_id": 44,
+    "type": "epoch",
+    "ms": 0.404,
+    "percent": 1.48,
+    "cycles": [
+     54491,
+     263454,
+     5491
+    ],
+    "name": "EpochBlock_55"
+   },
+   {
+    "c_id": 45,
+    "type": "epoch",
+    "ms": 0.058,
+    "percent": 0.21,
+    "cycles": [
+     18176,
+     26860,
+     964
+    ],
+    "name": "EpochBlock_56"
+   },
+   {
+    "c_id": 46,
+    "type": "epoch (HYBRID)",
+    "ms": 0.047,
+    "percent": 0.17,
+    "cycles": [
+     46,
+     33,
+     37367
+    ],
+    "name": "EpochBlock_57"
+   },
+   {
+    "c_id": 47,
+    "type": "epoch (extra HW.7)",
+    "ms": 0.07,
+    "percent": 0.26,
+    "cycles": [
+     1676,
+     52996,
+     1108
+    ],
+    "name": "EpochBlock_57 (7)"
+   },
+   {
+    "c_id": 48,
+    "type": "epoch",
+    "ms": 0.071,
+    "percent": 0.26,
+    "cycles": [
+     2356,
+     53004,
+     1332
+    ],
+    "name": "EpochBlock_58"
+   },
+   {
+    "c_id": 49,
+    "type": "epoch",
+    "ms": 0.251,
+    "percent": 0.92,
+    "cycles": [
+     32821,
+     163454,
+     4804
+    ],
+    "name": "EpochBlock_60"
+   },
+   {
+    "c_id": 50,
+    "type": "epoch",
+    "ms": 0.021,
+    "percent": 0.08,
+    "cycles": [
+     1848,
+     13692,
+     973
+    ],
+    "name": "EpochBlock_61"
+   },
+   {
+    "c_id": 51,
+    "type": "epoch",
+    "ms": 0.136,
+    "percent": 0.5,
+    "cycles": [
+     26704,
+     76368,
+     5681
+    ],
+    "name": "EpochBlock_63"
+   },
+   {
+    "c_id": 52,
+    "type": "epoch",
+    "ms": 0.135,
+    "percent": 0.5,
+    "cycles": [
+     25353,
+     76459,
+     6127
+    ],
+    "name": "EpochBlock_64"
+   },
+   {
+    "c_id": 53,
+    "type": "epoch",
+    "ms": 0.155,
+    "percent": 0.57,
+    "cycles": [
+     35223,
+     83259,
+     5518
+    ],
+    "name": "EpochBlock_66"
+   },
+   {
+    "c_id": 54,
+    "type": "epoch",
+    "ms": 0.111,
+    "percent": 0.41,
+    "cycles": [
+     34565,
+     53080,
+     935
+    ],
+    "name": "EpochBlock_67"
+   },
+   {
+    "c_id": 55,
+    "type": "epoch (HYBRID)",
+    "ms": 0.087,
+    "percent": 0.32,
+    "cycles": [
+     46,
+     33,
+     69173
+    ],
+    "name": "EpochBlock_68"
+   },
+   {
+    "c_id": 56,
+    "type": "epoch (extra HW.7)",
+    "ms": 0.135,
+    "percent": 0.5,
+    "cycles": [
+     1654,
+     105428,
+     971
+    ],
+    "name": "EpochBlock_68 (7)"
+   },
+   {
+    "c_id": 57,
+    "type": "epoch",
+    "ms": 0.136,
+    "percent": 0.5,
+    "cycles": [
+     2378,
+     105436,
+     1281
+    ],
+    "name": "EpochBlock_69"
+   },
+   {
+    "c_id": 58,
+    "type": "epoch",
+    "ms": 0.24,
+    "percent": 0.88,
+    "cycles": [
+     25721,
+     161759,
+     4785
+    ],
+    "name": "EpochBlock_71"
+   },
+   {
+    "c_id": 59,
+    "type": "epoch",
+    "ms": 0.037,
+    "percent": 0.14,
+    "cycles": [
+     1857,
+     26784,
+     955
+    ],
+    "name": "EpochBlock_72"
+   },
+   {
+    "c_id": 60,
+    "type": "epoch",
+    "ms": 0.106,
+    "percent": 0.39,
+    "cycles": [
+     20396,
+     58868,
+     5913
+    ],
+    "name": "EpochBlock_74"
+   },
+   {
+    "c_id": 61,
+    "type": "epoch",
+    "ms": 0.103,
+    "percent": 0.38,
+    "cycles": [
+     18988,
+     58929,
+     4524
+    ],
+    "name": "EpochBlock_75"
+   },
+   {
+    "c_id": 62,
+    "type": "epoch",
+    "ms": 0.135,
+    "percent": 0.5,
+    "cycles": [
+     21265,
+     82501,
+     4214
+    ],
+    "name": "EpochBlock_77"
+   },
+   {
+    "c_id": 63,
+    "type": "epoch",
+    "ms": 0.394,
+    "percent": 1.44,
+    "cycles": [
+     26748,
+     283348,
+     4767
+    ],
+    "name": "EpochBlock_78"
+   },
+   {
+    "c_id": 64,
+    "type": "epoch",
+    "ms": 0.667,
+    "percent": 2.45,
+    "cycles": [
+     8406,
+     521352,
+     3905
+    ],
+    "name": "EpochBlock_79"
+   },
+   {
+    "c_id": 65,
+    "type": "epoch",
+    "ms": 0.348,
+    "percent": 1.28,
+    "cycles": [
+     45267,
+     227067,
+     6018
+    ],
+    "name": "EpochBlock_80"
+   },
+   {
+    "c_id": 66,
+    "type": "epoch",
+    "ms": 0.301,
+    "percent": 1.11,
+    "cycles": [
+     23104,
+     212822,
+     5060
+    ],
+    "name": "EpochBlock_81"
+   },
+   {
+    "c_id": 67,
+    "type": "epoch",
+    "ms": 0.317,
+    "percent": 1.16,
+    "cycles": [
+     21740,
+     227103,
+     4739
+    ],
+    "name": "EpochBlock_82"
+   },
+   {
+    "c_id": 68,
+    "type": "epoch",
+    "ms": 0.154,
+    "percent": 0.57,
+    "cycles": [
+     35081,
+     83615,
+     4742
+    ],
+    "name": "EpochBlock_84"
+   },
+   {
+    "c_id": 69,
+    "type": "epoch",
+    "ms": 0.122,
+    "percent": 0.45,
+    "cycles": [
+     23578,
+     69612,
+     4802
+    ],
+    "name": "EpochBlock_85"
+   },
+   {
+    "c_id": 70,
+    "type": "epoch",
+    "ms": 0.099,
+    "percent": 0.36,
+    "cycles": [
+     19628,
+     55199,
+     4145
+    ],
+    "name": "EpochBlock_86"
+   },
+   {
+    "c_id": 71,
+    "type": "epoch",
+    "ms": 0.137,
+    "percent": 0.5,
+    "cycles": [
+     27693,
+     76367,
+     5623
+    ],
+    "name": "EpochBlock_87"
+   },
+   {
+    "c_id": 72,
+    "type": "epoch",
+    "ms": 0.188,
+    "percent": 0.69,
+    "cycles": [
+     3914,
+     144421,
+     1862
+    ],
+    "name": "EpochBlock_89"
+   },
+   {
+    "c_id": 73,
+    "type": "epoch",
+    "ms": 0.233,
+    "percent": 0.85,
+    "cycles": [
+     62013,
+     118289,
+     6014
+    ],
+    "name": "EpochBlock_90"
+   },
+   {
+    "c_id": 74,
+    "type": "epoch",
+    "ms": 0.155,
+    "percent": 0.57,
+    "cycles": [
+     35172,
+     83786,
+     4844
+    ],
+    "name": "EpochBlock_92"
+   },
+   {
+    "c_id": 75,
+    "type": "epoch",
+    "ms": 0.249,
+    "percent": 0.91,
+    "cycles": [
+     8369,
+     186649,
+     3823
+    ],
+    "name": "EpochBlock_93"
+   },
+   {
+    "c_id": 76,
+    "type": "epoch",
+    "ms": 0.251,
+    "percent": 0.92,
+    "cycles": [
+     44949,
+     149767,
+     6045
+    ],
+    "name": "EpochBlock_94"
+   },
+   {
+    "c_id": 77,
+    "type": "epoch",
+    "ms": 1.107,
+    "percent": 4.06,
+    "cycles": [
+     29409,
+     853216,
+     3098
+    ],
+    "name": "EpochBlock_95"
+   },
+   {
+    "c_id": 78,
+    "type": "epoch",
+    "ms": 0.325,
+    "percent": 1.19,
+    "cycles": [
+     56294,
+     198695,
+     4828
+    ],
+    "name": "EpochBlock_97"
+   },
+   {
+    "c_id": 79,
+    "type": "epoch",
+    "ms": 0.226,
+    "percent": 0.83,
+    "cycles": [
+     27810,
+     147404,
+     5363
+    ],
+    "name": "EpochBlock_98"
+   },
+   {
+    "c_id": 80,
+    "type": "epoch",
+    "ms": 0.133,
+    "percent": 0.49,
+    "cycles": [
+     25099,
+     76379,
+     4811
+    ],
+    "name": "EpochBlock_99"
+   },
+   {
+    "c_id": 81,
+    "type": "epoch",
+    "ms": 0.049,
+    "percent": 0.18,
+    "cycles": [
+     11733,
+     21852,
+     5316
+    ],
+    "name": "EpochBlock_100"
+   },
+   {
+    "c_id": 82,
+    "type": "epoch",
+    "ms": 0.074,
+    "percent": 0.27,
+    "cycles": [
+     36298,
+     17053,
+     5650
+    ],
+    "name": "EpochBlock_101"
+   },
+   {
+    "c_id": 83,
+    "type": "epoch",
+    "ms": 0.417,
+    "percent": 1.53,
+    "cycles": [
+     33486,
+     296029,
+     3780
+    ],
+    "name": "EpochBlock_102"
+   },
+   {
+    "c_id": 84,
+    "type": "epoch",
+    "ms": 0.416,
+    "percent": 1.53,
+    "cycles": [
+     33271,
+     296047,
+     3726
+    ],
+    "name": "EpochBlock_104"
+   },
+   {
+    "c_id": 85,
+    "type": "epoch",
+    "ms": 0.054,
+    "percent": 0.2,
+    "cycles": [
+     11525,
+     30068,
+     1292
+    ],
+    "name": "EpochBlock_105"
+   },
+   {
+    "c_id": 86,
+    "type": "epoch",
+    "ms": 0.325,
+    "percent": 1.19,
+    "cycles": [
+     56271,
+     198544,
+     4837
+    ],
+    "name": "EpochBlock_106"
+   },
+   {
+    "c_id": 87,
+    "type": "epoch",
+    "ms": 1.0,
+    "percent": 3.67,
+    "cycles": [
+     42583,
+     752215,
+     5332
+    ],
+    "name": "EpochBlock_107"
+   },
+   {
+    "c_id": 88,
+    "type": "epoch",
+    "ms": 0.32,
+    "percent": 1.18,
+    "cycles": [
+     38669,
+     212327,
+     5315
+    ],
+    "name": "EpochBlock_108"
+   },
+   {
+    "c_id": 89,
+    "type": "epoch",
+    "ms": 0.032,
+    "percent": 0.12,
+    "cycles": [
+     7463,
+     14300,
+     3535
+    ],
+    "name": "EpochBlock_109"
+   },
+   {
+    "c_id": 90,
+    "type": "epoch",
+    "ms": 0.063,
+    "percent": 0.23,
+    "cycles": [
+     35325,
+     9710,
+     5414
+    ],
+    "name": "EpochBlock_110"
+   },
+   {
+    "c_id": 91,
+    "type": "epoch",
+    "ms": 0.02,
+    "percent": 0.07,
+    "cycles": [
+     1873,
+     12871,
+     995
+    ],
+    "name": "EpochBlock_112"
+   },
+   {
+    "c_id": 92,
+    "type": "epoch",
+    "ms": 0.017,
+    "percent": 0.06,
+    "cycles": [
+     4698,
+     7952,
+     1286
+    ],
+    "name": "EpochBlock_113"
+   },
+   {
+    "c_id": 93,
+    "type": "epoch (HYBRID)",
+    "ms": 1.639,
+    "percent": 6.02,
+    "cycles": [
+     46,
+     33,
+     1311319
+    ],
+    "name": "EpochBlock_114"
+   },
+   {
+    "c_id": 94,
+    "type": "epoch (HYBRID)",
+    "ms": 0.059,
+    "percent": 0.22,
+    "cycles": [
+     46,
+     33,
+     46805
+    ],
+    "name": "EpochBlock_116"
+   },
+   {
+    "c_id": 95,
+    "type": "epoch (extra HW.7)",
+    "ms": 0.103,
+    "percent": 0.38,
+    "cycles": [
+     1903,
+     79659,
+     1216
+    ],
+    "name": "EpochBlock_116 (7)"
+   },
+   {
+    "c_id": 96,
+    "type": "epoch",
+    "ms": 0.18,
+    "percent": 0.66,
+    "cycles": [
+     55361,
+     86572,
+     2070
+    ],
+    "name": "EpochBlock_117"
+   },
+   {
+    "c_id": 97,
+    "type": "epoch (SW)",
+    "ms": 4.039,
+    "percent": 14.82,
+    "cycles": [
+     46,
+     33,
+     3231146
+    ],
+    "name": "EpochBlock_118"
+   },
+   {
+    "c_id": 98,
+    "type": "epoch",
+    "ms": 0.096,
+    "percent": 0.35,
+    "cycles": [
+     4891,
+     69673,
+     2524
+    ],
+    "name": "EpochBlock_119"
+   },
+   {
+    "c_id": 99,
+    "type": "epoch",
+    "ms": 0.021,
+    "percent": 0.08,
+    "cycles": [
+     3239,
+     11547,
+     1684
+    ],
+    "name": "EpochBlock_120"
+   },
+   {
+    "c_id": 100,
+    "type": "epoch",
+    "ms": 0.024,
+    "percent": 0.09,
+    "cycles": [
+     5919,
+     11368,
+     2257
+    ],
+    "name": "EpochBlock_121"
+   },
+   {
+    "c_id": 101,
+    "type": "epoch (SW)",
+    "ms": 0.029,
+    "percent": 0.11,
+    "cycles": [
+     46,
+     33,
+     22819
+    ],
+    "name": "EpochBlock_123"
+   },
+   {
+    "c_id": 102,
+    "type": "epoch (SW)",
+    "ms": 0.06,
+    "percent": 0.22,
+    "cycles": [
+     46,
+     33,
+     47595
+    ],
+    "name": "EpochBlock_124"
+   },
+   {
+    "c_id": 103,
+    "type": "epoch (SW)",
+    "ms": 0.027,
+    "percent": 0.1,
+    "cycles": [
+     113,
+     47,
+     21802
+    ],
+    "name": "EpochBlock_125"
+   },
+   {
+    "c_id": 104,
+    "type": "epoch",
+    "ms": 0.015,
+    "percent": 0.06,
+    "cycles": [
+     4335,
+     6199,
+     1853
+    ],
+    "name": "EpochBlock_126"
+   },
+   {
+    "c_id": 105,
+    "type": "epoch (SW)",
+    "ms": 0.028,
+    "percent": 0.1,
+    "cycles": [
+     50,
+     33,
+     22584
+    ],
+    "name": "EpochBlock_127"
+   },
+   {
+    "c_id": 106,
+    "type": "epoch (SW)",
+    "ms": 0.062,
+    "percent": 0.23,
+    "cycles": [
+     49,
+     33,
+     49806
+    ],
+    "name": "EpochBlock_128"
+   },
+   {
+    "c_id": 107,
+    "type": "epoch",
+    "ms": 0.011,
+    "percent": 0.04,
+    "cycles": [
+     4242,
+     2888,
+     1858
+    ],
+    "name": "EpochBlock_129"
+   },
+   {
+    "c_id": 108,
+    "type": "epoch (SW)",
+    "ms": 0.028,
+    "percent": 0.1,
+    "cycles": [
+     69,
+     33,
+     22373
+    ],
+    "name": "EpochBlock_130"
+   },
+   {
+    "c_id": 109,
+    "type": "epoch (SW)",
+    "ms": 0.341,
+    "percent": 1.25,
+    "cycles": [
+     57,
+     33,
+     272821
+    ],
+    "name": "EpochBlock_131"
+   }
+  ],
+  "xcross": [
+   {
+    "output": 1,
+    "acc": "n.a.",
+    "rmse": 0.007423496,
+    "mae": 0.0039039,
+    "l2r": 0.012914876,
+    "mean": -0.000254,
+    "std": 0.007419,
+    "snr": 37.774389,
+    "nse": 0.999292,
+    "cos": 0.999916,
+    "tensor": "_model_22_Div_1_0_Transpose_0"
+   },
+   {
+    "output": 2,
+    "acc": "n.a.",
+    "rmse": 0.017407753,
+    "mae": 0.009793058,
+    "l2r": 0.064507797,
+    "mean": 0.000591,
+    "std": 0.017398,
+    "snr": 23.84753,
+    "nse": 0.989946,
+    "cos": 0.99794,
+    "tensor": "_model_22_Sub_1_0_Transpose_1"
+   },
+   {
+    "output": 3,
+    "acc": "n.a.",
+    "rmse": 0.000923101,
+    "mae": 1.7404e-05,
+    "l2r": 0.108426161,
+    "mean": 2e-06,
+    "std": 0.000923,
+    "snr": 19.350013,
+    "nse": 0.988401,
+    "cos": 0.994176,
+    "tensor": "_model_22_Sigmoid_..ranspose_2"
+   }
+  ]
+ },
+ "predictions": {
+  "n_images": 100,
+  "detections_total": 290,
+  "images": {
+   "0": [
+    [
+     69.7,
+     107.6,
+     125.0,
+     161.2,
+     0.681,
+     0
+    ],
+    [
+     93.1,
+     137.1,
+     152.4,
+     169.8,
+     0.379,
+     37
+    ],
+    [
+     104.7,
+     146.6,
+     151.4,
+     168.7,
+     0.379,
+     37
+    ],
+    [
+     113.0,
+     149.2,
+     151.5,
+     170.4,
+     0.379,
+     37
+    ],
+    [
+     68.3,
+     108.6,
+     149.6,
+     168.6,
+     0.379,
+     0
+    ]
+   ],
+   "1": [
+    [
+     24.8,
+     75.3,
+     102.2,
+     144.8,
+     0.733,
+     63
+    ],
+    [
+     120.6,
+     88.0,
+     171.5,
+     121.5,
+     0.379,
+     63
+    ],
+    [
+     120.5,
+     86.3,
+     173.6,
+     138.0,
+     0.319,
+     63
+    ]
+   ],
+   "2": [
+    [
+     235.3,
+     127.0,
+     255.8,
+     171.4,
+     0.817,
+     0
+    ],
+    [
+     59.7,
+     50.2,
+     113.8,
+     104.3,
+     0.624,
+     0
+    ],
+    [
+     52.4,
+     90.3,
+     133.8,
+     121.4,
+     0.379,
+     30
+    ]
+   ],
+   "3": []
+  }
+ },
+ "accuracy": {
+  "mAP50-95": 0.2750986934889475,
+  "mAP50": 0.4326621471624481,
+  "P_maxF1": 0.5641062938515407,
+  "R_maxF1": 0.38873156578725154,
+  "P@0.25": 0.6931034482758621,
+  "R@0.25": 0.278393351800554,
+  "dets@0.25": 290,
+  "n_images": 100
+ }
+}
