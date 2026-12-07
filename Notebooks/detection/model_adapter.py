@@ -10,6 +10,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class TrainingContext:
+    """Everything an adapter gets to train one model.
+
+    Output folder, train and val records (image path, hashes, YOLO boxes), class names, calibration images
+    (drawn from the training split), input size, epochs, batch size, seed and device. The test split is not
+    included, so an adapter cannot train or tune on it.
+    """
     output: Path
     train: Sequence[Mapping]
     val: Sequence[Mapping]
@@ -24,6 +30,11 @@ class TrainingContext:
 
 @dataclass(frozen=True)
 class Artifact:
+    """One exported model version and how to run it.
+
+    predictor maps a square RGB uint8 image (HWC) to an (N, 6) array [x1, y1, x2, y2, score, class] in pixels of
+    that image. format, preprocessing and postprocessing are short descriptions for the report.
+    """
     path: Path
     predictor: Callable[["ndarray"], "ndarray"]
     format: str
@@ -33,6 +44,10 @@ class Artifact:
 
 @dataclass(frozen=True)
 class TrainingResult:
+    """What an adapter returns.
+
+    The checkpoint, how the model was initialized, and its artifacts by precision (FP32, FP16, INT8 or NATIVE).
+    """
     checkpoint: Path
     initialization: str
     artifacts: Mapping[str, Artifact]

@@ -173,6 +173,10 @@ def load_dataset(root, names):
 
 
 def previews(splits, names, output, seed):
+    """Save preview-<split>.jpg with up to six random images per split and their label boxes.
+
+    Used to check the annotations by eye before training.
+    """
     from PIL import Image, ImageDraw
 
     rng = random.Random(seed)
@@ -195,10 +199,16 @@ def previews(splits, names, output, seed):
 
 
 def write_json(path, value):
+    """Write value as indented JSON; NaN or infinity raises an error instead of producing invalid JSON."""
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def tensor_interface(path, integer):
+    """Describe the input and output tensors of a TFLite file (name, shape, dtype, scale, zero point).
+
+    With integer=True also check that no tensor in any subgraph is floating point and that inputs and outputs
+    are int8 or uint8 with a valid scale; raise ValueError otherwise.
+    """
     import tensorflow as tf
 
     if integer:
@@ -237,6 +247,12 @@ def tensor_interface(path, integer):
 
 
 def evaluate(artifact, samples, names, size, directory):
+    """Score one artifact on the test samples with Ultralytics' matching and metrics.
+
+    Each image is letterboxed to size and predicted once; the time per call is measured after one warm-up call.
+    Detections are checked, clipped to the image area and limited to the 300 best. Returns precision, recall,
+    mAP50, mAP50-95, ms per image, format and file size.
+    """
     import numpy as np
     import torch
     from ultralytics.models.yolo.detect import DetectionValidator
@@ -294,10 +310,16 @@ def evaluate(artifact, samples, names, size, directory):
 
 
 def export_tflite(model, data, size):
+    """Export a trained Ultralytics model to TFLite: FP32 and full-integer INT8, calibrated with the images in data.
+
+    Returns the path the exporter reports; the *_float32.tflite and *_full_integer_quant.tflite files lie next to it.
+    """
     from ultralytics.engine.exporter import Exporter
 
     class DetectionExporter(Exporter):
+        """Ultralytics exporter that stores its metadata inside the TFLite file, so AutoBackend can load the file."""
         def _add_tflite_metadata(self, file):
+            """Append the metadata to the TFLite file as a ZIP entry."""
             # Ultralytics 8.3.88 AutoBackend reads the first ZIP entry of a TFLite file.
             # Writing metadata here lets the same evaluator load the file on the Mac.
             with zipfile.ZipFile(file, "a") as archive:
@@ -310,6 +332,11 @@ def export_tflite(model, data, size):
 
 
 def yolo_predictor(path):
+    """Load an exported YOLO file with Ultralytics AutoBackend and return a predictor.
+
+    The predictor maps a square RGB uint8 image to NMS-filtered [x1, y1, x2, y2, score, class] rows
+    (confidence 0.001, IoU 0.7, at most 300).
+    """
     import torch
     from ultralytics.nn.autobackend import AutoBackend
     from ultralytics.utils.ops import non_max_suppression
@@ -319,6 +346,7 @@ def yolo_predictor(path):
 
     @torch.inference_mode()
     def predict(frame):
+        """Predict one image."""
         image = torch.from_numpy(frame).permute(2, 0, 1).unsqueeze(0).contiguous().float() / 255
         result = backend(image)
         return non_max_suppression(result, conf_thres=0.001, iou_thres=0.7,
@@ -329,10 +357,16 @@ def yolo_predictor(path):
 
 
 def train_ultralytics(name, context, data, calibration_data):
+    """Train a built-in model with Ultralytics and export the best checkpoint.
+
+    Built-ins: YOLOv8n, YOLO11n (COCO weights) or MobileNetV3-Large with a new head. Returns the FP32 and INT8
+    TFLite exports as artifacts.
+    """
     from ultralytics import YOLO
 
     source, initialization, training = MODELS[name]
     model = YOLO(source, task="detect")
+    # Fixed seed, deterministic algorithms and no loader workers, so a run can be repeated with the same result.
     model.train(data=str(data), imgsz=context.size, epochs=context.epochs,
                 batch=context.batch, workers=0, seed=context.seed, deterministic=True,
                 device=context.device, project=str(context.output), name="training", plots=True,
@@ -356,6 +390,10 @@ def train_ultralytics(name, context, data, calibration_data):
 
 
 def load_adapter(path):
+    """Import an adapter file under a module name derived from its SHA-256; return its train function and the hash.
+
+    The file is executed, so only trusted adapters may be used.
+    """
     source = path.read_bytes()
     digest = hashlib.sha256(source).hexdigest()
     module_name = f"detector_adapter_{digest}"
@@ -370,6 +408,10 @@ def load_adapter(path):
 
 
 def train_and_compare(name, context, data, calibration_data, samples, adapter):
+    """Train one model (built-in or adapter), check what it returns and evaluate every artifact on the test samples.
+
+    Writes a metadata JSON per artifact. Returns the entry for comparison.json, including INT8 minus FP32 mAP50-95.
+    """
     if adapter:
         trainer, digest = load_adapter(adapter)
         result = trainer(context)
@@ -414,6 +456,11 @@ def train_and_compare(name, context, data, calibration_data, samples, adapter):
 
 
 def main(argv=None):
+    """Command line entry point (see README.md for examples).
+
+    Checks the arguments, prepares or loads the dataset, writes the run description and previews, picks the
+    calibration images from the training split, then trains and evaluates every model.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, help="YOLO dataset, pre-split or grouped by capture event. Default: COCO128.")
     parser.add_argument("--group-by-event", action="store_true",
@@ -464,6 +511,7 @@ def main(argv=None):
         if name not in MODELS and name not in adapters:
             parser.error(f"unknown model {name!r}; register it with --adapter")
 
+    # Ultralytics must not install missing packages on its own in the middle of a run.
     os.environ.setdefault("YOLO_AUTOINSTALL", "false")
     import yaml
 
@@ -530,6 +578,7 @@ def main(argv=None):
         "class_box_counts": box_counts,
         "split_counts": {split: len(records) for split, records in splits.items()},
     })
+    # Record the exact package versions next to the results.
     (output / "environment.txt").write_text(subprocess.check_output(
         [sys.executable, "-m", "pip", "freeze"], text=True
     ))

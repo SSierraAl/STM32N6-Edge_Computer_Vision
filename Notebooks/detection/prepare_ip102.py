@@ -13,6 +13,7 @@ from PIL import Image
 
 
 def image_ids(path):
+    """Read whitespace-separated image IDs and check that the list is not empty and has no duplicates."""
     ids = path.read_text().split()
     if not ids or len(ids) != len(set(ids)):
         raise ValueError(f"Expected unique image IDs in {path}")
@@ -20,6 +21,7 @@ def image_ids(path):
 
 
 def indexed_files(archive, suffix):
+    """Map file stem to tar member for all files with the given suffix; a stem that appears twice is an error."""
     files = {}
     for member in archive:
         path = Path(member.name)
@@ -31,6 +33,13 @@ def indexed_files(archive, suffix):
 
 
 def convert(source, output, seed):
+    """Convert the official IP102 detection archives into a YOLO dataset in output.
+
+    VOC boxes become normalized centre boxes. The official test split is kept. About 10 % of the trainval images
+    of each class (grouped by the class of the first object) go to val, chosen with seed. An image whose bytes
+    already appeared in another split is dropped (order: test, train, val, so the test copy stays).
+    Writes classes.json and ip102-splits.json.
+    """
     test = image_ids(source / "test.txt")
     trainval = image_ids(source / "trainval.txt")
     trainval_ids = set(trainval)
