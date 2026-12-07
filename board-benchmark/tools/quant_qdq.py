@@ -41,7 +41,7 @@ if method != "MinMax":
     extra["CalibMaxIntermediateOutputs"] = 10  # collect activations in chunks of 10 images, keeps memory low
 if method == "Percentile":
     extra["CalibPercentile"] = 99.999
-# Percentile and Entropy keep histograms of every tensor in memory; on the 8 GB laptop they get 100 images, MinMax 300.
+# Percentile and Entropy keep histograms of every tensor in memory; with 8 GB of host RAM they get 100 images, MinMax 300.
 n = 300 if method == "MinMax" else 100
 quantize_static(src, dst, R(n), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8,
                 calibrate_method=getattr(CalibrationMethod, method), nodes_to_exclude=excl, extra_options=extra)

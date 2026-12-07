@@ -14,7 +14,7 @@ $W/../.venv/bin/python - $n "$W" <<'PY'
 import sys, numpy as np
 x = np.load(sys.argv[2] + "/work/eval_u8_256.npy")[:int(sys.argv[1])]; np.save("valin.npy", x)
 PY
-# Glob instead of `ls`: under Jupyter, CLICOLOR_FORCE makes ls colour its output, which corrupted the port name (7.12.2026).
+# Glob instead of `ls`: under Jupyter, CLICOLOR_FORCE makes ls colour its output, which corrupted the port name.
 PORTS=(/dev/cu.usbmodem*)
 $ST/Utilities/macarm/stedgeai validate -m model.onnx --target stm32n6 --st-neural-art nucleo-O3@$W/cfg/neural_art.json $io --mode target --desc serial:${PORTS[0]}:921600 --valinput valin.npy -b $n > validate.log 2>&1
 echo "validate exit $? $name"; grep -i -E "acc=|rmse|mae|l2r|cos|nse|error|Evaluation report|X-cross|ref|#[0-9]" validate.log | head -30 | cut -c1-200

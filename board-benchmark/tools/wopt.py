@@ -14,7 +14,7 @@ import sys, json, copy, math, time, numpy as np, torch, torch.nn as nn, torch.nn
 from onnx import numpy_helper as nh
 from pathlib import Path
 from ultralytics import YOLO
-torch.set_num_threads(3)  # leaves CPU for other work on the 8 GB / 8 core laptop
+torch.set_num_threads(3)  # leaves CPU for other work on the 8-core host with 8 GB RAM
 torch.manual_seed(0)  # fixed seeds: a rerun gives the same weights
 np.random.seed(0)
 W = Path(__file__).resolve().parents[1]

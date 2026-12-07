@@ -1,7 +1,6 @@
 # ImageNet-pretrained MobileNetV2 features (ReLU6) with the unchanged YOLOv8n neck (FPN + PAN) and Detect head.
 # Only the backbone differs from YOLOv8n, so a comparison isolates the backbone. ReLU6 maps to Clip,
 # which the Neural-ART NPU runs in hardware; MobileNetV3's hard-swish is not listed for ONNX QDQ models.
-# Chosen on 7.12.2026, see Bachelorthesis/05_Verlauf/Arbeitspakete/MobileNet-und-Board.md.
 nc: 80
 depth_multiple: 0.33   # YOLOv8n scale
 width_multiple: 0.25
