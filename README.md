@@ -99,7 +99,7 @@ The post-build step adds the STM32 v2.3 boot header. `-nk` selects the no-key fl
 
 ### Makefile
 
-From the repository root, in a shell with GNU Make, Arm GCC, and STM32 Signing Tool available:
+From the repository root, in a shell with GNU Make 4 or newer, Arm GCC, and STM32 Signing Tool available (macOS ships GNU Make 3.81, which cannot run this Makefile; STM32CubeIDE contains a newer one):
 
 ```bash
 cd Application/NUCLEO-N657X0-Q
@@ -147,4 +147,4 @@ For a Makefile build, the application programming command uses `Project_sign.hex
 
 ### Model validation
 
-Validation includes target objects and empty scenes under representative operating illumination. Numerical PC-to-board comparisons require identical RGB input bytes and examination of raw output tensors before decoding. The demo's inference timer measures the network wrapper. Capture, postprocessing, and display measurements complete the frame-latency assessment.
+Validation includes target objects and empty scenes under representative operating illumination. Numerical PC-to-board comparisons require identical RGB input bytes and examination of raw output tensors before decoding. The demo's inference timer measures the network wrapper. Capture, postprocessing, and display measurements complete the frame-latency assessment. The timing build (`make APP_TIMING_LOG=1`) measures every stage of the loop; see [End-to-end timing on the board](board-benchmark/README.md#end-to-end-timing-on-the-board).

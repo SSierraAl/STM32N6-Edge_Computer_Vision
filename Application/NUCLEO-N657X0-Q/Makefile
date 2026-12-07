@@ -34,6 +34,9 @@ endif
 ifdef APP_VERSION_STRING
 C_DEFS += -DAPP_VERSION_STRING=\"$(APP_VERSION_STRING)\"
 endif
+# End-to-end timing log on the console UART (Src/app_timing.c, see board-benchmark/README.md).
+# Off by default, so the default build is unchanged. `make timing` is short for `make APP_TIMING_LOG=1`.
+APP_TIMING_LOG ?= 0
 
 ######################################
 # building variables
@@ -45,6 +48,10 @@ OPT = -Os -g3
 #######################################
 # Build path
 BUILD_TOP = build
+# The timing build gets its own folder: make does not notice changed defines, so the objects must not mix.
+ifeq ($(APP_TIMING_LOG), 1)
+BUILD_TOP = build_timing
+endif
 BUILD_DIR = $(BUILD_TOP)/Application/NUCLEO-N657X0-Q
 
 ######################################
@@ -127,6 +134,10 @@ C_SOURCES += ../../Middlewares/stedgeai-lib/Npu/ll_aton/ll_sw_float.c
 C_SOURCES += ../../Middlewares/stedgeai-lib/Npu/ll_aton/ll_sw_integer.c
 C_SOURCES += ../../Middlewares/stedgeai-lib/Npu/ll_aton/ll_aton_lib.c
 C_SOURCES += ../../Middlewares/stedgeai-lib/Npu/ll_aton/ll_aton_lib_sw_operators.c
+ifeq ($(APP_TIMING_LOG), 1)
+C_SOURCES += Src/app_timing.c
+C_DEFS += -DAPP_TIMING_LOG=1
+endif
 
 
 # ASM sources
@@ -250,6 +261,10 @@ all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).bin
 
 .PHONY: sign
 sign: $(BUILD_DIR)/$(TARGET)_sign.hex
+
+.PHONY: timing
+timing:
+	$(MAKE) APP_TIMING_LOG=1 all
 
 #######################################
 # build the application

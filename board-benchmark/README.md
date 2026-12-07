@@ -57,6 +57,48 @@ Use the project environment (`../.venv`) for these scripts.
 
 `variants/`, `work/`, `../detection-runs/` and the `.pt` files are not in git. In a checkout without them, set `STM32N6_BB_DATA`, `STM32N6_RUNS` and `STM32N6_WEIGHTS` to the folders that hold them (see the docstring of the script).
 
+## End-to-end timing on the board
+
+The benchmark above times the network alone, on ST's validation firmware. The camera application in [`Application/NUCLEO-N657X0-Q`](../Application/NUCLEO-N657X0-Q) can time its whole loop: camera, pre-processing, inference, post-processing and drawing. Its timing build marks seven points in every frame with the CPU cycle counter and prints a summary every 100 frames on the ST-Link serial port. Without the switch the firmware is byte-identical to the normal build.
+
+Build the timing firmware. The Makefile needs GNU Make 4 or newer; macOS ships 3.81, STM32CubeIDE contains a newer one (`plugins/com.st.stm32cube.ide.mcu.externaltools.make.*/tools/bin`). Put it and Arm GCC on PATH:
+
+```bash
+cd Application/NUCLEO-N657X0-Q
+make -j2 SCR_LIB_SCREEN_ITF=UVCL APP_TIMING_LOG=1          # same as: make timing
+make sign SCR_LIB_SCREEN_ITF=UVCL APP_TIMING_LOG=1 SIGNER='STM32_SigningTool_CLI -align'   # only for a flash boot
+```
+
+The timing build goes to `build_timing/` instead of `build/`, so its objects never mix with the normal build. The result is `build_timing/Application/NUCLEO-N657X0-Q/Project.elf` (and `Project_sign.hex`).
+
+Run it in development mode, with the same jumpers as the benchmark (JP1 on 1, JP2 on 2) and the camera module attached:
+
+```bash
+cd board-benchmark
+.bbvenv/bin/python tools/app_e2e_run.py --dry-run      # prints every command, touches nothing
+.bbvenv/bin/python tools/app_e2e_run.py --uvc-open     # about 2 minutes
+```
+
+The script connects once under reset, writes the model data to the external flash at `0x70380000`, loads the ELF into SRAM with ST's GDB server and starts it, like `n6_loader.py` starts the benchmark firmware. It then reads six summaries from the serial port (115200 baud), drops the first one (it contains the 4 s welcome screen and the settling of the exposure) and writes `results/app_e2e_<name>.json`; the raw serial log stays in `variants/app_e2e/<name>/`. The benchmark keeps its weights at `0x71000000` and above, so the application's model data at `0x70380000` (3.5 MB) and the benchmark data do not overlap and no jumper changes between the two. `--skip-model-flash` saves the write when the model data is already there. `--uvc-open` only records that the USB video stream was open: connect the USB port CN8 to the PC and open the camera in a video app. The stream adds the USB transfer to the interrupt load, as in normal use. Point the camera at a scene with a few COCO objects (a person, a cup); post-processing time grows with the number of detections.
+
+`--mode flash` writes the FSBL, the signed application and the model data instead. Then JP2 goes to position 1 and the board is power-cycled; afterwards JP2 goes back to 2 for the benchmark.
+
+| Stage | Measured from → to | Contains |
+|---|---|---|
+| `isp` | loop start → ISP update done | ISP statistics and the exposure and white-balance algorithms |
+| `capture` | → frame received | NN snapshot request and waiting for the next camera frame (30 fps) |
+| `pre` | → pre-processing done | crop and cache maintenance; empty at 256 px, where the camera writes the network input directly |
+| `infer` | → inference done | `Run_Inference`: all NPU epochs and the software epochs on the CPU |
+| `post` | → post-processing done | decoding, score filter, NMS, mask reconstruction |
+| `display` | → display done | drawing boxes, masks and text, cache clean, layer reload |
+| `loop` | loop start → display done | the six stages together |
+| `latency` | frame received → display done | processing delay of one camera frame on the board |
+| `period` | loop start → next loop start | one frame of throughput (`fps` = 1 / mean period) |
+
+Every value is given as minimum, mean, maximum and standard deviation in microseconds. Interrupt handlers count in the stage they interrupt: the camera interrupts and the screen update, which blends the two layers with DMA2D and converts each screen frame to YUV on the CPU, run inside the loop. Not included: exposure and readout in the sensor before "frame received", and the USB transfer and the PC's display after "display done".
+
+The summary is printed only every 100 frames and outside the measured stages; printing every frame would add about 60 ms of blocking UART output to each loop. The period that contains a print is left out. The CPU waits with WFE while the NPU runs; the timing build keeps the CPU clock running in that sleep (DBGMCU `DBG_SLEEP`), so the cycle counter also counts during the inference. Two checks in the JSON confirm the clocks: `clock_check` compares the sum of the periods (cycle counter) with SysTick over the same frames, and `host_check` compares the time between two summaries on the PC with what the board reports plus the printing time.
+
 ## Things that cost us time
 
 - Do not train or run other heavy jobs on the computer during a board run. The serial transfer then times out.
