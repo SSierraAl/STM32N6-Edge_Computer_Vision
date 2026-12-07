@@ -10,10 +10,15 @@ from model_adapter import Artifact, TrainingResult, ground_truth_boxes, prepare_
 
 
 def image_tensor(rgb):
+    """Convert an HWC uint8 image to a CHW float tensor in 0..1, the input format of TorchVision detectors."""
     return torch.from_numpy(rgb).permute(2, 0, 1).contiguous().float() / 255
 
 
 def read_batch(records, device):
+    """Load records as 320 px letterboxed images with their boxes in pixels.
+
+    Labels are shifted by one because TorchVision reserves label 0 for the background.
+    """
     images, targets = [], []
     for record in records:
         rgb, bounds = prepare_image(record["image"], 320)
@@ -28,6 +33,10 @@ def read_batch(records, device):
 
 
 def loss_for_split(model, records, batch, device, optimizer=None):
+    """Mean SSD loss over records, batch by batch.
+
+    With an optimizer the weights are updated after every batch; without one the loss is only measured.
+    """
     total = 0.0
     for start in range(0, len(records), batch):
         subset = records[start:start + batch]
@@ -47,6 +56,11 @@ def loss_for_split(model, records, batch, device, optimizer=None):
 
 
 def train(context):
+    """Train SSDLite320 with a MobileNetV3-Large backbone from random weights on context.train.
+
+    Keeps the checkpoint with the lowest validation loss (loss.csv logs both losses per epoch) and returns it as
+    an FP32 artifact with a predictor.
+    """
     if context.size != 320:
         raise ValueError("TorchVision SSDLite requires --size 320 for its native resolution")
     device_name = context.device
@@ -86,6 +100,7 @@ def train(context):
 
     @torch.inference_mode()
     def predict(frame):
+        """Detect objects in one square RGB uint8 image; returns [x1, y1, x2, y2, score, class] rows."""
         detections = model([image_tensor(frame)])[0]
         # TorchVision reserves class 0 for background. Our first object class is 0.
         return torch.column_stack((

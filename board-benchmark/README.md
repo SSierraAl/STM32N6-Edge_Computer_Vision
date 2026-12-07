@@ -11,6 +11,15 @@ This folder measures how different ways of converting a detector to 8-bit intege
 | `results/` | Collected numbers as JSON. The notebook reads only these | yes |
 | `data/`, `work/`, `variants/`, `logs/` | Images, model files, one folder per board run, logs. Several GB | no |
 
+The files in `cfg/`:
+
+| File | Purpose |
+|---|---|
+| `neural_art.json`, `nucleo.mpool` | Compiler profiles and the memory map of the board. All variants use `nucleo-O3`; `nucleo-O3-sm` adds `--expand-softmax` |
+| `config.json` | Paths of the ST tools for ST's `n6_loader.py`. Adjust them on another computer |
+| `chain*.txt` | Lists of variants for `run_chain.sh`, one measurement series each |
+| `queue.txt` | Commands for `queue.sh`. It still holds the queue of 3 Dec |
+
 ## Measure one variant on the board
 
 Connect the ST-Link USB port. Jumpers for development mode: JP1 on 1, JP2 on 2. Then:
@@ -23,7 +32,7 @@ python tools/summarize.py collect
 
 The script compiles the model for the Neural-ART accelerator, loads it into RAM, sends 100 test images over the serial port and scores the raw outputs. One run takes about ten minutes. The result is in `variants/my_variant/result.json`.
 
-To measure several variants, write one line per variant into a file in `cfg/` (name, model file, size) and run `bash tools/run_chain.sh cfg/<file>`. A run that ends with a serial timeout is repeated up to three times. `tools/queue.sh` works through `cfg/queue.txt` whenever the board is free.
+To measure several variants, write one line per variant into a file in `cfg/` (name, model file, size) and run `bash tools/run_chain.sh cfg/<file>`. A run that ends with a serial timeout is repeated up to three times. `tools/queue.sh` works through `cfg/queue.txt` whenever the board is free. It always starts at the first line, so replace the old lines before you start it.
 
 ## Build a quantized model
 
