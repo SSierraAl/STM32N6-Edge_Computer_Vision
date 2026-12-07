@@ -34,6 +34,8 @@ python Notebooks/detection/pipeline.py \
   --epochs 50 --out detection-runs/insects-01
 ```
 
+Built-in models: `yolov8n` and `yolo11n` start from COCO detection checkpoints. `mobilenetv2-yolo` combines an ImageNet MobileNetV2 backbone with the YOLOv8n neck and head, so only the backbone differs from `yolov8n`; it is the MobileNet model used in the thesis. `mobilenetv3-large` puts the head directly on MobileNetV3 features without a neck; it is kept for reference. Both MobileNet models train a new head with AdamW at a learning rate of 0.001.
+
 Use `--prepare-only` to check the boxes, image counts, and class counts before training. Add `--min-test-images 600` to require at least 600 checked test images. Use a fresh output folder for every run.
 
 <a id="prepare-the-ip102-detection-benchmark"></a>

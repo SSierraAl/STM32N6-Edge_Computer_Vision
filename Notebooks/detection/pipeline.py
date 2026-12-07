@@ -33,6 +33,11 @@ MODELS = {
         "ImageNet-pretrained MobileNetV3-Large backbone with a newly initialized detection head",
         NEW_HEAD_TRAINING,
     ),
+    "mobilenetv2-yolo": (
+        str(Path(__file__).with_name("mobilenetv2-yolo.yaml").resolve()),
+        "ImageNet-pretrained MobileNetV2 backbone with a newly initialized YOLOv8n neck and detection head",
+        NEW_HEAD_TRAINING,
+    ),
 }
 
 
