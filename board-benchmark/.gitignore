@@ -10,4 +10,3 @@ logs/
 ai_runner.log
 quantized_info.csv
 *.npy
-cfg/network.c.after_smoke
