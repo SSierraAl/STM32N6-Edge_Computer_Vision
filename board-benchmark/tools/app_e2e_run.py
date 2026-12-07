@@ -57,7 +57,7 @@ def show(cmd):
     print("+", " ".join(shlex.quote(str(c)) for c in cmd), flush=True)
 
 
-def run(cmd, log, dry):
+def run(cmd, log, dry, check=True):
     """Run one tool call, append its output to log. CubeProgrammer sometimes reports errors with exit code 0."""
     show(cmd)
     if dry:
@@ -66,7 +66,7 @@ def run(cmd, log, dry):
     with open(log, "a") as f:
         f.write("+ " + " ".join(str(c) for c in cmd) + "\n" + r.stdout + "\n")
     bad = r.returncode != 0 or re.search(r"^\s*Error", r.stdout, re.M | re.I)
-    if bad:
+    if bad and check:
         print("\n".join(r.stdout.splitlines()[-6:]))
     return 1 if bad else 0
 
@@ -94,23 +94,32 @@ def ram_load(elf, out, dry):
     script.write_text(gdb_script(elf))
     slog = open(out / "gdbserver.log", "w")
     server = subprocess.Popen([str(c) for c in srv], stdout=slog, stderr=subprocess.STDOUT)
+    # Wait until the server listens. Its output may reach the file only in blocks, so after 5 s a server that is
+    # still running is taken as ready (n6_loader does not wait at all).
     t0 = time.time()
     while "Waiting for debugger connection" not in (out / "gdbserver.log").read_text(errors="replace"):
-        if server.poll() is not None or time.time() - t0 > 20:
-            print("GDB server did not start, see", out / "gdbserver.log")
-            server.kill()
+        if server.poll() is not None:
+            print("GDB server stopped, see", out / "gdbserver.log")
             return 1
+        if time.time() - t0 > 5:
+            break
         time.sleep(0.2)
-    r = subprocess.run([str(GDB), "-batch", "-x", str(script), str(elf)], stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT, text=True, timeout=180)
-    (out / "gdb.log").write_text(r.stdout)
+    try:
+        r = subprocess.run([str(GDB), "-batch", "-x", str(script), str(elf)], stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True, timeout=180)
+        text = r.stdout
+    except subprocess.TimeoutExpired as e:
+        text = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        text += "\n(timeout: the program did not reach main within 180 s)"
+    (out / "gdb.log").write_text(text)
     try:
         server.wait(timeout=10)       # the server ends by itself when gdb detaches
     except subprocess.TimeoutExpired:
         server.terminate()
-    if "Transfer rate" not in r.stdout or "main" not in r.stdout:
+    # A good start prints the load ("Transfer rate"), the stop at main and "[Inferior 1 (Remote target) detached]".
+    if "Transfer rate" not in text or "detached" not in text:
         print("ELF load failed, see", out / "gdb.log")
-        print("\n".join(r.stdout.splitlines()[-8:]))
+        print("\n".join(text.splitlines()[-8:]))
         return 1
     return 0
 
@@ -260,8 +269,9 @@ def main():
         # Development mode: connect once under reset, as before every benchmark series.
         if run([PROG, "-c", "port=SWD", "mode=UR", "ap=1"], plog, dry):
             sys.exit("Board does not answer: check the ST-LINK cable (CN9) and the jumpers (JP1 on 1, JP2 on 2)")
-        # Reset as n6_loader does before it writes the external flash.
-        run([PROG, "-q", "-c", "port=SWD", "mode=powerdown", "freq=2000", "ap=1"], plog, dry)
+        # Reset as n6_loader does before it writes the external flash. This step prints "Unable to get core ID"
+        # also in good runs (see any n6_loader.log), so its result is not checked.
+        run([PROG, "-q", "-c", "port=SWD", "mode=powerdown", "freq=2000", "ap=1"], plog, dry, check=False)
         hexes = [a.fsbl_hex, a.app_hex] if a.mode == "flash" else []
         if not a.skip_model_flash:
             hexes.append(a.model_hex)
