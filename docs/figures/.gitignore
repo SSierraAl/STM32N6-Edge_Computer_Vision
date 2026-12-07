@@ -1,0 +1,3 @@
+# make_figures.py also writes vector PDFs (for the thesis) and a bootstrap cache. Only the PNGs and captions.md are kept in git.
+*.pdf
+cache/
