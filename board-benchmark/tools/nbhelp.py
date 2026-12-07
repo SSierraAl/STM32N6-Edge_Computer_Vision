@@ -1,11 +1,16 @@
-"""Small helpers for the notebooks: read the collected numbers in board-benchmark/results and show them as tables and plain charts."""
+"""Small helpers for Notebook 04: read the collected numbers in board-benchmark/results and show them as tables and plain charts.
+
+Every table function returns a pandas DataFrame; missing result files give empty tables or rows marked "not measured yet".
+"""
 from pathlib import Path
 import json, re, collections, subprocess, sys
 import pandas as pd
 BB = Path(__file__).resolve().parents[1]
 RES = BB/"results"
+# Chart colours: one blue series, grey for reference lines, labels and grid.
 BLUE, ORANGE, INK, MUTED, SURFACE, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#fcfcfb", "#e6e5e1"
 def _j(name):
+    """Load results/<name> as JSON, or None if the file does not exist."""
     p = RES/name
     return json.loads(p.read_text()) if p.exists() else None
 
@@ -25,21 +30,24 @@ def board(rows):
         if r is None:
             out.append({"variant": label, **{k: "" for k in ("ms per image", "mAP50-95", "mAP50", "precision@0.25", "recall@0.25", "flash MB", "RAM KiB", "CPU steps", "images")}, "status": "not measured yet"})
             continue
+        # "CPU steps" is sw_epochs from the compiler report: parts of the model that run on the Cortex-M55 instead of the NPU.
         out.append({"variant": label, "ms per image": round(r["ms"], 2), "mAP50-95": round(r["mAP50-95"], 3), "mAP50": round(r["mAP50"], 3), "precision@0.25": round(r["P@0.25"], 2),
                     "recall@0.25": round(r["R@0.25"], 2), "flash MB": round(r["flash_weights"] / 1e6, 2), "RAM KiB": round(r["ram_activations"] / 1024), "CPU steps": r["sw_epochs"], "images": r["n"], "status": "measured"})
-    return pd.DataFrame(out, dtype=object).set_index("variant")
+    return pd.DataFrame(out, dtype=object).set_index("variant")  # dtype=object keeps "" and numbers side by side
 
 def measured(table):
     """rows of a board table that have numbers, as label -> row"""
     return {k: r for k, r in table.iterrows() if r["status"] == "measured"}
 
 def all_board():
+    """All board results in one table, best mAP50-95 first."""
     R = _j("board_results.json") or []
     d = pd.DataFrame([{"variant": r["name"], "ms per image": round(r["ms"], 2), "mAP50-95": round(r["mAP50-95"], 3), "flash MB": round(r["flash_weights"] / 1e6, 2), "RAM KiB": round(r["ram_activations"] / 1024),
                        "CPU steps": r["sw_epochs"], "images": r["n"]} for r in R])
     return d.sort_values("mAP50-95", ascending=False).set_index("variant") if len(d) else d
 
 def fp32_ref(key="yolov8n_256"):
+    """FP32 mAP50-95 on the 100 board test images, computed on the PC (results/fp32_reference.json), or None."""
     r = (_j("fp32_reference.json") or {}).get("results", {}).get(key)
     return r["mAP50-95"] if r else None
 
@@ -58,17 +66,20 @@ def pc(keys):
     return pd.DataFrame(out, dtype=object).set_index("variant")
 
 def ip102():
+    """Insect model on the PC (500 IP102 test images): each calibration variant with its loss against FP32 in points."""
     R = (_j("ip102_pc.json") or {}).get("results", {})
     ref = R.get("fp32", {}).get("mAP50-95")
     d = pd.DataFrame([{"variant": r["desc"], "mAP50-95": round(r["mAP50-95"], 3), "loss vs FP32 (points)": round((ref - r["mAP50-95"]) * 100, 1), "mAP50": round(r["mAP50"], 3)} for r in R.values()])
     return d.set_index("variant") if len(d) else d
 
 def intervals():
+    """Bootstrap intervals from results/bootstrap.json; a difference counts as confirmed when its 95 % interval excludes zero."""
     d = pd.DataFrame([{"comparison": f'{r["a"]}  minus  {r["b"]}', "difference (points)": round(r["diff"] * 100, 1), "95 % interval": f'{r["lo"] * 100:+.1f} to {r["hi"] * 100:+.1f}',
                        "verdict": "confirmed" if r["lo"] > 0 or r["hi"] < 0 else "not confirmed", "images": r["n"]} for r in (_j("bootstrap.json") or [])])
     return d.set_index("comparison") if len(d) else d
 
 def decomposition(tag):
+    """Stage table of the error split (decompose.py) for one report, tag = MinMax or PercentileSilu6."""
     d = _j(f"yolov8n_256_split_decompose_{tag}.json")
     if d is None:
         return pd.DataFrame()
@@ -78,6 +89,7 @@ def decomposition(tag):
                          for k, v in d["stages"].items()]).set_index("stage")
 
 def _kind(t):
+    """Kind of an activation tensor, read from its ONNX name: input image, conv output before SiLU, SiLU output, Concat, Slice or other."""
     if t == "images":
         return "input image"
     if "/conv/Conv" in t or re.search(r"cv[23]\.\d/cv[23]\.\d\.2/Conv", t):
@@ -90,11 +102,13 @@ def _kind(t):
         return "Slice output"
     return "other"
 def _stage(t):
+    """Part of YOLOv8n that a tensor belongs to, from the layer number in its name."""
     m = re.match(r"/model\.(\d+)", t)
     i = int(m.group(1)) if m else -1
     return "stem (layers 0-2)" if i <= 2 else "backbone (3-9)" if i <= 9 else "neck (10-21)" if i <= 21 else "head (22)"
 
 def sensitivity(tag, top=10):
+    """The `top` activation tensors whose quantization alone moves the outputs most (ranking from decompose.py)."""
     d = _j(f"yolov8n_256_split_decompose_{tag}.json")
     if d is None:
         return pd.DataFrame()
@@ -115,6 +129,7 @@ def shares(tags=("MinMax", "PercentileSilu6"), by="kind"):
     return pd.DataFrame(cols).fillna(0).astype(int).sort_values(list(cols)[0], ascending=False) if cols else pd.DataFrame()
 
 def _style(ax):
+    """Plain chart style: no frame except a light bottom line, muted labels, light background."""
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)

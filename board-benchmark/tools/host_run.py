@@ -1,4 +1,6 @@
-"""Run an ONNX model (FP32 or QDQ) on the PC as reference. usage: host_run.py <model.onnx> <out.npz> [n] [size]"""
+"""Run an ONNX model (FP32 or QDQ) on the PC as reference and save the raw outputs in the same npz layout as board_run.py.
+usage: host_run.py <model.onnx> <out.npz> [n=200] [size=256]   (EVAL=<prefix> selects another test set)
+"""
 import sys, numpy as np, onnxruntime as ort
 from pathlib import Path
 W = Path(__file__).resolve().parents[1]

@@ -1,5 +1,6 @@
 """Paired bootstrap over the test images: how certain is the mAP50-95 difference between two board runs?
-usage: bootstrap.py <a.npz> <b.npz> [size] [resamples]   prints mean difference (a - b) and a 95 % interval"""
+Labels: work/eval_gt_<size>.npy, i.e. the COCO board test set (EVAL is not read here).
+usage: bootstrap.py <a.npz> <b.npz> [size] [resamples]   prints the difference (a - b) on all images and a 95 % interval"""
 import sys, json, numpy as np, torch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -8,6 +9,11 @@ from ultralytics.utils import ops
 from ultralytics.utils.metrics import box_iou, ap_per_class
 W = Path(__file__).resolve().parents[1]
 def per_image(npz, S, gts):
+    """Match the detections of every image against its labels, kept per image so images can be resampled.
+
+    Returns, per image: true-positive table for the IoU thresholds 0.5..0.95, confidences, predicted classes, true classes.
+    NMS and matching are the same as in score.py.
+    """
     y = SC.assemble(np.load(npz), S)[:len(gts)]
     iouv = torch.linspace(0.5, 0.95, 10)
     out = []
@@ -27,12 +33,18 @@ def per_image(npz, S, gts):
         out.append((c.numpy(), p[:, 4].numpy(), p[:, 5].numpy(), g[:, 0].numpy()))
     return out
 def mAP(items, idx):
+    """mAP50-95 over the images listed in idx (an image may appear several times)."""
     tp = np.concatenate([items[i][0] for i in idx])
     cf = np.concatenate([items[i][1] for i in idx])
     pc = np.concatenate([items[i][2] for i in idx])
     tc = np.concatenate([items[i][3] for i in idx])
     return float(ap_per_class(tp, cf, pc, tc)[5].mean())
 def compare(a, b, S=256, R=400, seed=0):
+    """Paired bootstrap of the mAP50-95 difference a - b over R resamples.
+
+    Both runs are resampled with the same image indices, so only the variants differ, not the image mix.
+    Returns the difference on all images, the 2.5 % and 97.5 % percentiles, the standard deviation and the image count.
+    """
     gts = np.load(W/f"work/eval_gt_{S}.npy", allow_pickle=True)
     n = min(len(np.load(a)["out0"]), len(np.load(b)["out0"]), len(gts))
     gts = gts[:n]

@@ -4,8 +4,12 @@ usage: make_notebook.py   (then run the notebook, or: jupyter nbconvert --to not
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; OUT = ROOT/"Notebooks/04_INT8_Board_Benchmark_STM32N6.ipynb"; cells = []
-def md(t): cells.append({"cell_type": "markdown", "metadata": {}, "source": t.strip("\n").splitlines(keepends=True)})
-def code(t): cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": t.strip("\n").splitlines(keepends=True)})
+def md(t):
+    """Append a markdown cell with text t (blank lines at start and end removed)."""
+    cells.append({"cell_type": "markdown", "metadata": {}, "source": t.strip("\n").splitlines(keepends=True)})
+def code(t):
+    """Append a code cell with source t, without outputs (run the notebook to fill them)."""
+    cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": t.strip("\n").splitlines(keepends=True)})
 
 md("""
 # INT8 on the STM32N6: what costs accuracy and what gets it back
@@ -511,5 +515,6 @@ The full German lab log with times is in the thesis folder (`05_Verlauf/Verlauf.
 
 nbj = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python (STM32N6 .venv)", "language": "python", "name": "stm32n6-venv"}, "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 import uuid
+# Stable cell ids (derived from the cell number), so regenerating the notebook gives a small diff.
 for i, c in enumerate(nbj["cells"]): c["id"] = uuid.uuid5(uuid.NAMESPACE_OID, f"cell-{i}").hex[:12]
 OUT.write_text(json.dumps(nbj, indent=1, ensure_ascii=False)); print("written", OUT, len(cells), "cells")

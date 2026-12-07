@@ -13,13 +13,15 @@ cons = {}
 for n in g.node:
     for i in n.input:
         cons.setdefault(i, []).append(n)
-def qof(dq_out):                                   # Q node behind a DequantizeLinear output (None for weights)
+def qof(dq_out):
+    """Return the QuantizeLinear node whose DequantizeLinear produces dq_out, or None (for example for weights)."""
     d = prod.get(dq_out)
     if d is None or d.op_type != "DequantizeLinear" or d.input[0] not in prod:
         return None
     q = prod[d.input[0]]
     return q if q.op_type == "QuantizeLinear" else None
 def users(q):
+    """All nodes that read the dequantized value of q."""
     return [u for d in cons.get(q.output[0], []) if d.op_type == "DequantizeLinear" for u in cons.get(d.output[0], [])]
 done, changed = set(), []
 def clip(q, allowed):
@@ -31,11 +33,14 @@ def clip(q, allowed):
     z = int(nh.to_array(I[q.input[2]]))
     lo, hi = (-128 - z) * s, (127 - z) * s
     if lo < -L:
+        # New range [-L, hi] in 255 steps; the zero point maps -L to -128. Q and DQ read the same scale and
+        # zero-point initializers, so changing them here changes both nodes.
         s2 = (hi + L) / 255
         z2 = int(round(-128 + L / s2))
         I[q.input[1]].CopyFrom(nh.from_array(np.array(s2, np.float32), q.input[1]))
         I[q.input[2]].CopyFrom(nh.from_array(np.array(z2, np.int8), q.input[2]))
         changed.append((q.input[0], lo, hi))
+    # Reshape, Concat and Transpose only move values. Their inputs can be clipped too, if they feed nothing else.
     p = prod.get(q.input[0])
     if p is not None and p.op_type in ("Reshape", "Concat", "Transpose"):
         for i in p.input:

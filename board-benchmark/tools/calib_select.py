@@ -1,7 +1,10 @@
 """Data-aware calibration: which images should be used to calibrate? (budget-limited, automatic)
 Compares on the PC (validation images 565-764, never the board test images 301-500):
   all 300 pool images | 5 random draws of 96 | diversity-based 96 with protected rare cases | adaptive growth 32 -> 96 with stop rule
-usage: calib_select.py <model> [budget]"""
+Writes work/<model>_256_split_div<budget>_qdq.onnx and work/<model>_256_calib_select_report.json
+(its diverse_idx list is reused by quark_quant.py).
+usage: calib_select.py <model> [budget]
+"""
 import sys, json, time, numpy as np, onnx, onnxruntime as ort, cv2
 from pathlib import Path
 from onnx import numpy_helper
@@ -18,6 +21,7 @@ lab = W/"data/coco/labels/val2017"
 pool = np.load(W/f"work/calib_u8_{S}.npy")
 prep = lambda u: u.transpose(0, 3, 1, 2).astype(np.float32) / 255
 def lb(p):
+    """Read an image as RGB and letterbox it to S x S (pad 114). Returns the image, scale and offsets for the labels."""
     im = cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB)
     h, w = im.shape[:2]
     r = min(S/h, S/w)
@@ -27,6 +31,7 @@ def lb(p):
     out[dh:dh+nh, dw:dw+nw] = cv2.resize(im, (nw, nh))
     return out, r, dw, dh, w, h
 def boxes(p, r, dw, dh, w, h):
+    """Read the YOLO label file of image p as [class, x1, y1, x2, y2] in letterboxed pixels (polygons become their bounding box)."""
     f = lab/(p.stem+".txt")
     rows = []
     if f.exists():
@@ -41,7 +46,7 @@ def boxes(p, r, dw, dh, w, h):
                 x1, y1, x2, y2 = q[:, 0].min(), q[:, 1].min(), q[:, 0].max(), q[:, 1].max()
             rows.append([v[0], x1*w*r+dw, y1*h*r+dh, x2*w*r+dw, y2*h*r+dh])
     return np.array(rows, np.float32).reshape(-1, 5)
-# validation set for the PC comparison
+# validation set for the PC comparison: sorted val2017 index 564..763, the same images as pcval.py
 vx, vg = [], []
 for p in allimg[564:764]:
     im, *t = lb(p)
@@ -51,31 +56,41 @@ VX = prep(np.stack(vx))
 so = ort.SessionOptions()
 so.log_severity_level = 3
 def evaluate(path):
+    """mAP50-95 of an ONNX model on the 200 PC validation images."""
     s = ort.InferenceSession(path, so, providers=["CPUExecutionProvider"])
     o = [s.run(None, {"images": VX[i:i+1]}) for i in range(len(VX))]
+    # score.assemble expects an npz-like object (attribute `files` and item access): Z2 below wraps the dict.
+    # The object z is a leftover and not used.
     z = type("Z", (), {})()
     d = {f"out{j}": np.concatenate([b[j] for b in o]) for j in range(3)}
     z.files = list(d)
     z.__getitem__ = lambda self, k: d[k]
     return SC.score(SC.assemble(type("Z2", (), {"files": list(d), "__getitem__": lambda self, k: d[k]})(), S), vg)["mAP50-95"]
 class R(CalibrationDataReader):
+    """Calibration reader that feeds the pool images with the given indices, one at a time."""
     def __init__(s, idx):
         s.idx, s.i = list(idx), 0
     def get_next(s):
+        """Return the next image as a float NCHW input (0..1), or None when all images are used."""
         if s.i >= len(s.idx):
             return None
         a = prep(pool[s.idx[s.i]:s.idx[s.i]+1])
         s.i += 1
         return {"images": a}
 def quant(idx, dst):
+    """MinMax QDQ quantization in the ST scheme, calibrated only with the pool images idx. Returns dst."""
     quantize_static(fp, dst, R(idx), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8,
                     calibrate_method=CalibrationMethod.MinMax, extra_options={"ActivationSymmetric": False, "WeightSymmetric": True})
     return dst
 def scales(path):
+    """Scales of all activation QuantizeLinear nodes of a QDQ model, in graph order (weights excluded)."""
     m = onnx.load(path)
     ini = {i.name: i for i in m.graph.initializer}
     return np.array([float(numpy_helper.to_array(ini[n.input[1]])) for n in m.graph.node if n.op_type == "QuantizeLinear" and n.input[0] not in ini])
 # ---- image features (automatic): photo statistics, annotations, FP32 activation fingerprint
+# Per pool image: brightness, contrast, number of labelled objects (capped at 15), share of small objects
+# (< 32 x 32 px, the COCO limit for "small"), FP32 detections above 0.25 (capped at 60), and the largest |value|
+# at every 6th conv output. The model's three outputs come first in `out`, the probed conv outputs after them.
 t0 = time.time()
 fs = ort.InferenceSession(fp, so, providers=["CPUExecutionProvider"])
 feats, meta = [], []
@@ -95,8 +110,9 @@ for i, p in enumerate(allimg[:len(pool)]):
     feats.append([gray.mean()/255, gray.std()/128, min(len(g), 15)/15, float((area < 1024).mean()) if len(g) else 0, min(ndet, 60)/60] + act)
 F = np.array(feats, np.float32)
 F[:, 5:] /= F[:, 5:].max(0) + 1e-9
-F = (F - F.mean(0)) / (F.std(0) + 1e-9)
+F = (F - F.mean(0)) / (F.std(0) + 1e-9)  # standardize every feature so k-means weighs them equally
 def kmeans_pick(k, seed=0):
+    """Plain k-means (25 iterations) on the image features F; returns the image closest to each non-empty cluster centre."""
     rng = np.random.default_rng(seed)
     c = F[rng.choice(len(F), k, replace=False)]
     for _ in range(25):
@@ -108,9 +124,15 @@ bright = np.array([m["bright"] for m in meta])
 nobj = np.array([m["n_obj"] for m in meta])
 nsmall = np.array([m["n_small"] for m in meta])
 amax = F[:, 5:].max(1)
+# Critical groups that random picks may miss. The German names are keys in the JSON report and stay as they are.
 groups = {"kleine Objekte": np.where(nsmall >= 2)[0], "dunkel": np.argsort(bright)[:30], "hell": np.argsort(-bright)[:30], "leere Szenen": np.where(nobj == 0)[0],
           "viele Objekte": np.where(nobj >= 8)[0], "seltene Aktivierungen": np.argsort(-amax)[:20]}
 def diverse(budget):
+    """Choose `budget` pool images.
+
+    First a protected minimum from every critical group (small objects, dark, bright, empty, crowded, rare activations),
+    then one representative per k-means cluster, then random images until the budget is full.
+    """
     rng = np.random.default_rng(0)
     sel = set()
     for name, idx in groups.items():                      # protected minimum coverage: about 8 % of the budget per critical group

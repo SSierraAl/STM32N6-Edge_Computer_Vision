@@ -1,8 +1,11 @@
 """Collect every measured number into board-benchmark/results/*.json so reports and notebooks read results instead of logs.
-  pc_results.json   PC accuracy (200 held-out COCO images, pcval.py) of every model file listed below that exists
-  ip102_pc.json     insect model on 500 IP102 test images, calibrated with COCO images or with insect images
-  bootstrap.json    95 % intervals for chosen pairs of board runs
-usage: summarize.py [pc] [ip102] [bootstrap]   (no argument = all three). Board results stay in variants/<name>/result.json."""
+  pc_results.json     PC accuracy (200 held-out COCO images, pcval.py) of every model file listed below that exists
+  ip102_pc.json       insect model on 500 IP102 test images, calibrated with COCO images or with insect images
+  bootstrap.json      95 % intervals for chosen pairs of board runs
+  fp32_reference.json FP32 on the PC, on the same 100 images as the board runs (only with the argument ref)
+  board_results.json  every variants/<name>/result.json, plus copies of the JSON reports in work/ (collect)
+usage: summarize.py [pc] [ip102] [bootstrap] [ref] [collect]   (no argument = pc, ip102, bootstrap and collect)
+"""
 import sys, os, json, numpy as np
 from pathlib import Path
 W = Path(__file__).resolve().parents[1]
@@ -62,10 +65,11 @@ if "pc" in todo:
             continue
         out[key] = {"file": f, "group": grp, "desc": desc, **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}
         print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
+        # written after every model, so an interrupted run keeps what it has measured
         json.dump({"n_images": 200, "set": "COCO val2017 images 565-764, never used for calibration or board tests", "results": out}, open(R/"pc_results.json", "w"), indent=1)
 if "ip102" in todo:
     import score as SC
-    gts = np.load(W/"work/ip102eval_gt_256.npy", allow_pickle=True)
+    gts = np.load(W/"work/ip102eval_gt_256.npy", allow_pickle=True)  # outputs below come from host_run.py with EVAL=ip102eval
     out = {}
     for key, f, desc in [("fp32", "ip102v8n_256_split_host.npz", "FP32 reference")] + [(f"{c}_{m}", f"ip102v8n_256_split_{c}_{m}_qdq_host.npz", f"{'COCO' if c == 'calib' else 'insect'} calibration images, {m}")
                                                                                        for c in ("calib", "ip102calib") for m in ("MinMax", "Percentile", "Entropy")]:
@@ -112,6 +116,7 @@ if "ref" in todo:
         print(key, out[key]["mAP50-95"], flush=True)
     json.dump({"note": "FP32 on the PC, same 100 images as the board runs", "results": out}, open(R/"fp32_reference.json", "w"), indent=1)
 if "collect" in todo or not sys.argv[1:]:
+    # One level deep only: the invalid insect runs kept in variants/_ungueltig_coco_eval/ are not collected.
     rows = [json.load(open(p)) for p in sorted((W/"variants").glob("*/result.json"))]
     json.dump(rows, open(R/"board_results.json", "w"), indent=1)
     print("board variants", len(rows))

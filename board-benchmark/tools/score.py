@@ -1,10 +1,17 @@
-"""COCO-style mAP from raw head outputs. usage: score.py <outputs.npz> [size] -> prints json"""
+"""COCO-style mAP from raw head outputs (PC or board), matched like Ultralytics' validator.
+usage: score.py <outputs.npz> [size] -> prints json   (EVAL=<prefix> scores against work/<prefix>_gt_<size>.npy)
+"""
 import sys, os, json, numpy as np, torch
 from pathlib import Path
 from ultralytics.utils import ops
 from ultralytics.utils.metrics import box_iou, ap_per_class
 W = Path(__file__).resolve().parents[1]
 def assemble(z, S):
+    """Join the raw output tensors of one run into one array (images, 4 + classes, anchors).
+
+    Works for the joint output and for the split outputs (xy, wh, classes) of PC and board runs.
+    Boxes come first as (cx, cy, w, h), scaled from 0..1 to pixels; class scores follow.
+    """
     arrs = [z[k] for k in sorted(k for k in z.files if k.startswith("out"))]
     fix = []
     for a in arrs:                                    # bring every tensor to (N, C, A): C is 2, 4, nc or nc+4 and always smaller than the anchor count A
@@ -23,6 +30,11 @@ def assemble(z, S):
     y[:, :4] *= S
     return y
 def score(y, gts, conf_fixed=0.25):
+    """COCO-style metrics of assembled outputs y against the labels gts (one [class, x1, y1, x2, y2] array per image).
+
+    NMS and matching follow Ultralytics' validator (conf 0.001, IoU 0.7, at most 300 boxes), so the numbers are
+    comparable with its mAP. Precision and recall are also given at the fixed confidence conf_fixed.
+    """
     iouv = torch.linspace(0.5, 0.95, 10)
     tp, cf, pc, tc = [], [], [], []
     TP = FP = NGT = 0
@@ -33,6 +45,8 @@ def score(y, gts, conf_fixed=0.25):
         NGT += len(g)
         c = torch.zeros(len(p), 10, dtype=torch.bool)
         if len(p) and len(g):
+            # Greedy matching as in Ultralytics' validator: per IoU threshold, highest IoU first, every label and
+            # every detection used at most once, classes must agree.
             iou = box_iou(g[:, 1:], p[:, :4]) * (g[:, 0:1] == p[:, 5])
             for i, t in enumerate(iouv):
                 m = torch.nonzero(iou >= t)
@@ -42,7 +56,7 @@ def score(y, gts, conf_fixed=0.25):
                     m = m[np.unique(m[:, 1], return_index=True)[1]]
                     m = m[np.unique(m[:, 0], return_index=True)[1]]
                     c[m[:, 1], i] = True
-        k = p[:, 4] >= conf_fixed
+        k = p[:, 4] >= conf_fixed  # precision and recall at one fixed confidence (IoU 0.5), comparable between variants
         TP += int(c[k, 0].sum())
         FP += int((~c[k, 0]).sum())
         tp.append(c)

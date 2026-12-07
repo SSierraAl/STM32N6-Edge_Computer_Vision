@@ -9,6 +9,7 @@ D = W.parent/"detection-runs"
 S = int(sys.argv[1]) if len(sys.argv) > 1 else 256
 NE = int(sys.argv[2]) if len(sys.argv) > 2 else 500
 def load(p):
+    """Read an image as RGB and letterbox it like prep_data.py. Returns the image, scale and offsets."""
     im = cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB)
     h, w = im.shape[:2]
     r = min(S/h, S/w)
@@ -17,10 +18,13 @@ def load(p):
     out = np.full((S, S, 3), 114, np.uint8)
     out[dh:dh+nh, dw:dw+nw] = cv2.resize(im, (nw, nh), interpolation=cv2.INTER_LINEAR)
     return out, r, dw, dh, w, h
+# The same 300 images the insect training run used for its own INT8 export, all from the train split.
 cal = [Path(l.strip()) for l in (D/"ip102-20epochs/calibration-images.txt").read_text().splitlines() if l.strip()]
 assert all("/train/" in str(p) for p in cal)
 np.save(W/f"work/ip102calib_u8_{S}.npy", np.stack([load(p)[0] for p in cal]))
 test = sorted((D/"ip102-data/images/test").glob("*.jpg"))
+# Spread evenly over the sorted test split, then shuffled with a fixed seed, so that every prefix
+# (for example the first 100 images used on the board) is representative as well.
 idx = np.linspace(0, len(test)-1, NE).round().astype(int)
 idx = idx[np.random.default_rng(42).permutation(len(idx))]
 ev, gts = [], []

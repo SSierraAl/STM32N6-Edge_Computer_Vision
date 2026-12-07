@@ -80,12 +80,16 @@ def strip(keep_weights=False, keep_act=None):
     return m
 
 def act_tensors():
+    """Names of all activation tensors that the W8A8 model quantizes (inputs of its activation QuantizeLinear nodes)."""
     QI = {i.name for i in Q.graph.initializer}
     prod = {o: n for n in Q.graph.node for o in n.output}
     return [prod[d.input[0]].input[0] for d in Q.graph.node if d.op_type == "DequantizeLinear" and d.input[0] not in QI]
 
+# The ranking compares outputs with FP32, which needs no labels; NR of the PC validation images are enough and
+# keep the 300 or so model runs affordable. The stage table uses mAP on all 200 images.
 X = pcval.VX[:NR]
 def run(model):
+    """Run a model on the NR ranking images; returns each output concatenated over the images."""
     so = ort.SessionOptions()
     so.log_severity_level = 3
     so.intra_op_num_threads = 4
@@ -101,6 +105,7 @@ def err(model):
     box = [v for k, v in enumerate(r) if k != c]
     return {"box": float(np.mean(box)), "cls": r[c]}
 def mAP(model):
+    """mAP50-95 of an in-memory model on the 200 PC validation images (saved to a temporary file for pcval)."""
     onnx.save(model, TMP)
     v = pcval.evaluate(TMP)
     Path(TMP).unlink()
@@ -112,12 +117,14 @@ assert chk["box"] < 0.01 and chk["cls"] < 0.01, chk  # everything removed must e
 for name, m in [("FP32", F), ("W8A32", w8a32()), ("W32A8", strip(keep_act="all")), ("W8A8", Q)]:
     out["stages"][name] = {"mAP50-95": mAP(m), **err(m)}
     print(name, out["stages"][name], flush=True)
+# Ranking, part 1: quantize the weights of one conv at a time (everything else FP32).
 QI = {i.name for i in Q.graph.initializer}
 for n in Q.graph.node:
     if n.op_type == "DequantizeLinear" and n.input[0] in QI and n.input[0].endswith(".weight_quantized"):
         base = n.input[0][:-len("_quantized")]
         out["weights"].append({"layer": base, **err(w8a32(base))})
 print("weights done", len(out["weights"]), flush=True)
+# Ranking, part 2: quantize one activation tensor at a time (weights FP32, all other activations FP32).
 for t in act_tensors():
     out["activations"].append({"tensor": t, **err(strip(keep_act=t))})
 print("activations done", len(out["activations"]), flush=True)
