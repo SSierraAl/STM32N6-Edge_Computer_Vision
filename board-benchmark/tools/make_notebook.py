@@ -46,7 +46,7 @@ md("""
 md("""
 ## 0. Starting point, question and structure of the study
 
-**Starting point (Notebook 03).** The first INT8 models from Notebook 03 lost 4.7 points mAP50-95 (YOLOv8n) and 6.7 points (YOLO11n) against FP32. Those models were trained for one epoch only, so the numbers were too noisy to tell where the loss comes from.
+**Starting point.** The first INT8 models of the detection pipeline (`Notebooks/detection/pipeline.py`) lost 4.7 points mAP50-95 (YOLOv8n) and 6.7 points (YOLO11n) against FP32. Those models were trained for one epoch only, so the numbers were too noisy to tell where the loss comes from.
 
 **Question of this study.** How do we bring a small detector to the STM32N6 in 8 bit with as little accuracy loss as possible, measured on the board itself and not only on the PC? Every method has to keep the model fully on the Neural-ART accelerator, so time, flash and RAM must stay the same.
 
@@ -485,7 +485,7 @@ Each row: what was on the table, what we chose and why.
 
 | Topic | Options | Decision | Reason |
 |---|---|---|---|
-| Test model | 1-epoch models from Notebook 03, or the official COCO weights | Official `yolov8n.pt` and `yolo11n.pt` | The 1-epoch models are too weak and noisy to separate quantization effects |
+| Test model | 1-epoch models of the detection pipeline, or the official COCO weights | Official `yolov8n.pt` and `yolo11n.pt` | The 1-epoch models are too weak and noisy to separate quantization effects |
 | Test data | COCO128 with 16 test images, or COCO val2017 | val2017: 300 calibration images, 100 board and 200 PC test images, strictly separate | 16 images scatter by several points |
 | Where accuracy is measured | PC or board | Board; only the FP32 reference comes from the PC | The NPU does not compute bit-exactly like the PC; only the board shows that |
 | Number of board test images | 200 or 100 | 100 | The serial transfer takes about 5 s per image; 100 images keep one variant at 10 minutes. Price: about 1 to 2 points of scatter (section 6) |
