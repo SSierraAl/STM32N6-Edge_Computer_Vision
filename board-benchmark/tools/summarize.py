@@ -5,9 +5,13 @@
 usage: summarize.py [pc] [ip102] [bootstrap]   (no argument = all three). Board results stay in variants/<name>/result.json."""
 import sys, os, json, numpy as np
 from pathlib import Path
-W = Path(__file__).resolve().parents[1]; R = W/"results"; R.mkdir(exist_ok=True); sys.path.insert(0, str(Path(__file__).parent))
+W = Path(__file__).resolve().parents[1]
+R = W/"results"
+R.mkdir(exist_ok=True)
+sys.path.insert(0, str(Path(__file__).parent))
 todo = sys.argv[1:] or ["pc", "ip102", "bootstrap"]
-P = "yolov8n_256_split"; D = "yolov8n_256d_split"
+P = "yolov8n_256_split"
+D = "yolov8n_256d_split"
 PC = [  # key, file, group, description
  ("fp32", f"{P}.onnx", "reference", "FP32 reference"),
  ("minmax", f"{P}_MinMax_qdq.onnx", "calibration", "MinMax, 300 images"),
@@ -45,46 +49,73 @@ PC = [  # key, file, group, description
  ("ul_stedgeai", "yolov8n_256_ulstedgeai_qdq.onnx", "joint output", "Ultralytics 8.4.225 export format=stedgeai"),
 ]
 if "pc" in todo:
-    import pcval; out = {}
+    import pcval
+    out = {}
     for key, f, grp, desc in PC:
         p = W/"work"/f
-        if not p.exists(): continue
-        try: r = pcval.evaluate(str(p), full=True)
-        except Exception as e: print("skip", f, str(e)[:80]); continue
-        out[key] = {"file": f, "group": grp, "desc": desc, **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}; print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
+        if not p.exists():
+            continue
+        try:
+            r = pcval.evaluate(str(p), full=True)
+        except Exception as e:
+            print("skip", f, str(e)[:80])
+            continue
+        out[key] = {"file": f, "group": grp, "desc": desc, **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}
+        print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
         json.dump({"n_images": 200, "set": "COCO val2017 images 565-764, never used for calibration or board tests", "results": out}, open(R/"pc_results.json", "w"), indent=1)
 if "ip102" in todo:
-    import score as SC; gts = np.load(W/"work/ip102eval_gt_256.npy", allow_pickle=True); out = {}
+    import score as SC
+    gts = np.load(W/"work/ip102eval_gt_256.npy", allow_pickle=True)
+    out = {}
     for key, f, desc in [("fp32", "ip102v8n_256_split_host.npz", "FP32 reference")] + [(f"{c}_{m}", f"ip102v8n_256_split_{c}_{m}_qdq_host.npz", f"{'COCO' if c == 'calib' else 'insect'} calibration images, {m}")
                                                                                        for c in ("calib", "ip102calib") for m in ("MinMax", "Percentile", "Entropy")]:
         p = W/"work"/f
-        if not p.exists(): continue
-        y = SC.assemble(np.load(p), 256); r = SC.score(y, gts[:len(y)]); out[key] = {"desc": desc, "n_images": len(y), **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}; print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
+        if not p.exists():
+            continue
+        y = SC.assemble(np.load(p), 256)
+        r = SC.score(y, gts[:len(y)])
+        out[key] = {"desc": desc, "n_images": len(y), **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}
+        print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
     json.dump({"set": "IP102 test split, 500 evenly sampled images", "results": out}, open(R/"ip102_pc.json", "w"), indent=1)
 if "bootstrap" in todo:
-    import bootstrap as B; out = []
+    import bootstrap as B
+    out = []
     for a, b in [("v8n_qdq_split", "v8n_tflite_pertensor"), ("v8n_tflite_perchannel", "v8n_tflite_pertensor"), ("v8n_qdq_decodefloat", "v8n_qdq_minmax"), ("v8n_split_percentile", "v8n_qdq_split"),
                  ("v8n_split_taac", "v8n_qdq_split"), ("v8n_split_taac", "v8n_tflite_pertensor"), ("v8n_split_percentile_silu6", "v8n_split_percentile"),
                  ("v8n_dsplit_percentile_silu6_sig8", "v8n_split_percentile"), ("v8n_dsplit_percentile_silu6_sig8", "v8n_tflite_pertensor"), ("v8n_qdq_split_expsoftmax", "v8n_qdq_split")]:
         pa, pb = W/f"variants/{a}/board.npz", W/f"variants/{b}/board.npz"
-        if not (pa.exists() and pb.exists()): continue
-        r = B.compare(str(pa), str(pb), 256, 300); out.append({"a": a, "b": b, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}}); print(a, "vs", b, out[-1]["diff"], out[-1]["lo"], out[-1]["hi"], flush=True)
+        if not (pa.exists() and pb.exists()):
+            continue
+        r = B.compare(str(pa), str(pb), 256, 300)
+        out.append({"a": a, "b": b, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}})
+        print(a, "vs", b, out[-1]["diff"], out[-1]["lo"], out[-1]["hi"], flush=True)
         json.dump(out, open(R/"bootstrap.json", "w"), indent=1)
 if "ref" in todo:
     # FP32 accuracy on exactly the images the board sees (first 100 of each test set), computed on the PC
-    import onnxruntime as ort, score as SC; out = {}
+    import onnxruntime as ort, score as SC
+    out = {}
     for key, f, S, ev in [("yolov8n_256", "yolov8n_256_split.onnx", 256, "eval"), ("yolov8n_192", "yolov8n_192_split.onnx", 192, "eval"), ("yolov8n_320", "yolov8n_320_split.onnx", 320, "eval"),
                           ("yolo11n_256", "yolo11n_256_split.onnx", 256, "eval"), ("ip102_yolov8n_256", "ip102v8n_256_split.onnx", 256, "ip102eval")]:
         p = W/"work"/f
-        if not p.exists(): continue
-        x = np.load(W/f"work/{ev}_u8_{S}.npy")[:100].transpose(0, 3, 1, 2).astype(np.float32) / 255; gts = np.load(W/f"work/{ev}_gt_{S}.npy", allow_pickle=True)[:100]
-        so = ort.SessionOptions(); so.log_severity_level = 3; s = ort.InferenceSession(str(p), so, providers=["CPUExecutionProvider"]); o = [s.run(None, {"images": x[i:i+1]}) for i in range(len(x))]
-        d = {f"out{j}": np.concatenate([b[j] for b in o]) for j in range(len(o[0]))}; Z = type("Z", (), {"files": list(d), "__getitem__": lambda self, k: d[k]})()
-        r = SC.score(SC.assemble(Z, S), gts); out[key] = {k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}; print(key, out[key]["mAP50-95"], flush=True)
+        if not p.exists():
+            continue
+        x = np.load(W/f"work/{ev}_u8_{S}.npy")[:100].transpose(0, 3, 1, 2).astype(np.float32) / 255
+        gts = np.load(W/f"work/{ev}_gt_{S}.npy", allow_pickle=True)[:100]
+        so = ort.SessionOptions()
+        so.log_severity_level = 3
+        s = ort.InferenceSession(str(p), so, providers=["CPUExecutionProvider"])
+        o = [s.run(None, {"images": x[i:i+1]}) for i in range(len(x))]
+        d = {f"out{j}": np.concatenate([b[j] for b in o]) for j in range(len(o[0]))}
+        Z = type("Z", (), {"files": list(d), "__getitem__": lambda self, k: d[k]})()
+        r = SC.score(SC.assemble(Z, S), gts)
+        out[key] = {k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}
+        print(key, out[key]["mAP50-95"], flush=True)
     json.dump({"note": "FP32 on the PC, same 100 images as the board runs", "results": out}, open(R/"fp32_reference.json", "w"), indent=1)
 if "collect" in todo or not sys.argv[1:]:
     rows = [json.load(open(p)) for p in sorted((W/"variants").glob("*/result.json"))]
-    json.dump(rows, open(R/"board_results.json", "w"), indent=1); print("board variants", len(rows))
+    json.dump(rows, open(R/"board_results.json", "w"), indent=1)
+    print("board variants", len(rows))
     import shutil
     for p in (W/"work").glob("*.json"):
-        if any(t in p.name for t in ("decompose", "brecq", "qat", "taac_report", "calib_select", "bias_correct")): shutil.copy(p, R/p.name)
+        if any(t in p.name for t in ("decompose", "brecq", "qat", "taac_report", "calib_select", "bias_correct")):
+            shutil.copy(p, R/p.name)

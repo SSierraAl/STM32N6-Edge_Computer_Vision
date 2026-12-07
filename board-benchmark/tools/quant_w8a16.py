@@ -3,29 +3,42 @@ as ST requires) for the head decode tensors. usage: quant_w8a16.py <fp32.onnx> <
 import sys, math, numpy as np, onnx, onnxruntime as ort
 from pathlib import Path
 from onnxruntime.quantization import quantize_static, CalibrationDataReader, CalibrationMethod, QuantFormat, QuantType
-W = Path(__file__).resolve().parents[1]; src, dst = sys.argv[1:3]; all_head = "all_head" in sys.argv
-m = onnx.load(src); g = m.graph
+W = Path(__file__).resolve().parents[1]
+src, dst = sys.argv[1:3]
+all_head = "all_head" in sys.argv
+m = onnx.load(src)
+g = m.graph
 H = max(int(n.name.split("/")[1].split(".")[1]) for n in g.node if n.name.startswith("/model."))
 sel = [n for n in g.node if n.name.startswith(f"/model.{H}/") and (all_head or ("/cv2." not in n.name and "/cv3." not in n.name))]
 box_only = "box_only" in sys.argv
-if box_only: sel = [n for n in sel if n.op_type in ("Mul", "Sub", "Add", "Div", "Slice") and "/dfl/" not in n.name]
+if box_only:
+    sel = [n for n in sel if n.op_type in ("Mul", "Sub", "Add", "Div", "Slice") and "/dfl/" not in n.name]
 tens = sorted({o for n in sel for o in n.output})
 print([n.name for n in sel])
 # measure ranges of those tensors on calibration images
-m2 = onnx.load(src); have = {o.name for o in m2.graph.output}
+m2 = onnx.load(src)
+have = {o.name for o in m2.graph.output}
 m2.graph.output.extend([onnx.helper.make_empty_tensor_value_info(t) for t in tens if t not in have])
-s = ort.InferenceSession(m2.SerializeToString(), providers=["CPUExecutionProvider"]); names = [o.name for o in s.get_outputs()]
-x = np.load(W/"work/calib_u8_256.npy"); mx = {t: 0.0 for t in tens}
+s = ort.InferenceSession(m2.SerializeToString(), providers=["CPUExecutionProvider"])
+names = [o.name for o in s.get_outputs()]
+x = np.load(W/"work/calib_u8_256.npy")
+mx = {t: 0.0 for t in tens}
 for i in range(100):
     for nme, a in zip(names, s.run(None, {"images": x[i:i+1].transpose(0, 3, 1, 2).astype(np.float32)/255})):
-        if nme in mx: mx[nme] = max(mx[nme], float(np.abs(a).max()))
+        if nme in mx:
+            mx[nme] = max(mx[nme], float(np.abs(a).max()))
 ov = {t: [{"quant_type": QuantType.QInt16, "scale": np.array(2.0**math.ceil(math.log2(max(v, 1e-6)/32767)), np.float32), "zero_point": np.array(0, np.int16)}] for t, v in mx.items()}
-m21 = onnx.version_converter.convert_version(m, 21); onnx.save(m21, dst+".op21.onnx")
+m21 = onnx.version_converter.convert_version(m, 21)
+onnx.save(m21, dst+".op21.onnx")
 class R(CalibrationDataReader):
-    def __init__(s): s.i = 0
+    def __init__(s):
+        s.i = 0
     def get_next(s):
-        if s.i >= 300: return None
-        a = x[s.i:s.i+1].transpose(0, 3, 1, 2).astype(np.float32)/255; s.i += 1; return {"images": a}
+        if s.i >= 300:
+            return None
+        a = x[s.i:s.i+1].transpose(0, 3, 1, 2).astype(np.float32)/255
+        s.i += 1
+        return {"images": a}
 quantize_static(dst+".op21.onnx", dst, R(), quant_format=QuantFormat.QDQ, per_channel=True, activation_type=QuantType.QInt8, weight_type=QuantType.QInt8,
                 calibrate_method=CalibrationMethod.MinMax, extra_options={"ActivationSymmetric": False, "WeightSymmetric": True, "TensorQuantOverrides": ov})
 print("ok", dst, len(tens), "tensors in int16")
