@@ -433,7 +433,7 @@ code("""
 nb.board([('ft_silu_split_percentile', 'Fine-tuned with SiLU, Percentile'), ('ft_relu6_split_percentile', 'Fine-tuned with ReLU6, Percentile'),
           ('ft_silu_split_minmax_silu6', 'Fine-tuned with SiLU, MinMax + SiLU bound'), ('ft_relu6_split_minmax', 'Fine-tuned with ReLU6, MinMax')])
 """)
-md("**Finding on the board.** Rows that say *not measured yet* are still in the board queue.")
+md("**Finding on the board.** With Percentile calibration the board ranks SiLU slightly ahead of ReLU6 (0.262 against 0.258), while the PC ranks ReLU6 ahead (0.267 against 0.259) on the same images. With 100 images neither order is significant, so the activation function cannot be decided from these runs.")
 fig("fig_silu_relu6", "On the PC ReLU6 loses less through INT8 than SiLU, but on the board the order of the Percentile pair reverses (SiLU 0.262, ReLU6 0.258), so after this short fine-tuning neither activation is confirmed to be better.")
 
 md("""
@@ -465,15 +465,15 @@ Steps 1 to 3 change only value ranges and the wiring inside the head. Time, flas
 
 | Point | Why it is open |
 |---|---|
-| Board confirmation of sections 8 and 9 | Queued; the PC gains are at the edge of the noise |
-| 500 test images instead of 100 | Prepared, about 40 minutes per variant on the board |
-| SiLU against ReLU6 on the board | PC done (section 17), board runs queued |
-| Insect model on the board | PC done (section 11), board runs queued |
-| `stedgeai validate --mode target` | Queued |
-| Whole head in FP32 on the board | Failed six times with a serial timeout at about 14 s per image; low priority because FP32 parts are known to be slow |
+| Significance of sections 8 and 9 | Measured on the board; the gains reach 1.5 points, but every paired 95 % interval on 100 images includes zero (section 6). A PC evaluation on several thousand images decides it |
+| 500 test images instead of 100 | Prepared, about 40 minutes per variant on the board; intended for the final candidates |
+| SiLU against ReLU6 | Measured on PC and board (section 17); the order differs, no conclusion with 100 images |
+| Insect model on the board | Measured (section 11) |
+| `stedgeai validate --mode target` | Done: board and PC outputs agree (cosine similarity 0.994 to 0.9999) |
+| Whole head in FP32 on the board | Measured as a diagnosis only: 4860 ms per image, mAP50-95 0.273 |
 | 16-bit activations | Needs ST Edge AI Core 4.1 |
-| Energy per image | Needs a power meter on the board |
-| MobileNetV3 | The FP32 model still scores 0 and needs real training first |
+| Energy per image | Needs a power measurement setup on the board |
+| MobileNet detector | MobileNetV2 with the YOLOv8n neck and head replaces MobileNetV3 (no neck, hard-swish not in the NPU list for ONNX); its IP102 result is in Notebook 03 |
 | Why YOLO11n fails through TFLite | Not investigated |
 """)
 fig("fig_arch_mobilenetv2_yolo", "The MobileNet candidate is now MobileNetV2 with the unchanged YOLOv8n neck and head (3.91 M parameters and 0.82 GMAC per image at 256 px, against 3.16 M and 0.70 GMAC for YOLOv8n); it replaces the MobileNetV3 model of the table above and has not been measured on the board yet.")
