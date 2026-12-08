@@ -13,3 +13,7 @@
 /Notebooks/calibration_image_sample_data_20x128x128x3_float32.npy
 .ipynb_checkpoints/
 __pycache__/
+
+# Makefile build output of the application (default and timing build)
+/Application/NUCLEO-N657X0-Q/build/
+/Application/NUCLEO-N657X0-Q/build_timing/

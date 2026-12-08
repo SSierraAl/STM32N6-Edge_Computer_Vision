@@ -35,6 +35,7 @@
 #include "app_config.h"
 #include "crop_img.h"
 #include "stlogo.h"
+#include "app_timing.h"
 
 CLASSES_TABLE;
 
@@ -53,7 +54,6 @@ CLASSES_TABLE;
 #ifndef APP_VERSION_STRING
 #define APP_VERSION_STRING "unversioned"
 #endif
-
 
 typedef struct
 {
@@ -202,12 +202,13 @@ int main(void)
 
   /* Start LCD Display camera pipe stream */
   CameraPipeline_DisplayPipe_Start(lcd_bg_buffer, CMW_MODE_CONTINUOUS);
-
+  APP_TIMING_INIT();
   /*** App Loop ***************************************************************/
   while (1)
   {
+    APP_TIMING_FRAME_START();
     CameraPipeline_IspUpdate();
-
+    APP_TIMING_MARK(APP_T_SNAPSHOT);
     if (pitch_nn != (STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_CHANNEL))
     {
       /* Start NN camera single capture Snapshot */
@@ -218,10 +219,9 @@ int main(void)
       /* Start NN camera single capture Snapshot */
       CameraPipeline_NNPipe_Start(nn_in, CMW_MODE_SNAPSHOT);
     }
-
     while (cameraFrameReceived == 0) {};
     cameraFrameReceived = 0;
-
+    APP_TIMING_MARK(APP_T_FRAME);
     uint32_t ts[2] = { 0 };
 
     if (pitch_nn != (STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_CHANNEL))
@@ -235,25 +235,26 @@ int main(void)
       img_crop(dcmipp_out_nn, nn_in, pitch_nn, STAI_NETWORK_IN_1_WIDTH, STAI_NETWORK_IN_1_HEIGHT, STAI_NETWORK_IN_1_CHANNEL);
       SCB_CleanInvalidateDCache_by_Addr(nn_in, nn_in_len);
     }
-
+    APP_TIMING_MARK(APP_T_PRE);
     ts[0] = HAL_GetTick();
     /* run ATON inference */
     Run_Inference(network_context);
     ts[1] = HAL_GetTick();
-
+    APP_TIMING_MARK(APP_T_INFER);
     int32_t ret = app_postprocess_run((void **) nn_out, number_output, &pp_output, &pp_params);
     assert(ret == 0);
-
+    APP_TIMING_MARK(APP_T_POST);
     Display_NetworkOutput(&pp_output, ts[1] - ts[0]);
+    APP_TIMING_MARK(APP_T_DISPLAY);
     /* Discard nn_out region (used by pp_input and pp_outputs variables) to avoid Dcache evictions during nn inference */
     for (int i = 0; i < number_output; i++)
     {
       void *tmp = nn_out[i];
       SCB_InvalidateDCache_by_Addr(tmp, nn_out_len[i]);
     }
+    APP_TIMING_FRAME_END(pp_output.nb_detect);  /* statistics; UART summary only every APP_TIMING_WINDOW frames */
   }
 }
-
 
 static void Hardware_init(void)
 {
@@ -296,7 +297,6 @@ static void Hardware_init(void)
 
   IAC_Config();
   set_clk_sleep_mode();
-
 }
 
 static void Run_Inference(stai_network *network_instance) {
