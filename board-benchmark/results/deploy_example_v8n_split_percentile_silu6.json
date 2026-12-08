@@ -1205,15 +1205,15 @@
  },
  "compiler": {
   "tool": "ST Edge AI Core v4.0.1-20581 7ed50de05",
-  "model file": "board-benchmark/variants/v8n_split_percentile_silu6/model.onnx",
+  "model file": "board-benchmark/variants/deploy_v8n_split_percentile_silu6/model.onnx",
   "type": "onnx",
   "c_name": "network",
   "compression": "lossless",
   "options": "allocate-inputs, allocate-outputs, use-lite-runtime, use-st-ai",
   "optimization": "balanced",
   "target/series": "stm32n6npu",
-  "workspace dir": "board-benchmark/variants/v8n_split_percentile_silu6/st_ai_ws",
-  "output dir": "board-benchmark/variants/v8n_split_percentile_silu6/st_ai_output",
+  "workspace dir": "board-benchmark/variants/deploy_v8n_split_percentile_silu6/st_ai_ws",
+  "output dir": "board-benchmark/variants/deploy_v8n_split_percentile_silu6/st_ai_output",
   "model_fmt": "ss/ua per channel",
   "model_name": "model",
   "model_hash": "0xa1a3fe9239af864bb09110e761373ced",
@@ -1246,7 +1246,7 @@
   },
   {
    "file": "network.c",
-   "bytes": 2286140,
+   "bytes": 2286161,
    "purpose": "Configuration of the model for the Neural-ART runtime (ll_ATON): one block per epoch with the NPU unit settings, the calls of software kernels for SW and hybrid epochs, and the buffer addresses"
   },
   {
@@ -1255,23 +1255,18 @@
    "purpose": "Minimal interface: number, size and alignment of the input and output buffers"
   },
   {
-   "file": "network_atonbuf.xSPI2.hex",
-   "bytes": 9039554,
-   "purpose": "The same data as Intel HEX with base address 0x71000000. Written by n6_loader.py before flashing, not by the compiler"
-  },
-  {
    "file": "network_atonbuf.xSPI2.raw",
    "bytes": 3213745,
    "purpose": "Memory initializer of the external flash pool (octoFlash on xSPI2): all weights and constants"
   },
   {
    "file": "network_c_info.json",
-   "bytes": 1754285,
+   "bytes": 1754313,
    "purpose": "Machine-readable form of the report: memory footprint, buffers, pools"
   },
   {
    "file": "network_generate_report.txt",
-   "bytes": 242987,
+   "bytes": 243015,
    "purpose": "Full compiler report: layer table, memory pools, epochs"
   },
   {
@@ -1449,71 +1444,71 @@
  "loader": {
   "steps": [
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "Preparing compiler GCC"
    },
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "Setting a breakpoint in main.c at line 137 (before the infinite loop)"
    },
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "Copying network.c to project: -> $ST/Projects/STM32N6570-DK/Applications/NPU_Validation/X-CUBE-AI/App/network.c"
    },
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "Extracting information from the c-file"
    },
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "Converting memory files in results/<model>/generation/ to Intel-hex with proper offsets"
    },
    {
-    "time": "20:15:43",
+    "time": "18:05:32",
     "step": "arm-none-eabi-objcopy --change-addresses 0x71000000 -Ibinary -Oihex network_atonbuf.xSPI2.raw network_atonbuf.xSPI2.hex"
    },
    {
-    "time": "20:15:44",
+    "time": "18:05:32",
     "step": "Resetting the board..."
    },
    {
-    "time": "20:15:45",
+    "time": "18:05:34",
     "step": "Launching command: STM32_Programmer_CLI ..."
    },
    {
-    "time": "20:15:46",
+    "time": "18:05:34",
     "step": "Flashing memory xSPI2 -- 3 213.745 kB"
    },
    {
-    "time": "20:15:46",
+    "time": "18:05:34",
     "step": "Flashing memory command: STM32_Programmer_CLI ..."
    },
    {
-    "time": "20:16:13",
+    "time": "18:06:03",
     "step": "Building project (conf= N6-Nucleo)"
    },
    {
-    "time": "20:16:13",
+    "time": "18:06:03",
     "step": "Compiling project with command: make ..."
    },
    {
-    "time": "20:16:15",
+    "time": "18:06:05",
     "step": "Loading internal memories & Running the program"
    },
    {
-    "time": "20:16:15",
+    "time": "18:06:05",
     "step": "Starting gdbserver with command: ST-LINK_gdbserver ..."
    },
    {
-    "time": "20:16:15",
+    "time": "18:06:05",
     "step": "gdbserver waiting for connections..."
    },
    {
-    "time": "20:16:15",
+    "time": "18:06:05",
     "step": "Debugging with command: arm-none-eabi-gdb ..."
    },
    {
-    "time": "20:16:18",
+    "time": "18:06:08",
     "step": "Start operation achieved successfully"
    }
   ],
@@ -1525,8 +1520,8 @@
   "flash_size": "3.06 MB",
   "flash_address": "0x71000000",
   "erased_sectors": "256 305",
-  "download_time": "00:00:18.661",
-  "verify_time": "00:00:07.785",
+  "download_time": "00:00:19.045",
+  "verify_time": "00:00:08.317",
   "verified": true,
   "error_lines": [
    "Error: Cannot connect to access port 1!  If you are trying to connect to a device with TrustZone enabled please try to connect with HotPlug mode.  If you are trying to connect to a device which supports Debug Authentication with certificate or password, please open your device using it.",
@@ -1688,416 +1683,416 @@
   },
   "inferences": [
    {
-    "ms": 27.283,
-    "cycles": 21826219
-   },
-   {
-    "ms": 27.277,
-    "cycles": 21821465
-   },
-   {
-    "ms": 27.268,
-    "cycles": 21814153
-   },
-   {
-    "ms": 27.234,
-    "cycles": 21787401
-   },
-   {
-    "ms": 27.235,
-    "cycles": 21787689
-   },
-   {
-    "ms": 27.247,
-    "cycles": 21797857
-   },
-   {
-    "ms": 27.262,
-    "cycles": 21809667
-   },
-   {
-    "ms": 27.281,
-    "cycles": 21824607
-   },
-   {
-    "ms": 27.231,
-    "cycles": 21785087
-   },
-   {
-    "ms": 27.221,
-    "cycles": 21776621
-   },
-   {
-    "ms": 27.244,
-    "cycles": 21795069
-   },
-   {
-    "ms": 27.254,
-    "cycles": 21803377
-   },
-   {
-    "ms": 27.252,
-    "cycles": 21801873
-   },
-   {
-    "ms": 27.262,
-    "cycles": 21809771
-   },
-   {
-    "ms": 27.255,
-    "cycles": 21804377
-   },
-   {
-    "ms": 27.248,
-    "cycles": 21798125
-   },
-   {
-    "ms": 27.256,
-    "cycles": 21805133
-   },
-   {
-    "ms": 27.265,
-    "cycles": 21811743
-   },
-   {
-    "ms": 27.284,
-    "cycles": 21827237
-   },
-   {
-    "ms": 27.234,
-    "cycles": 21786877
-   },
-   {
-    "ms": 27.26,
-    "cycles": 21808353
-   },
-   {
-    "ms": 27.242,
-    "cycles": 21793577
-   },
-   {
-    "ms": 27.271,
-    "cycles": 21816777
-   },
-   {
-    "ms": 27.244,
-    "cycles": 21795453
-   },
-   {
-    "ms": 27.235,
-    "cycles": 21788205
-   },
-   {
-    "ms": 27.264,
-    "cycles": 21811483
-   },
-   {
-    "ms": 27.248,
-    "cycles": 21798073
-   },
-   {
-    "ms": 27.261,
-    "cycles": 21808549
-   },
-   {
-    "ms": 27.257,
-    "cycles": 21805715
-   },
-   {
-    "ms": 27.266,
-    "cycles": 21812997
-   },
-   {
-    "ms": 27.275,
-    "cycles": 21819645
-   },
-   {
-    "ms": 27.271,
-    "cycles": 21816427
-   },
-   {
-    "ms": 27.24,
-    "cycles": 21792151
-   },
-   {
-    "ms": 27.258,
-    "cycles": 21806373
-   },
-   {
-    "ms": 27.294,
-    "cycles": 21834913
-   },
-   {
-    "ms": 27.275,
-    "cycles": 21819825
-   },
-   {
-    "ms": 27.255,
-    "cycles": 21804189
-   },
-   {
-    "ms": 27.231,
-    "cycles": 21785009
-   },
-   {
-    "ms": 27.27,
-    "cycles": 21815603
-   },
-   {
-    "ms": 27.231,
-    "cycles": 21784449
-   },
-   {
-    "ms": 27.236,
-    "cycles": 21788419
-   },
-   {
-    "ms": 27.277,
-    "cycles": 21821583
-   },
-   {
-    "ms": 27.243,
-    "cycles": 21794729
-   },
-   {
-    "ms": 27.235,
-    "cycles": 21787707
-   },
-   {
-    "ms": 27.264,
-    "cycles": 21811089
-   },
-   {
-    "ms": 27.27,
-    "cycles": 21816119
-   },
-   {
-    "ms": 27.249,
-    "cycles": 21799407
-   },
-   {
-    "ms": 27.269,
-    "cycles": 21814841
-   },
-   {
-    "ms": 27.266,
-    "cycles": 21812447
-   },
-   {
-    "ms": 27.259,
-    "cycles": 21807071
-   },
-   {
-    "ms": 27.269,
-    "cycles": 21815345
-   },
-   {
-    "ms": 27.239,
-    "cycles": 21791321
-   },
-   {
-    "ms": 27.266,
-    "cycles": 21813093
-   },
-   {
-    "ms": 27.274,
-    "cycles": 21819335
-   },
-   {
-    "ms": 27.267,
-    "cycles": 21813753
-   },
-   {
-    "ms": 27.265,
-    "cycles": 21812375
-   },
-   {
-    "ms": 27.259,
-    "cycles": 21807273
-   },
-   {
-    "ms": 27.267,
-    "cycles": 21813261
-   },
-   {
-    "ms": 27.257,
-    "cycles": 21805915
-   },
-   {
-    "ms": 27.259,
-    "cycles": 21806979
-   },
-   {
-    "ms": 27.225,
-    "cycles": 21780307
-   },
-   {
-    "ms": 27.272,
-    "cycles": 21817425
-   },
-   {
-    "ms": 27.253,
-    "cycles": 21802035
-   },
-   {
-    "ms": 27.274,
-    "cycles": 21819391
-   },
-   {
-    "ms": 27.23,
-    "cycles": 21784219
-   },
-   {
-    "ms": 27.273,
-    "cycles": 21818189
-   },
-   {
-    "ms": 27.262,
-    "cycles": 21809963
-   },
-   {
-    "ms": 27.276,
-    "cycles": 21821019
-   },
-   {
-    "ms": 27.258,
-    "cycles": 21806197
-   },
-   {
-    "ms": 27.265,
-    "cycles": 21812119
-   },
-   {
-    "ms": 27.27,
-    "cycles": 21816367
-   },
-   {
-    "ms": 27.268,
-    "cycles": 21814077
-   },
-   {
-    "ms": 27.268,
-    "cycles": 21814473
-   },
-   {
-    "ms": 27.273,
-    "cycles": 21818573
-   },
-   {
-    "ms": 27.276,
-    "cycles": 21820673
-   },
-   {
-    "ms": 27.27,
-    "cycles": 21816053
-   },
-   {
-    "ms": 27.265,
-    "cycles": 21811947
-   },
-   {
-    "ms": 27.267,
-    "cycles": 21813339
-   },
-   {
-    "ms": 27.264,
-    "cycles": 21811289
-   },
-   {
-    "ms": 27.26,
-    "cycles": 21808335
-   },
-   {
-    "ms": 27.251,
-    "cycles": 21801077
-   },
-   {
-    "ms": 27.251,
-    "cycles": 21800735
-   },
-   {
-    "ms": 27.256,
-    "cycles": 21805093
-   },
-   {
-    "ms": 27.23,
-    "cycles": 21783701
-   },
-   {
-    "ms": 27.267,
-    "cycles": 21813375
-   },
-   {
-    "ms": 27.274,
-    "cycles": 21818953
-   },
-   {
-    "ms": 27.25,
-    "cycles": 21799783
-   },
-   {
-    "ms": 27.248,
-    "cycles": 21798093
-   },
-   {
-    "ms": 27.274,
-    "cycles": 21818957
-   },
-   {
-    "ms": 27.259,
-    "cycles": 21807125
-   },
-   {
-    "ms": 27.248,
-    "cycles": 21798375
+    "ms": 27.238,
+    "cycles": 21790389
    },
    {
     "ms": 27.287,
-    "cycles": 21829471
+    "cycles": 21829813
    },
    {
-    "ms": 27.247,
-    "cycles": 21797687
+    "ms": 27.237,
+    "cycles": 21789625
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21815669
+   },
+   {
+    "ms": 27.277,
+    "cycles": 21821529
+   },
+   {
+    "ms": 27.252,
+    "cycles": 21801295
    },
    {
     "ms": 27.253,
-    "cycles": 21802627
+    "cycles": 21802737
+   },
+   {
+    "ms": 27.289,
+    "cycles": 21830803
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813437
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21807631
+   },
+   {
+    "ms": 27.245,
+    "cycles": 21796035
+   },
+   {
+    "ms": 27.239,
+    "cycles": 21791303
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21808137
+   },
+   {
+    "ms": 27.249,
+    "cycles": 21799275
+   },
+   {
+    "ms": 27.246,
+    "cycles": 21796725
+   },
+   {
+    "ms": 27.244,
+    "cycles": 21795465
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798161
+   },
+   {
+    "ms": 27.248,
+    "cycles": 21798413
+   },
+   {
+    "ms": 27.272,
+    "cycles": 21817735
    },
    {
     "ms": 27.263,
-    "cycles": 21810009
+    "cycles": 21810593
    },
    {
-    "ms": 27.243,
-    "cycles": 21794657
+    "ms": 27.271,
+    "cycles": 21816457
    },
    {
-    "ms": 27.23,
-    "cycles": 21783741
+    "ms": 27.284,
+    "cycles": 21827009
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813737
+   },
+   {
+    "ms": 27.279,
+    "cycles": 21823179
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814475
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21811729
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813227
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809671
+   },
+   {
+    "ms": 27.274,
+    "cycles": 21819457
+   },
+   {
+    "ms": 27.238,
+    "cycles": 21790643
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814771
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816195
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813445
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816245
+   },
+   {
+    "ms": 27.245,
+    "cycles": 21796159
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813453
+   },
+   {
+    "ms": 27.277,
+    "cycles": 21821349
+   },
+   {
+    "ms": 27.233,
+    "cycles": 21786533
+   },
+   {
+    "ms": 27.254,
+    "cycles": 21802983
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809255
+   },
+   {
+    "ms": 27.268,
+    "cycles": 21814031
+   },
+   {
+    "ms": 27.273,
+    "cycles": 21818709
+   },
+   {
+    "ms": 27.261,
+    "cycles": 21809101
    },
    {
     "ms": 27.276,
-    "cycles": 21821127
+    "cycles": 21821101
    },
    {
-    "ms": 27.263,
-    "cycles": 21810489
+    "ms": 27.257,
+    "cycles": 21805541
+   },
+   {
+    "ms": 27.261,
+    "cycles": 21809173
+   },
+   {
+    "ms": 27.247,
+    "cycles": 21797821
    },
    {
     "ms": 27.258,
-    "cycles": 21806643
+    "cycles": 21806495
+   },
+   {
+    "ms": 27.266,
+    "cycles": 21813051
+   },
+   {
+    "ms": 27.236,
+    "cycles": 21789083
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816103
+   },
+   {
+    "ms": 27.272,
+    "cycles": 21817717
+   },
+   {
+    "ms": 27.284,
+    "cycles": 21826817
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813641
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21820623
+   },
+   {
+    "ms": 27.281,
+    "cycles": 21824541
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816243
+   },
+   {
+    "ms": 27.256,
+    "cycles": 21804923
+   },
+   {
+    "ms": 27.23,
+    "cycles": 21784099
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21820803
+   },
+   {
+    "ms": 27.223,
+    "cycles": 21778349
+   },
+   {
+    "ms": 27.278,
+    "cycles": 21822787
+   },
+   {
+    "ms": 27.257,
+    "cycles": 21805329
+   },
+   {
+    "ms": 27.288,
+    "cycles": 21830419
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21811767
+   },
+   {
+    "ms": 27.275,
+    "cycles": 21819907
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21815963
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807163
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21820959
+   },
+   {
+    "ms": 27.276,
+    "cycles": 21820505
+   },
+   {
+    "ms": 27.273,
+    "cycles": 21818667
+   },
+   {
+    "ms": 27.275,
+    "cycles": 21819793
+   },
+   {
+    "ms": 27.263,
+    "cycles": 21810395
+   },
+   {
+    "ms": 27.256,
+    "cycles": 21804407
+   },
+   {
+    "ms": 27.251,
+    "cycles": 21801197
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21807649
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21806929
+   },
+   {
+    "ms": 27.244,
+    "cycles": 21795475
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807117
+   },
+   {
+    "ms": 27.302,
+    "cycles": 21841593
+   },
+   {
+    "ms": 27.255,
+    "cycles": 21803713
+   },
+   {
+    "ms": 27.27,
+    "cycles": 21816105
+   },
+   {
+    "ms": 27.264,
+    "cycles": 21811303
+   },
+   {
+    "ms": 27.283,
+    "cycles": 21826783
+   },
+   {
+    "ms": 27.265,
+    "cycles": 21811955
+   },
+   {
+    "ms": 27.263,
+    "cycles": 21810131
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809607
+   },
+   {
+    "ms": 27.282,
+    "cycles": 21825769
+   },
+   {
+    "ms": 27.26,
+    "cycles": 21808203
+   },
+   {
+    "ms": 27.234,
+    "cycles": 21787487
+   },
+   {
+    "ms": 27.25,
+    "cycles": 21799935
+   },
+   {
+    "ms": 27.228,
+    "cycles": 21782501
+   },
+   {
+    "ms": 27.263,
+    "cycles": 21810089
+   },
+   {
+    "ms": 27.242,
+    "cycles": 21793289
+   },
+   {
+    "ms": 27.262,
+    "cycles": 21809727
+   },
+   {
+    "ms": 27.269,
+    "cycles": 21815489
+   },
+   {
+    "ms": 27.267,
+    "cycles": 21813279
+   },
+   {
+    "ms": 27.259,
+    "cycles": 21807419
+   },
+   {
+    "ms": 27.266,
+    "cycles": 21812475
+   },
+   {
+    "ms": 27.284,
+    "cycles": 21827361
    }
   ],
-  "host_seconds": 505,
+  "host_seconds": 544,
   "host_images": 100
  },
  "validate": {
-  "model_file": "board-benchmark/variants/_validate_split_percentile/model.onnx",
+  "model_file": "board-benchmark/variants/_validate_deploy_v8n_split_percentile_silu6/model.onnx",
   "samples": 10,
-  "ms_mean": 27.247,
-  "ms_min": 27.223,
-  "ms_max": 27.26,
-  "ms_std": 0.01,
+  "ms_mean": 27.251,
+  "ms_min": 27.21,
+  "ms_max": 27.279,
+  "ms_std": 0.022,
   "share": {
    "HW": 65.7,
    "SW": 23.7,
@@ -2110,33 +2105,33 @@
     "ms": 0.205,
     "percent": 0.75,
     "cycles": [
-     3733,
-     157999,
-     1946
+     3696,
+     157980,
+     1961
     ],
     "name": "EpochBlock_2"
    },
    {
     "c_id": 1,
     "type": "epoch",
-    "ms": 0.411,
+    "ms": 0.412,
     "percent": 1.51,
     "cycles": [
-     10635,
-     315591,
-     2242
+     11527,
+     315575,
+     2246
     ],
     "name": "EpochBlock_3"
    },
    {
     "c_id": 2,
     "type": "epoch",
-    "ms": 1.07,
-    "percent": 3.93,
+    "ms": 1.073,
+    "percent": 3.94,
     "cycles": [
-     13710,
-     839728,
-     2867
+     15668,
+     839740,
+     2871
     ],
     "name": "EpochBlock_4"
    },
@@ -2146,9 +2141,9 @@
     "ms": 0.155,
     "percent": 0.57,
     "cycles": [
-     14475,
-     106736,
-     2867
+     14441,
+     106744,
+     2862
     ],
     "name": "EpochBlock_5"
    },
@@ -2158,8 +2153,8 @@
     "ms": 0.158,
     "percent": 0.58,
     "cycles": [
-     1771,
-     123919,
+     1769,
+     123915,
      942
     ],
     "name": "EpochBlock_6"
@@ -2171,7 +2166,7 @@
     "percent": 0.61,
     "cycles": [
      5252,
-     125061,
+     125052,
      2520
     ],
     "name": "EpochBlock_8"
@@ -2179,12 +2174,12 @@
    {
     "c_id": 6,
     "type": "epoch",
-    "ms": 0.156,
+    "ms": 0.154,
     "percent": 0.57,
     "cycles": [
-     11561,
+     10420,
      110092,
-     2834
+     2828
     ],
     "name": "EpochBlock_9"
    },
@@ -2194,9 +2189,9 @@
     "ms": 0.156,
     "percent": 0.57,
     "cycles": [
-     12318,
-     110012,
-     2852
+     11859,
+     110000,
+     2860
     ],
     "name": "EpochBlock_10"
    },
@@ -2206,9 +2201,9 @@
     "ms": 0.088,
     "percent": 0.32,
     "cycles": [
-     3614,
-     64497,
-     1897
+     3623,
+     64503,
+     1894
     ],
     "name": "EpochBlock_11"
    },
@@ -2218,8 +2213,8 @@
     "ms": 0.221,
     "percent": 0.81,
     "cycles": [
-     14196,
-     159865,
+     14055,
+     159873,
      2867
     ],
     "name": "EpochBlock_13"
@@ -2227,12 +2222,12 @@
    {
     "c_id": 10,
     "type": "epoch",
-    "ms": 0.559,
-    "percent": 2.05,
+    "ms": 0.563,
+    "percent": 2.07,
     "cycles": [
-     20732,
-     421984,
-     4153
+     24332,
+     421980,
+     4120
     ],
     "name": "EpochBlock_14"
    },
@@ -2242,8 +2237,8 @@
     "ms": 0.103,
     "percent": 0.38,
     "cycles": [
-     22716,
-     55338,
+     23258,
+     55342,
      4179
     ],
     "name": "EpochBlock_15"
@@ -2255,8 +2250,8 @@
     "percent": 0.3,
     "cycles": [
      1754,
-     63347,
-     927
+     63345,
+     911
     ],
     "name": "EpochBlock_16"
    },
@@ -2266,8 +2261,8 @@
     "ms": 0.121,
     "percent": 0.44,
     "cycles": [
-     5087,
-     88871,
+     5056,
+     88900,
      2470
     ],
     "name": "EpochBlock_18"
@@ -2278,21 +2273,21 @@
     "ms": 0.098,
     "percent": 0.36,
     "cycles": [
-     15079,
-     58820,
-     4166
+     15831,
+     58798,
+     4169
     ],
     "name": "EpochBlock_19"
    },
    {
     "c_id": 15,
     "type": "epoch",
-    "ms": 0.098,
+    "ms": 0.099,
     "percent": 0.36,
     "cycles": [
-     15248,
+     15771,
      58924,
-     4117
+     4136
     ],
     "name": "EpochBlock_20"
    },
@@ -2302,33 +2297,33 @@
     "ms": 0.118,
     "percent": 0.43,
     "cycles": [
-     4492,
-     87885,
-     2185
+     4490,
+     87890,
+     2182
     ],
     "name": "EpochBlock_21"
    },
    {
     "c_id": 17,
     "type": "epoch",
-    "ms": 0.099,
-    "percent": 0.36,
+    "ms": 0.1,
+    "percent": 0.37,
     "cycles": [
-     16187,
-     59010,
-     4165
+     16425,
+     59009,
+     4167
     ],
     "name": "EpochBlock_22"
    },
    {
     "c_id": 18,
     "type": "epoch",
-    "ms": 0.101,
-    "percent": 0.37,
+    "ms": 0.098,
+    "percent": 0.36,
     "cycles": [
-     18076,
-     58818,
-     4131
+     15234,
+     58833,
+     4121
     ],
     "name": "EpochBlock_23"
    },
@@ -2338,9 +2333,9 @@
     "ms": 0.117,
     "percent": 0.43,
     "cycles": [
-     3640,
-     88017,
-     1903
+     3645,
+     88020,
+     1894
     ],
     "name": "EpochBlock_24"
    },
@@ -2350,8 +2345,8 @@
     "ms": 0.169,
     "percent": 0.62,
     "cycles": [
-     22392,
-     108278,
+     21958,
+     108279,
      4758
     ],
     "name": "EpochBlock_26"
@@ -2359,12 +2354,12 @@
    {
     "c_id": 21,
     "type": "epoch",
-    "ms": 0.584,
-    "percent": 2.14,
+    "ms": 0.58,
+    "percent": 2.13,
     "cycles": [
-     37871,
-     423558,
-     5671
+     35041,
+     423587,
+     5693
     ],
     "name": "EpochBlock_27"
    },
@@ -2374,9 +2369,9 @@
     "ms": 0.117,
     "percent": 0.43,
     "cycles": [
-     32103,
-     56368,
-     4826
+     32144,
+     56357,
+     4804
     ],
     "name": "EpochBlock_28"
    },
@@ -2386,21 +2381,21 @@
     "ms": 0.02,
     "percent": 0.07,
     "cycles": [
-     1726,
+     1712,
      13676,
-     942
+     945
     ],
     "name": "EpochBlock_29"
    },
    {
     "c_id": 24,
     "type": "epoch",
-    "ms": 0.137,
+    "ms": 0.136,
     "percent": 0.5,
     "cycles": [
-     27604,
-     76003,
-     5669
+     26997,
+     76050,
+     5658
     ],
     "name": "EpochBlock_31"
    },
@@ -2410,9 +2405,9 @@
     "ms": 0.132,
     "percent": 0.49,
     "cycles": [
-     24387,
-     75885,
-     5662
+     24218,
+     75881,
+     5668
     ],
     "name": "EpochBlock_32"
    },
@@ -2422,7 +2417,7 @@
     "ms": 0.023,
     "percent": 0.08,
     "cycles": [
-     3035,
+     3028,
      13684,
      1590
     ],
@@ -2431,24 +2426,24 @@
    {
     "c_id": 27,
     "type": "epoch",
-    "ms": 0.135,
-    "percent": 0.5,
+    "ms": 0.134,
+    "percent": 0.49,
     "cycles": [
-     26350,
-     76337,
-     5688
+     24939,
+     76352,
+     5681
     ],
     "name": "EpochBlock_34"
    },
    {
     "c_id": 28,
     "type": "epoch",
-    "ms": 0.132,
-    "percent": 0.48,
+    "ms": 0.129,
+    "percent": 0.47,
     "cycles": [
-     24622,
-     76184,
-     4783
+     21912,
+     76196,
+     4790
     ],
     "name": "EpochBlock_35"
    },
@@ -2458,7 +2453,7 @@
     "ms": 0.024,
     "percent": 0.09,
     "cycles": [
-     3588,
+     3598,
      13692,
      1897
     ],
@@ -2467,36 +2462,36 @@
    {
     "c_id": 30,
     "type": "epoch",
-    "ms": 0.192,
-    "percent": 0.7,
+    "ms": 0.189,
+    "percent": 0.69,
     "cycles": [
-     37339,
-     110829,
-     5451
+     34740,
+     110855,
+     5458
     ],
     "name": "EpochBlock_38"
    },
    {
     "c_id": 31,
     "type": "epoch",
-    "ms": 2.197,
-    "percent": 8.06,
+    "ms": 2.201,
+    "percent": 8.08,
     "cycles": [
-     48982,
-     1705533,
-     2883
+     52360,
+     1705524,
+     2868
     ],
     "name": "EpochBlock_39"
    },
    {
     "c_id": 32,
     "type": "epoch",
-    "ms": 0.241,
-    "percent": 0.88,
+    "ms": 0.238,
+    "percent": 0.87,
     "cycles": [
-     55768,
-     132322,
-     4799
+     53320,
+     132345,
+     4796
     ],
     "name": "EpochBlock_40"
    },
@@ -2506,8 +2501,8 @@
     "ms": 0.012,
     "percent": 0.05,
     "cycles": [
-     1836,
-     7151,
+     1850,
+     7124,
      971
     ],
     "name": "EpochBlock_41"
@@ -2515,12 +2510,12 @@
    {
     "c_id": 34,
     "type": "epoch",
-    "ms": 0.419,
+    "ms": 0.42,
     "percent": 1.54,
     "cycles": [
-     34707,
-     296287,
-     4601
+     34836,
+     296281,
+     4580
     ],
     "name": "EpochBlock_43"
    },
@@ -2530,9 +2525,9 @@
     "ms": 0.413,
     "percent": 1.51,
     "cycles": [
-     30956,
-     296303,
-     2806
+     31131,
+     296275,
+     2800
     ],
     "name": "EpochBlock_44"
    },
@@ -2542,21 +2537,21 @@
     "ms": 0.016,
     "percent": 0.06,
     "cycles": [
-     3656,
-     7148,
-     1907
+     3655,
+     7144,
+     1900
     ],
     "name": "EpochBlock_45"
    },
    {
     "c_id": 37,
     "type": "epoch",
-    "ms": 0.323,
+    "ms": 0.324,
     "percent": 1.19,
     "cycles": [
-     55230,
-     198636,
-     4781
+     55621,
+     198632,
+     4830
     ],
     "name": "EpochBlock_47"
    },
@@ -2566,9 +2561,9 @@
     "ms": 0.13,
     "percent": 0.48,
     "cycles": [
-     32561,
-     66828,
-     4832
+     32498,
+     66847,
+     4834
     ],
     "name": "EpochBlock_48"
    },
@@ -2578,9 +2573,9 @@
     "ms": 0.014,
     "percent": 0.05,
     "cycles": [
-     2622,
-     7348,
-     1263
+     2609,
+     7350,
+     1254
     ],
     "name": "EpochBlock_49"
    },
@@ -2590,9 +2585,9 @@
     "ms": 0.037,
     "percent": 0.13,
     "cycles": [
-     6689,
-     19396,
-     3166
+     6710,
+     19420,
+     3162
     ],
     "name": "EpochBlock_50"
    },
@@ -2602,9 +2597,9 @@
     "ms": 0.036,
     "percent": 0.13,
     "cycles": [
-     6819,
-     18932,
-     3102
+     6850,
+     18924,
+     3095
     ],
     "name": "EpochBlock_51"
    },
@@ -2614,9 +2609,9 @@
     "ms": 0.032,
     "percent": 0.12,
     "cycles": [
-     4610,
-     18483,
-     2208
+     4622,
+     18467,
+     2192
     ],
     "name": "EpochBlock_52"
    },
@@ -2626,9 +2621,9 @@
     "ms": 0.038,
     "percent": 0.14,
     "cycles": [
-     2304,
+     2302,
      26868,
-     1299
+     1292
     ],
     "name": "EpochBlock_54"
    },
@@ -2638,21 +2633,21 @@
     "ms": 0.404,
     "percent": 1.48,
     "cycles": [
-     54491,
-     263454,
-     5491
+     54501,
+     263443,
+     5466
     ],
     "name": "EpochBlock_55"
    },
    {
     "c_id": 45,
     "type": "epoch",
-    "ms": 0.058,
+    "ms": 0.057,
     "percent": 0.21,
     "cycles": [
-     18176,
+     18152,
      26860,
-     964
+     961
     ],
     "name": "EpochBlock_56"
    },
@@ -2664,7 +2659,7 @@
     "cycles": [
      46,
      33,
-     37367
+     37391
     ],
     "name": "EpochBlock_57"
    },
@@ -2674,9 +2669,9 @@
     "ms": 0.07,
     "percent": 0.26,
     "cycles": [
-     1676,
+     1684,
      52996,
-     1108
+     1125
     ],
     "name": "EpochBlock_57 (7)"
    },
@@ -2688,19 +2683,19 @@
     "cycles": [
      2356,
      53004,
-     1332
+     1307
     ],
     "name": "EpochBlock_58"
    },
    {
     "c_id": 49,
     "type": "epoch",
-    "ms": 0.251,
-    "percent": 0.92,
+    "ms": 0.255,
+    "percent": 0.94,
     "cycles": [
-     32821,
-     163454,
-     4804
+     35630,
+     163457,
+     4799
     ],
     "name": "EpochBlock_60"
    },
@@ -2710,33 +2705,33 @@
     "ms": 0.021,
     "percent": 0.08,
     "cycles": [
-     1848,
+     1819,
      13692,
-     973
+     969
     ],
     "name": "EpochBlock_61"
    },
    {
     "c_id": 51,
     "type": "epoch",
-    "ms": 0.136,
-    "percent": 0.5,
+    "ms": 0.133,
+    "percent": 0.49,
     "cycles": [
-     26704,
-     76368,
-     5681
+     24721,
+     76399,
+     5668
     ],
     "name": "EpochBlock_63"
    },
    {
     "c_id": 52,
     "type": "epoch",
-    "ms": 0.135,
-    "percent": 0.5,
+    "ms": 0.134,
+    "percent": 0.49,
     "cycles": [
-     25353,
-     76459,
-     6127
+     24887,
+     76477,
+     6136
     ],
     "name": "EpochBlock_64"
    },
@@ -2746,9 +2741,9 @@
     "ms": 0.155,
     "percent": 0.57,
     "cycles": [
-     35223,
-     83259,
-     5518
+     34870,
+     83257,
+     5485
     ],
     "name": "EpochBlock_66"
    },
@@ -2758,9 +2753,9 @@
     "ms": 0.111,
     "percent": 0.41,
     "cycles": [
-     34565,
+     34539,
      53080,
-     935
+     946
     ],
     "name": "EpochBlock_67"
    },
@@ -2772,7 +2767,7 @@
     "cycles": [
      46,
      33,
-     69173
+     69150
     ],
     "name": "EpochBlock_68"
    },
@@ -2782,9 +2777,9 @@
     "ms": 0.135,
     "percent": 0.5,
     "cycles": [
-     1654,
+     1652,
      105428,
-     971
+     960
     ],
     "name": "EpochBlock_68 (7)"
    },
@@ -2794,21 +2789,21 @@
     "ms": 0.136,
     "percent": 0.5,
     "cycles": [
-     2378,
+     2392,
      105436,
-     1281
+     1284
     ],
     "name": "EpochBlock_69"
    },
    {
     "c_id": 58,
     "type": "epoch",
-    "ms": 0.24,
-    "percent": 0.88,
+    "ms": 0.236,
+    "percent": 0.87,
     "cycles": [
-     25721,
-     161759,
-     4785
+     22214,
+     161768,
+     4783
     ],
     "name": "EpochBlock_71"
    },
@@ -2818,21 +2813,21 @@
     "ms": 0.037,
     "percent": 0.14,
     "cycles": [
-     1857,
-     26784,
-     955
+     1863,
+     26795,
+     959
     ],
     "name": "EpochBlock_72"
    },
    {
     "c_id": 60,
     "type": "epoch",
-    "ms": 0.106,
+    "ms": 0.107,
     "percent": 0.39,
     "cycles": [
-     20396,
-     58868,
-     5913
+     21069,
+     58892,
+     5931
     ],
     "name": "EpochBlock_74"
    },
@@ -2842,33 +2837,33 @@
     "ms": 0.103,
     "percent": 0.38,
     "cycles": [
-     18988,
-     58929,
-     4524
+     19219,
+     58935,
+     4497
     ],
     "name": "EpochBlock_75"
    },
    {
     "c_id": 62,
     "type": "epoch",
-    "ms": 0.135,
-    "percent": 0.5,
+    "ms": 0.134,
+    "percent": 0.49,
     "cycles": [
-     21265,
+     20604,
      82501,
-     4214
+     4200
     ],
     "name": "EpochBlock_77"
    },
    {
     "c_id": 63,
     "type": "epoch",
-    "ms": 0.394,
+    "ms": 0.393,
     "percent": 1.44,
     "cycles": [
-     26748,
+     26233,
      283348,
-     4767
+     4772
     ],
     "name": "EpochBlock_78"
    },
@@ -2878,21 +2873,21 @@
     "ms": 0.667,
     "percent": 2.45,
     "cycles": [
-     8406,
-     521352,
-     3905
+     8412,
+     521339,
+     3923
     ],
     "name": "EpochBlock_79"
    },
    {
     "c_id": 65,
     "type": "epoch",
-    "ms": 0.348,
+    "ms": 0.349,
     "percent": 1.28,
     "cycles": [
-     45267,
-     227067,
-     6018
+     46116,
+     227072,
+     6019
     ],
     "name": "EpochBlock_80"
    },
@@ -2900,58 +2895,58 @@
     "c_id": 66,
     "type": "epoch",
     "ms": 0.301,
-    "percent": 1.11,
+    "percent": 1.1,
     "cycles": [
-     23104,
-     212822,
-     5060
+     22831,
+     212840,
+     5076
     ],
     "name": "EpochBlock_81"
    },
    {
     "c_id": 67,
     "type": "epoch",
-    "ms": 0.317,
-    "percent": 1.16,
+    "ms": 0.32,
+    "percent": 1.17,
     "cycles": [
-     21740,
-     227103,
-     4739
+     24089,
+     227125,
+     4742
     ],
     "name": "EpochBlock_82"
    },
    {
     "c_id": 68,
     "type": "epoch",
-    "ms": 0.154,
+    "ms": 0.155,
     "percent": 0.57,
     "cycles": [
-     35081,
-     83615,
-     4742
+     35513,
+     83626,
+     4732
     ],
     "name": "EpochBlock_84"
    },
    {
     "c_id": 69,
     "type": "epoch",
-    "ms": 0.122,
+    "ms": 0.123,
     "percent": 0.45,
     "cycles": [
-     23578,
+     23852,
      69612,
-     4802
+     4772
     ],
     "name": "EpochBlock_85"
    },
    {
     "c_id": 70,
     "type": "epoch",
-    "ms": 0.099,
+    "ms": 0.098,
     "percent": 0.36,
     "cycles": [
-     19628,
-     55199,
+     19441,
+     55208,
      4145
     ],
     "name": "EpochBlock_86"
@@ -2962,9 +2957,9 @@
     "ms": 0.137,
     "percent": 0.5,
     "cycles": [
-     27693,
-     76367,
-     5623
+     27350,
+     76352,
+     5604
     ],
     "name": "EpochBlock_87"
    },
@@ -2974,33 +2969,33 @@
     "ms": 0.188,
     "percent": 0.69,
     "cycles": [
-     3914,
-     144421,
-     1862
+     3940,
+     144419,
+     1865
     ],
     "name": "EpochBlock_89"
    },
    {
     "c_id": 73,
     "type": "epoch",
-    "ms": 0.233,
-    "percent": 0.85,
+    "ms": 0.236,
+    "percent": 0.87,
     "cycles": [
-     62013,
-     118289,
-     6014
+     64802,
+     118274,
+     5974
     ],
     "name": "EpochBlock_90"
    },
    {
     "c_id": 74,
     "type": "epoch",
-    "ms": 0.155,
-    "percent": 0.57,
+    "ms": 0.153,
+    "percent": 0.56,
     "cycles": [
-     35172,
-     83786,
-     4844
+     33577,
+     83773,
+     4848
     ],
     "name": "EpochBlock_92"
    },
@@ -3010,45 +3005,45 @@
     "ms": 0.249,
     "percent": 0.91,
     "cycles": [
-     8369,
-     186649,
-     3823
+     8368,
+     186655,
+     3817
     ],
     "name": "EpochBlock_93"
    },
    {
     "c_id": 76,
     "type": "epoch",
-    "ms": 0.251,
-    "percent": 0.92,
+    "ms": 0.253,
+    "percent": 0.93,
     "cycles": [
-     44949,
-     149767,
-     6045
+     46902,
+     149789,
+     6022
     ],
     "name": "EpochBlock_94"
    },
    {
     "c_id": 77,
     "type": "epoch",
-    "ms": 1.107,
-    "percent": 4.06,
+    "ms": 1.11,
+    "percent": 4.07,
     "cycles": [
-     29409,
-     853216,
-     3098
+     31971,
+     853210,
+     3121
     ],
     "name": "EpochBlock_95"
    },
    {
     "c_id": 78,
     "type": "epoch",
-    "ms": 0.325,
+    "ms": 0.324,
     "percent": 1.19,
     "cycles": [
-     56294,
-     198695,
-     4828
+     55308,
+     198709,
+     4816
     ],
     "name": "EpochBlock_97"
    },
@@ -3058,21 +3053,21 @@
     "ms": 0.226,
     "percent": 0.83,
     "cycles": [
-     27810,
-     147404,
-     5363
+     28075,
+     147395,
+     5358
     ],
     "name": "EpochBlock_98"
    },
    {
     "c_id": 80,
     "type": "epoch",
-    "ms": 0.133,
-    "percent": 0.49,
+    "ms": 0.132,
+    "percent": 0.48,
     "cycles": [
-     25099,
-     76379,
-     4811
+     24288,
+     76372,
+     4861
     ],
     "name": "EpochBlock_99"
    },
@@ -3082,9 +3077,9 @@
     "ms": 0.049,
     "percent": 0.18,
     "cycles": [
-     11733,
-     21852,
-     5316
+     11706,
+     21840,
+     5329
     ],
     "name": "EpochBlock_100"
    },
@@ -3094,9 +3089,9 @@
     "ms": 0.074,
     "percent": 0.27,
     "cycles": [
-     36298,
-     17053,
-     5650
+     36485,
+     17040,
+     5654
     ],
     "name": "EpochBlock_101"
    },
@@ -3106,21 +3101,21 @@
     "ms": 0.417,
     "percent": 1.53,
     "cycles": [
-     33486,
-     296029,
-     3780
+     33666,
+     296021,
+     3773
     ],
     "name": "EpochBlock_102"
    },
    {
     "c_id": 84,
     "type": "epoch",
-    "ms": 0.416,
-    "percent": 1.53,
+    "ms": 0.412,
+    "percent": 1.51,
     "cycles": [
-     33271,
-     296047,
-     3726
+     30156,
+     296029,
+     3764
     ],
     "name": "EpochBlock_104"
    },
@@ -3130,45 +3125,45 @@
     "ms": 0.054,
     "percent": 0.2,
     "cycles": [
-     11525,
+     11509,
      30068,
-     1292
+     1289
     ],
     "name": "EpochBlock_105"
    },
    {
     "c_id": 86,
     "type": "epoch",
-    "ms": 0.325,
-    "percent": 1.19,
+    "ms": 0.321,
+    "percent": 1.18,
     "cycles": [
-     56271,
-     198544,
-     4837
+     53400,
+     198555,
+     4832
     ],
     "name": "EpochBlock_106"
    },
    {
     "c_id": 87,
     "type": "epoch",
-    "ms": 1.0,
+    "ms": 0.999,
     "percent": 3.67,
     "cycles": [
-     42583,
-     752215,
-     5332
+     41576,
+     752216,
+     5342
     ],
     "name": "EpochBlock_107"
    },
    {
     "c_id": 88,
     "type": "epoch",
-    "ms": 0.32,
-    "percent": 1.18,
+    "ms": 0.326,
+    "percent": 1.2,
     "cycles": [
-     38669,
-     212327,
-     5315
+     43320,
+     212304,
+     5359
     ],
     "name": "EpochBlock_108"
    },
@@ -3178,9 +3173,9 @@
     "ms": 0.032,
     "percent": 0.12,
     "cycles": [
-     7463,
+     7467,
      14300,
-     3535
+     3532
     ],
     "name": "EpochBlock_109"
    },
@@ -3190,9 +3185,9 @@
     "ms": 0.063,
     "percent": 0.23,
     "cycles": [
-     35325,
-     9710,
-     5414
+     35201,
+     9701,
+     5419
     ],
     "name": "EpochBlock_110"
    },
@@ -3202,9 +3197,9 @@
     "ms": 0.02,
     "percent": 0.07,
     "cycles": [
-     1873,
-     12871,
-     995
+     1844,
+     12872,
+     975
     ],
     "name": "EpochBlock_112"
    },
@@ -3214,9 +3209,9 @@
     "ms": 0.017,
     "percent": 0.06,
     "cycles": [
-     4698,
-     7952,
-     1286
+     4687,
+     7956,
+     1289
     ],
     "name": "EpochBlock_113"
    },
@@ -3224,11 +3219,11 @@
     "c_id": 93,
     "type": "epoch (HYBRID)",
     "ms": 1.639,
-    "percent": 6.02,
+    "percent": 6.01,
     "cycles": [
      46,
      33,
-     1311319
+     1311122
     ],
     "name": "EpochBlock_114"
    },
@@ -3240,7 +3235,7 @@
     "cycles": [
      46,
      33,
-     46805
+     46814
     ],
     "name": "EpochBlock_116"
    },
@@ -3250,9 +3245,9 @@
     "ms": 0.103,
     "percent": 0.38,
     "cycles": [
-     1903,
-     79659,
-     1216
+     1894,
+     79649,
+     1232
     ],
     "name": "EpochBlock_116 (7)"
    },
@@ -3262,21 +3257,21 @@
     "ms": 0.18,
     "percent": 0.66,
     "cycles": [
-     55361,
+     55451,
      86572,
-     2070
+     1993
     ],
     "name": "EpochBlock_117"
    },
    {
     "c_id": 97,
     "type": "epoch (SW)",
-    "ms": 4.039,
-    "percent": 14.82,
+    "ms": 4.046,
+    "percent": 14.85,
     "cycles": [
      46,
      33,
-     3231146
+     3236442
     ],
     "name": "EpochBlock_118"
    },
@@ -3286,8 +3281,8 @@
     "ms": 0.096,
     "percent": 0.35,
     "cycles": [
-     4891,
-     69673,
+     4927,
+     69650,
      2524
     ],
     "name": "EpochBlock_119"
@@ -3298,9 +3293,9 @@
     "ms": 0.021,
     "percent": 0.08,
     "cycles": [
-     3239,
-     11547,
-     1684
+     3219,
+     11545,
+     1681
     ],
     "name": "EpochBlock_120"
    },
@@ -3310,21 +3305,21 @@
     "ms": 0.024,
     "percent": 0.09,
     "cycles": [
-     5919,
-     11368,
-     2257
+     5935,
+     11369,
+     2251
     ],
     "name": "EpochBlock_121"
    },
    {
     "c_id": 101,
     "type": "epoch (SW)",
-    "ms": 0.029,
-    "percent": 0.11,
+    "ms": 0.028,
+    "percent": 0.1,
     "cycles": [
      46,
      33,
-     22819
+     22572
     ],
     "name": "EpochBlock_123"
    },
@@ -3336,19 +3331,19 @@
     "cycles": [
      46,
      33,
-     47595
+     48104
     ],
     "name": "EpochBlock_124"
    },
    {
     "c_id": 103,
     "type": "epoch (SW)",
-    "ms": 0.027,
+    "ms": 0.028,
     "percent": 0.1,
     "cycles": [
-     113,
-     47,
-     21802
+     117,
+     40,
+     22252
     ],
     "name": "EpochBlock_125"
    },
@@ -3358,33 +3353,33 @@
     "ms": 0.015,
     "percent": 0.06,
     "cycles": [
-     4335,
+     4339,
      6199,
-     1853
+     1845
     ],
     "name": "EpochBlock_126"
    },
    {
     "c_id": 105,
     "type": "epoch (SW)",
-    "ms": 0.028,
+    "ms": 0.029,
     "percent": 0.1,
     "cycles": [
      50,
      33,
-     22584
+     22797
     ],
     "name": "EpochBlock_127"
    },
    {
     "c_id": 106,
     "type": "epoch (SW)",
-    "ms": 0.062,
-    "percent": 0.23,
+    "ms": 0.061,
+    "percent": 0.22,
     "cycles": [
-     49,
+     46,
      33,
-     49806
+     48908
     ],
     "name": "EpochBlock_128"
    },
@@ -3394,9 +3389,9 @@
     "ms": 0.011,
     "percent": 0.04,
     "cycles": [
-     4242,
-     2888,
-     1858
+     4267,
+     2885,
+     1845
     ],
     "name": "EpochBlock_129"
    },
@@ -3406,21 +3401,21 @@
     "ms": 0.028,
     "percent": 0.1,
     "cycles": [
-     69,
+     73,
      33,
-     22373
+     22627
     ],
     "name": "EpochBlock_130"
    },
    {
     "c_id": 109,
     "type": "epoch (SW)",
-    "ms": 0.341,
-    "percent": 1.25,
+    "ms": 0.343,
+    "percent": 1.26,
     "cycles": [
-     57,
+     54,
      33,
-     272821
+     274272
     ],
     "name": "EpochBlock_131"
    }
@@ -3429,40 +3424,40 @@
    {
     "output": 1,
     "acc": "n.a.",
-    "rmse": 0.007423496,
-    "mae": 0.0039039,
-    "l2r": 0.012914876,
-    "mean": -0.000254,
-    "std": 0.007419,
-    "snr": 37.774389,
-    "nse": 0.999292,
-    "cos": 0.999916,
+    "rmse": 0.006713583,
+    "mae": 0.003509296,
+    "l2r": 0.011689473,
+    "mean": 0.000117,
+    "std": 0.006713,
+    "snr": 38.645849,
+    "nse": 0.999419,
+    "cos": 0.999931,
     "tensor": "_model_22_Div_1_0_Transpose_0"
    },
    {
     "output": 2,
     "acc": "n.a.",
-    "rmse": 0.017407753,
-    "mae": 0.009793058,
-    "l2r": 0.064507797,
-    "mean": 0.000591,
-    "std": 0.017398,
-    "snr": 23.84753,
-    "nse": 0.989946,
-    "cos": 0.99794,
+    "rmse": 0.014927573,
+    "mae": 0.008542344,
+    "l2r": 0.054476272,
+    "mean": -9.5e-05,
+    "std": 0.014928,
+    "snr": 25.271585,
+    "nse": 0.992682,
+    "cos": 0.998516,
     "tensor": "_model_22_Sub_1_0_Transpose_1"
    },
    {
     "output": 3,
     "acc": "n.a.",
-    "rmse": 0.000923101,
-    "mae": 1.7404e-05,
-    "l2r": 0.108426161,
-    "mean": 2e-06,
-    "std": 0.000923,
-    "snr": 19.350013,
-    "nse": 0.988401,
-    "cos": 0.994176,
+    "rmse": 0.000756031,
+    "mae": 1.4288e-05,
+    "l2r": 0.089323051,
+    "mean": -0.0,
+    "std": 0.000756,
+    "snr": 21.021798,
+    "nse": 0.992107,
+    "cos": 0.996041,
     "tensor": "_model_22_Sigmoid_..ranspose_2"
    }
   ]
