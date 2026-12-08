@@ -54,12 +54,66 @@
   "n": 100
  },
  {
+  "a": "v8n_split_percentile_silu6",
+  "b": "v8n_split_percentile",
+  "diff": 0.0043,
+  "lo": -0.0056,
+  "hi": 0.0137,
+  "sd": 0.0052,
+  "n": 100
+ },
+ {
+  "a": "v8n_dsplit_percentile_silu6_sig8",
+  "b": "v8n_split_percentile",
+  "diff": 0.0049,
+  "lo": -0.0038,
+  "hi": 0.0172,
+  "sd": 0.0051,
+  "n": 100
+ },
+ {
+  "a": "v8n_dsplit_percentile_silu6_sig8",
+  "b": "v8n_tflite_pertensor",
+  "diff": 0.0176,
+  "lo": 0.0099,
+  "hi": 0.0397,
+  "sd": 0.008,
+  "n": 100
+ },
+ {
   "a": "v8n_qdq_split_expsoftmax",
   "b": "v8n_qdq_split",
   "diff": -0.0076,
   "lo": -0.0137,
   "hi": -0.0007,
   "sd": 0.0033,
+  "n": 100
+ },
+ {
+  "a": "ip102_split_ip102_minmax",
+  "b": "ip102_split_coco_minmax",
+  "diff": 0.0583,
+  "lo": 0.0019,
+  "hi": 0.0924,
+  "sd": 0.0241,
+  "n": 100
+ },
+ {
+  "a": "ip102_split_ip102_percentile",
+  "b": "ip102_split_coco_percentile",
+  "diff": 0.0233,
+  "lo": -0.014,
+  "hi": 0.0539,
+  "sd": 0.0176,
+  "n": 100
+ },
+ {
+  "a": "ip102_split_ip102_percentile",
+  "b": "ip102_split_ip102_minmax",
+  "diff": -0.0184,
+  "lo": -0.0552,
+  "hi": 0.0121,
+  "sd": 0.0179,
   "n": 100
  }
 ]

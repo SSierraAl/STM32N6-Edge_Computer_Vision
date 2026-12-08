@@ -86,11 +86,20 @@ if "bootstrap" in todo:
     out = []
     for a, b in [("v8n_qdq_split", "v8n_tflite_pertensor"), ("v8n_tflite_perchannel", "v8n_tflite_pertensor"), ("v8n_qdq_decodefloat", "v8n_qdq_minmax"), ("v8n_split_percentile", "v8n_qdq_split"),
                  ("v8n_split_taac", "v8n_qdq_split"), ("v8n_split_taac", "v8n_tflite_pertensor"), ("v8n_split_percentile_silu6", "v8n_split_percentile"),
-                 ("v8n_dsplit_percentile_silu6_sig8", "v8n_split_percentile"), ("v8n_dsplit_percentile_silu6_sig8", "v8n_tflite_pertensor"), ("v8n_qdq_split_expsoftmax", "v8n_qdq_split")]:
+                 ("v8n_dsplit_percentile_silu6_sig8", "v8n_split_percentile"), ("v8n_dsplit_percentile_silu6_sig8", "v8n_tflite_pertensor"), ("v8n_qdq_split_expsoftmax", "v8n_qdq_split"),
+                 # insect models: calibration images from the application domain, then the three architectures with the same recipe
+                 ("ip102_split_ip102_minmax", "ip102_split_coco_minmax"), ("ip102_split_ip102_percentile", "ip102_split_coco_percentile"),
+                 ("ip102_split_ip102_percentile", "ip102_split_ip102_minmax"),
+                 # architectures trained with the same optimizer settings (AdamW, lr0 0.001), against YOLOv8n; then the learning rate for YOLOv8n
+                 ("mnv2_ip102_split_ip102_minmax", "v8n_ip102_split_ip102_minmax"), ("y11n_ip102_split_ip102_minmax", "v8n_ip102_split_ip102_minmax"),
+                 ("mnv2_ip102_split_ip102_percentile", "v8n_ip102_split_ip102_percentile"), ("y11n_ip102_split_ip102_percentile", "v8n_ip102_split_ip102_percentile"),
+                 ("v8n_ip102_split_ip102_minmax", "ip102_split_ip102_minmax"), ("v8n_ip102_split_ip102_percentile", "ip102_split_ip102_percentile")]:
         pa, pb = W/f"variants/{a}/board.npz", W/f"variants/{b}/board.npz"
         if not (pa.exists() and pb.exists()):
             continue
-        r = B.compare(str(pa), str(pb), 256, 300)
+        # Insect models are scored against the labels of the insect test images (bootstrap.py reads EVAL like score.py).
+        os.environ["EVAL"] = "ip102eval" if a.startswith(("ip102_", "mnv2_ip102", "y11n_ip102", "v8n_ip102")) else "eval"
+        r = B.compare(str(pa), str(pb), 256, 400)  # 400 resamples, as in the figures (make_figures.board_bootstrap)
         out.append({"a": a, "b": b, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}})
         print(a, "vs", b, out[-1]["diff"], out[-1]["lo"], out[-1]["hi"], flush=True)
         json.dump(out, open(R/"bootstrap.json", "w"), indent=1)
@@ -99,7 +108,10 @@ if "ref" in todo:
     import onnxruntime as ort, score as SC
     out = {}
     for key, f, S, ev in [("yolov8n_256", "yolov8n_256_split.onnx", 256, "eval"), ("yolov8n_192", "yolov8n_192_split.onnx", 192, "eval"), ("yolov8n_320", "yolov8n_320_split.onnx", 320, "eval"),
-                          ("yolo11n_256", "yolo11n_256_split.onnx", 256, "eval"), ("ip102_yolov8n_256", "ip102v8n_256_split.onnx", 256, "ip102eval")]:
+                          ("yolo11n_256", "yolo11n_256_split.onnx", 256, "eval"), ("ip102_yolov8n_256", "ip102v8n_256_split.onnx", 256, "ip102eval"),
+                          # architecture comparison on IP102: all three trained with AdamW, lr0 0.001
+                          ("ip102_yolov8n_lr3_256", "ip102v8n_lr3_256_split.onnx", 256, "ip102eval"), ("ip102_yolo11n_lr3_256", "ip102y11n_lr3_256_split.onnx", 256, "ip102eval"),
+                          ("ip102_mnv2_256", "ip102mnv2_256_split.onnx", 256, "ip102eval")]:
         p = W/"work"/f
         if not p.exists():
             continue

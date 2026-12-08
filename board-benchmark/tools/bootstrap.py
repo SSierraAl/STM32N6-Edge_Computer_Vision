@@ -1,7 +1,7 @@
 """Paired bootstrap over the test images: how certain is the mAP50-95 difference between two board runs?
-Labels: work/eval_gt_<size>.npy, i.e. the COCO board test set (EVAL is not read here).
+Labels: work/<EVAL>_gt_<size>.npy; EVAL defaults to eval, the COCO board test set (EVAL=ip102eval for the insect models).
 usage: bootstrap.py <a.npz> <b.npz> [size] [resamples]   prints the difference (a - b) on all images and a 95 % interval"""
-import sys, json, numpy as np, torch
+import os, sys, json, numpy as np, torch
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import score as SC
@@ -45,7 +45,7 @@ def compare(a, b, S=256, R=400, seed=0):
     Both runs are resampled with the same image indices, so only the variants differ, not the image mix.
     Returns the difference on all images, the 2.5 % and 97.5 % percentiles, the standard deviation and the image count.
     """
-    gts = np.load(W/f"work/eval_gt_{S}.npy", allow_pickle=True)
+    gts = np.load(W/f"work/{os.environ.get('EVAL', 'eval')}_gt_{S}.npy", allow_pickle=True)  # EVAL=<prefix> as in score.py
     n = min(len(np.load(a)["out0"]), len(np.load(b)["out0"]), len(gts))
     gts = gts[:n]
     A, B = per_image(a, S, gts), per_image(b, S, gts)
