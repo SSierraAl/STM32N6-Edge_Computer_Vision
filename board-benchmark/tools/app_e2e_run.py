@@ -132,10 +132,14 @@ class Reader(threading.Thread):
         import serial
         self.ser = serial.Serial(port, BAUD, timeout=0.5)
         if fresh:
-            # The application already runs: drop what the port buffered before it was opened, otherwise old summaries
-            # (possibly of another scene) come first and arrive all at once, which also spoils the host check.
-            time.sleep(0.2)
-            self.ser.reset_input_buffer()
+            # The application already runs: drop the backlog first, otherwise old summaries (possibly of another scene)
+            # come first and arrive all at once, which also spoils the host check. The ST-LINK keeps its own buffer and
+            # sends it after the port is opened, so read until the line has been quiet for 1.5 s (a summary comes
+            # every 6.7 s at 15 frames per second).
+            last = t0 = time.monotonic()
+            while time.monotonic() - last < 1.5 and time.monotonic() - t0 < 30:
+                if self.ser.read(4096):
+                    last = time.monotonic()
         self.log, self.lines, self.stop = open(log, "w"), [], False
 
     def run(self):
