@@ -361,22 +361,34 @@ def yolo_predictor(path):
     return predict
 
 
-def train_ultralytics(name, context, data, calibration_data):
+def train_ultralytics(name, context, data, calibration_data, resume=False):
     """Train a built-in model with Ultralytics and export the best checkpoint.
 
-    Built-ins: YOLOv8n, YOLO11n (COCO weights) or MobileNetV3-Large with a new head. Returns the FP32 and INT8
-    TFLite exports as artifacts.
+    Built-ins: YOLOv8n, YOLO11n (COCO weights) or MobileNetV2/V3 with a new head. Returns the FP32 and INT8
+    TFLite exports as artifacts. With resume, an interrupted training continues from training/weights/last.pt.
     """
     from ultralytics import YOLO
 
     source, initialization, training = MODELS[name]
-    model = YOLO(source, task="detect")
-    # Fixed seed, deterministic algorithms and no loader workers, so a run can be repeated with the same result.
-    model.train(data=str(data), imgsz=context.size, epochs=context.epochs,
-                batch=context.batch, workers=0, seed=context.seed, deterministic=True,
-                device=context.device, project=str(context.output), name="training", plots=True,
-                **training)
-    best = Path(model.trainer.best).resolve()
+    last = context.output / "training" / "weights" / "last.pt"
+    model = YOLO(str(last), task="detect") if resume and last.is_file() else None
+    if model is not None and model.ckpt.get("epoch", -1) < 0:
+        # Ultralytics marks a finished training with epoch -1 (optimizer removed): only export and evaluate.
+        best = last.with_name("best.pt")
+    elif model is not None:
+        # Ultralytics restores weights, optimizer, EMA and the epoch counter from last.pt and keeps the training
+        # arguments stored in it, so the run ends after the same number of epochs as an uninterrupted one.
+        model.train(resume=True)
+        best = Path(model.trainer.best)
+    else:
+        model = YOLO(source, task="detect")
+        # Fixed seed, deterministic algorithms and no loader workers, so a run can be repeated with the same result.
+        model.train(data=str(data), imgsz=context.size, epochs=context.epochs,
+                    batch=context.batch, workers=0, seed=context.seed, deterministic=True,
+                    device=context.device, project=str(context.output), name="training", plots=True,
+                    **training)
+        best = Path(model.trainer.best)
+    best = best.resolve()
     if not best.is_file():
         raise FileNotFoundError(best)
 
@@ -412,17 +424,18 @@ def load_adapter(path):
     return trainer, digest
 
 
-def train_and_compare(name, context, data, calibration_data, samples, adapter):
+def train_and_compare(name, context, data, calibration_data, samples, adapter, resume=False):
     """Train one model (built-in or adapter), check what it returns and evaluate every artifact on the test samples.
 
     Writes a metadata JSON per artifact. Returns the entry for comparison.json, including INT8 minus FP32 mAP50-95.
+    resume continues an interrupted built-in training (see resume.py).
     """
     if adapter:
         trainer, digest = load_adapter(adapter)
         result = trainer(context)
         source = {"file": str(adapter), "sha256": digest}
     else:
-        result = train_ultralytics(name, context, data, calibration_data)
+        result = train_ultralytics(name, context, data, calibration_data, resume)
         source = {"builtin": name}
     if (not isinstance(result, TrainingResult) or not result.artifacts
             or not isinstance(result.initialization, str) or not result.initialization.strip()):
@@ -485,6 +498,9 @@ def main(argv=None):
     parser.add_argument("--min-test-images", type=int, default=1,
                         help="Require at least this many validated test images.")
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--same-optimizer", action="store_true",
+                        help="Train every built-in model with the optimizer settings of the MobileNet models "
+                             "(AdamW, lr0 0.001), so that a comparison does not mix architecture and learning rate.")
     options = parser.parse_args(argv)
     if options.min_test_images < 1:
         parser.error("--min-test-images must be positive")
@@ -518,6 +534,11 @@ def main(argv=None):
 
     # Ultralytics must not install missing packages on its own in the middle of a run.
     os.environ.setdefault("YOLO_AUTOINSTALL", "false")
+    if options.same_optimizer:
+        # optimizer=auto picks AdamW with lr0 = 0.002 * 5 / (4 + classes) for short runs, 9.4e-5 for 102 classes,
+        # ten times less than the MobileNet models get. Recorded in run.json with the other arguments.
+        for key, (source, initialization, _) in list(MODELS.items()):
+            MODELS[key] = (source, initialization, NEW_HEAD_TRAINING)
     import yaml
 
     output = options.out.resolve()

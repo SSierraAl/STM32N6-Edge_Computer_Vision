@@ -34,9 +34,15 @@ python Notebooks/detection/pipeline.py \
   --epochs 50 --out detection-runs/insects-01
 ```
 
-Built-in models: `yolov8n` and `yolo11n` start from COCO detection checkpoints. `mobilenetv2-yolo` combines an ImageNet MobileNetV2 backbone with the YOLOv8n neck and head, so only the backbone differs from `yolov8n`; it is the MobileNet model used in the thesis. `mobilenetv3-large` puts the head directly on MobileNetV3 features without a neck; it is kept for reference. Both MobileNet models train a new head with AdamW at a learning rate of 0.001.
+Built-in models: `yolov8n` and `yolo11n` start from COCO detection checkpoints. `mobilenetv2-yolo` combines an ImageNet MobileNetV2 backbone with the YOLOv8n neck and head, so only the backbone differs from `yolov8n`; it is the MobileNet model used in the thesis. `mobilenetv3-large` puts the head directly on MobileNetV3 features without a neck; it is kept for reference. Both MobileNet models train a new head with AdamW at a learning rate of 0.001. The YOLO models use Ultralytics' automatic choice, which for short runs is AdamW at 0.01 / (4 + classes), about 0.0001 for 102 classes. Add `--same-optimizer` to train every model with AdamW at 0.001, so that a comparison changes only the model.
 
 Use `--prepare-only` to check the boxes, image counts, and class counts before training. Add `--min-test-images 600` to require at least 600 checked test images. Use a fresh output folder for every run.
+
+If a run stops before it is finished, continue it in the same folder, one model at a time. The training goes on from the last saved epoch, then the model is exported and tested as usual:
+
+```bash
+python Notebooks/detection/resume.py detection-runs/insects-01 yolo11n
+```
 
 <a id="prepare-the-ip102-detection-benchmark"></a>
 
