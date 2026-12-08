@@ -1,0 +1,4 @@
+v8n_cut_split_percentile_silu6 work/yolov8n_256_cut_split_Percentile_silu6_qdq.onnx 256
+v8n_cut_split_percentile_silu6_ec work/yolov8n_256_cut_split_Percentile_silu6_qdq.onnx 256 nucleo-O3-ec
+v8n_split_percentile_silu6_ec work/yolov8n_256_split_Percentile_silu6_qdq.onnx 256 nucleo-O3-ec
+v8n_320_cut_split_minmax work/yolov8n_320_cut_split_MinMax_qdq.onnx 320

@@ -127,10 +127,15 @@ def ram_load(elf, out, dry):
 class Reader(threading.Thread):
     """Reads the serial port line by line into serial.log and keeps the arrival time of every summary end."""
 
-    def __init__(self, port, log):
+    def __init__(self, port, log, fresh=False):
         super().__init__(daemon=True)
         import serial
         self.ser = serial.Serial(port, BAUD, timeout=0.5)
+        if fresh:
+            # The application already runs: drop what the port buffered before it was opened, otherwise old summaries
+            # (possibly of another scene) come first and arrive all at once, which also spoils the host check.
+            time.sleep(0.2)
+            self.ser.reset_input_buffer()
         self.log, self.lines, self.stop = open(log, "w"), [], False
 
     def run(self):
@@ -302,7 +307,7 @@ def main():
     if reader is None:
         if not ports:
             sys.exit("No ST-LINK serial port /dev/cu.usbmodem* found")
-        reader = Reader(ports[0], out / "serial.log")
+        reader = Reader(ports[0], out / "serial.log", fresh=a.capture_only)
         reader.start()
     t0 = time.time()
     try:

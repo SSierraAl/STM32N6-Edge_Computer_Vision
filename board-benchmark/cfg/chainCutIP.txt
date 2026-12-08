@@ -1,0 +1,1 @@
+ip102_cut_ip102_percentile_silu6 work/ip102v8n_256_cut_ip102calib_Percentile_silu6_qdq.onnx 256

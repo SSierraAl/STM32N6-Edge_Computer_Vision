@@ -12,6 +12,10 @@
     "nucleo-min": {
       "memory_pool": "./nucleo.mpool",
       "options": "--native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools"
+    },
+    "nucleo-O3-ec": {
+      "memory_pool": "./nucleo.mpool",
+      "options": "--native-float --cache-maintenance --Ocache-opt --enable-virtual-mem-pools --Os --optimization 3 --Oauto-sched --enable-epoch-controller"
     }
   }
 }

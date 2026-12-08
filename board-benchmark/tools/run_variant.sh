@@ -23,7 +23,13 @@ sleep 2  # give the freshly loaded firmware time to start before the serial conn
 # ST's ai_runner runs in its own environment (.bbvenv); its generated protobuf code needs the pure-Python protobuf.
 PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python PYTHONPATH=$ST/scripts/ai_runner $W/.bbvenv/bin/python $W/tools/board_run.py $D/board.npz $n $S > run.log 2>&1 || { echo "BOARD RUN FAILED $name"; tail -4 run.log; exit 3; }
 # Score with the project environment (Ultralytics); the last output line is the JSON result.
-$W/../.venv/bin/python $W/tools/score.py $D/board.npz $S 2>/dev/null | tail -1 > score.json
+# A "cut head" model ends after the last convolution of each head branch (six raw outputs); DFL, box rule and Sigmoid
+# then run on the CPU in deployment, and here on the PC (tools/decode_cut.py) before the same scoring as for all variants.
+NPZ=$D/board.npz
+if $W/../.venv/bin/python -c "import sys, numpy as np; sys.exit(len([k for k in np.load(sys.argv[1]).files if k.startswith('out')]) != 6)" $D/board.npz; then
+  $W/../.venv/bin/python $W/tools/decode_cut.py $D/board.npz $D/board_decoded.npz $S > decode.log 2>&1 && NPZ=$D/board_decoded.npz
+fi
+$W/../.venv/bin/python $W/tools/score.py $NPZ $S 2>/dev/null | tail -1 > score.json
 # Collect time, accuracy, memory and the operators that fall back to the CPU into result.json.
 python3 -I - "$name" "$*" <<'PY'
 import json,re,sys
