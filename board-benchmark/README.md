@@ -46,6 +46,26 @@ python tools/pcval.py work/q_final.onnx                                    # acc
 
 Use the project environment (`../.venv`) for these scripts.
 
+## Accuracy on many images (PC)
+
+With the 100 board images, the 95 % interval of a difference between two variants is about ±1.6 mAP points, so most differences are not significant. The board computes like the PC (`validate_target.sh`: cosine 0.994–0.9999 between board and PC outputs; the board mAP recomputed from `board.npz` matches the PC path). `tools/pceval_large.py` therefore measures the accuracy of the variants with ONNX Runtime on many more COCO images (TFLite files with the TensorFlow Lite interpreter). Time, flash and RAM still come from the board.
+
+| Set | Images (index in the sorted val2017 file list, starting at 0) | Variants |
+|---|---|---|
+| A | 300–499 and 764–4999, 4436 images | every variant that starts from the official COCO weights and is only quantized |
+| B | 300–499, 200 images (the board test images) | in addition QAT and the SiLU/ReLU6 fine-tuned models |
+
+Set A leaves out every image that helped to build a variant: 0–299 (calibration), 500–563 (TAAC range choice) and 564–763 (the PC set of `pcval.py`, used to choose the clipping bounds). QAT trains on 1000–4999 and keeps its best step on 800–895, the fine-tuned models train on 500–4999, so these are reported on B only.
+
+```bash
+cd board-benchmark
+nice ../.venv/bin/python tools/pceval_large.py check   # letterbox and four values of results/pc_results.json reproduced
+nice ../.venv/bin/python tools/pceval_large.py run     # every variant, one after the other; finished ones are skipped
+nice ../.venv/bin/python tools/pceval_large.py stats   # results/large_eval.json
+```
+
+`run` keeps only the detections after NMS, per image, in `work/large_eval/<variant>.npz` (5–30 MB each) and caches the 256 px images once as a 0.87 GB memmap. `stats` adds 95 % intervals from 1000 bootstrap resamples of the images; both variants of a comparison are resampled with the same images. Board variants that differ only in compiler options run the same model file and share its PC result (`aliases` in the JSON). In a checkout without `data/` and `work/`, set `STM32N6_BB_DATA` as for the figures.
+
 ## Figures
 
 `tools/make_figures.py` draws the figures of the study from `results/`, `variants/` and the training runs and writes them to `docs/figures/` (PNG, kept in git, and PDF for print), together with `captions.md`. Notebook 04 shows the PNGs.
@@ -118,5 +138,5 @@ The application runs the bundled YOLOv8n-seg model. The ST post-processing libra
 - Do not train or run other heavy jobs on the computer during a board run. The serial transfer then times out.
 - Keep the serial speed at 921600 baud. Higher speeds hang the ST-Link until the cable is unplugged.
 - Connect once with `mode=UR` before the first load in development mode, or the programmer does not find the processor.
-- The test images for the board (COCO val2017 numbers 300–499) and for the PC check (565–764) are never used for calibration. Fine-tuned models were trained on numbers 500–4999, so judge those on the board images only.
+- The test images for the board (sorted val2017 index 300–499) and for the PC check (index 564–763) are never used for calibration. Fine-tuned models were trained on index 500–4999, so judge those on the board images only.
 - AMD Quark on macOS looks for its extension as `.dylib` but builds `.so`. Link one to the other in `~/Library/Caches/torch_extensions/.../quark_custom_ops_stable_abi/`, or AdaRound and AdaQuant silently skip every layer.
