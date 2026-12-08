@@ -4,7 +4,8 @@
   bootstrap.json      95 % intervals for chosen pairs of board runs
   fp32_reference.json FP32 on the PC, on the same 100 images as the board runs (only with the argument ref)
   board_results.json  every variants/<name>/result.json, plus copies of the JSON reports in work/ (collect)
-usage: summarize.py [pc] [ip102] [bootstrap] [ref] [collect]   (no argument = pc, ip102, bootstrap and collect)
+  ip102_arch_pc.json  the three architectures on the 500 IP102 test images on the PC, with paired intervals (only with the argument arch)
+usage: summarize.py [pc] [ip102] [arch] [bootstrap] [ref] [collect]   (no argument = pc, ip102, bootstrap and collect)
 """
 import sys, os, json, numpy as np
 from pathlib import Path
@@ -81,6 +82,54 @@ if "ip102" in todo:
         out[key] = {"desc": desc, "n_images": len(y), **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}
         print(f"{r['mAP50-95']:.4f} {desc}", flush=True)
     json.dump({"set": "IP102 test split, 500 evenly sampled images", "results": out}, open(R/"ip102_pc.json", "w"), indent=1)
+if "arch" in todo:
+    # Architecture comparison on IP102 on the PC, with all 500 insect test images of work/ip102eval (the board uses the
+    # first 100 of them and computes like the PC). Same models and recipe as on the board; paired bootstrap like
+    # bootstrap.py, now over 500 images. -> ip102_arch_pc.json
+    import onnxruntime as ort, score as SC, bootstrap as B
+    os.environ["EVAL"] = "ip102eval"                       # bootstrap.compare reads the insect labels
+    xs = np.load(W/"work/ip102eval_u8_256.npy")
+    gts = np.load(W/"work/ip102eval_gt_256.npy", allow_pickle=True)
+    MODELS = {"v8n_lr3": "YOLOv8n, AdamW lr0 0.001", "y11n_lr3": "YOLO11n, AdamW lr0 0.001", "mnv2": "MobileNetV2 detector, AdamW lr0 0.001",
+              "v8n": "YOLOv8n, first run with optimizer=auto (lr0 9.4e-5)"}
+    KINDS = {"fp32": ("", "FP32"), "minmax": ("_ip102calib_MinMax_qdq", "INT8, insect calibration, MinMax"),
+             "percentile": ("_ip102calib_Percentile_qdq", "INT8, insect calibration, Percentile")}
+    out, files = {}, {}
+    for tag, mdesc in MODELS.items():
+        for kind, (suffix, kdesc) in KINDS.items():
+            m = W/f"work/ip102{tag}_256_split{suffix}.onnx"
+            if not m.exists():
+                continue
+            npz = W/f"work/ip102{tag}_256_split{suffix}_host500.npz"
+            old = W/f"work/ip102{tag}_256_split{suffix}_host.npz"   # the calibration experiment of the first YOLOv8n run kept 500 images
+            if not npz.exists() and old.exists() and len(np.load(old)["out0"]) == len(xs):
+                npz = old
+            if not npz.exists():                               # the same as host_run.py with EVAL=ip102eval and all 500 images
+                so = ort.SessionOptions()
+                so.log_severity_level = 3
+                so.intra_op_num_threads = int(os.environ.get("THREADS", "2"))   # leaves cores free for a training running next to it
+                s = ort.InferenceSession(str(m), so, providers=["CPUExecutionProvider"])
+                o = [s.run(None, {"images": xs[i:i+1].transpose(0, 3, 1, 2).astype(np.float32) / 255}) for i in range(len(xs))]
+                np.savez_compressed(npz, **{f"out{j}": np.concatenate([b[j] for b in o]) for j in range(len(o[0]))})
+            r = SC.score(SC.assemble(np.load(npz), 256), gts)
+            key = f"{tag}_{kind}"
+            out[key] = {"model": mdesc, "kind": kdesc, "file": m.name, "n_images": len(gts), **{k: round(float(v), 4) for k, v in r.items() if k != "dets@0.25"}}
+            files[key] = npz
+            print(f"{r['mAP50-95']:.4f} {mdesc}, {kdesc}", flush=True)
+    comp = []
+    for kind in KINDS:                                     # the three architectures against each other, per precision
+        comp += [(f"{a}_{kind}", f"{b}_{kind}") for a, b in (("mnv2", "v8n_lr3"), ("y11n_lr3", "v8n_lr3"), ("mnv2", "y11n_lr3"), ("v8n_lr3", "v8n"))]
+    for tag in MODELS:                                     # the quantization loss of every model
+        comp += [(f"{tag}_{q}", f"{tag}_fp32") for q in ("minmax", "percentile")] + [(f"{tag}_percentile", f"{tag}_minmax")]
+    pairs = []
+    for a, b in comp:
+        if a in files and b in files:
+            r = B.compare(str(files[a]), str(files[b]), 256, 400)
+            pairs.append({"a": a, "b": b, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}})
+            print(a, "vs", b, pairs[-1]["diff"], pairs[-1]["lo"], pairs[-1]["hi"], flush=True)
+    json.dump({"set": "IP102 test split, 500 evenly sampled images (work/ip102eval; the board uses the first 100)",
+               "note": "PC, ONNX Runtime; split outputs; paired bootstrap over the 500 images, 400 resamples", "results": out, "pairs": pairs},
+              open(R/"ip102_arch_pc.json", "w"), indent=1)
 if "bootstrap" in todo:
     import bootstrap as B
     out = []
