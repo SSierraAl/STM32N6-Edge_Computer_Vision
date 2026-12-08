@@ -697,7 +697,7 @@ def fig_arch():
         f"{sm['params']['head'] / 1e6:.2f} M parameters ({sm['total_params'] / 1e6:.2f} M in total); {sum(sm['macs'].values()) / 1e9:.2f} GMAC per image. "
         f"This detector has not been trained to a usable accuracy yet and was not measured on the board. It is kept as a reference only: the "
         f"thesis uses MobileNetV2 with the YOLOv8n neck instead (fig_arch_mobilenetv2_yolo), which isolates the backbone in the comparison with "
-        f"YOLOv8n and avoids hard-swish, which is not listed for ONNX QDQ models on the Neural-ART NPU.")
+        f"YOLOv8n and avoids hard-swish, a known source of post-training quantization loss.")
     trained = any(RUNS.glob("ip102-compare*/mobilenetv2-yolo/training/results.csv"))
     measured = any(p for pat in ("mnv2*/result.json", "mobilenetv2*/result.json") for p in VAR.glob(pat))
     p2, m2 = s2["params"], s2["macs"]

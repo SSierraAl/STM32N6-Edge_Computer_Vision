@@ -73,7 +73,7 @@ md("""
 **Why not MobileNetV3-Large.** It was the first MobileNet candidate and is kept only as a reference (`Notebooks/detection/mobilenetv3-large.yaml`, diagram below). Three reasons led to MobileNetV2:
 
 1. Its detector puts the Detect head directly on three backbone outputs without a neck, so a comparison with YOLOv8n would mix the effects of backbone and neck.
-2. Its hard-swish activation is not listed among the operators the Neural-ART NPU runs for ONNX QDQ models. ReLU6 is exported as Clip, which the NPU runs in hardware.
+2. Its hard-swish activation is a known source of post-training quantization loss. The Neural-ART NPU runs hard-swish in hardware (ST Edge AI Core 4.0.1 lists it as `HardSwitch`), so this is a question of accuracy, not of operator support; MobileNetV2 uses ReLU6, exported as Clip.
 3. With Ultralytics' automatic optimizer choice (`optimizer=auto`), the newly initialized head did not learn: for short runs the rule picks AdamW with a learning rate of about 1e-4. The pipeline therefore trains both MobileNet models with AdamW at a learning rate of 0.001.
 
 The two MobileNetV3-Large runs behind reason 3: with `optimizer=auto` the model stays at mAP 0; with AdamW at 0.001 the validation mAP rises from epoch to epoch.

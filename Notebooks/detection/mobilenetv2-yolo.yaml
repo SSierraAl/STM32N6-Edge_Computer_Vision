@@ -1,6 +1,7 @@
 # ImageNet-pretrained MobileNetV2 features (ReLU6) with the unchanged YOLOv8n neck (FPN + PAN) and Detect head.
-# Only the backbone differs from YOLOv8n, so a comparison isolates the backbone. ReLU6 maps to Clip,
-# which the Neural-ART NPU runs in hardware; MobileNetV3's hard-swish is not listed for ONNX QDQ models.
+# Only the backbone differs from YOLOv8n, so a comparison isolates the backbone. MobileNetV2 uses ReLU6
+# (Clip, run in hardware by the Neural-ART NPU) and avoids MobileNetV3's hard-swish, a known source of
+# post-training quantization loss.
 nc: 80
 depth_multiple: 0.33   # YOLOv8n scale
 width_multiple: 0.25
@@ -9,7 +10,7 @@ backbone:
   - [-1, 1, TorchVision, [1280, mobilenet_v2, DEFAULT, True, 2, True]]  # 0: list of all feature maps
   - [0, 1, Index, [32, 7]]    # 1: features[6], 32 x 32 at 256 px (stride 8, P3)
   - [0, 1, Index, [96, 14]]   # 2: features[13], stride 16 (P4)
-  - [0, 1, Index, [320, 18]]  # 3: features[17], stride 32 (P5); features[18] (1x1 to 1280) stays unused
+  - [0, 1, Index, [320, 18]]  # 3: features[17], stride 32 (P5); truncate=2 already drops features[18] and the classifier
   - [-1, 1, SPPF, [1024, 5]]  # 4: as at the end of the YOLOv8n backbone
 head:  # identical to yolov8.yaml, only the layer indices of the taps differ
   - [-1, 1, nn.Upsample, [None, 2, "nearest"]]

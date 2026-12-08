@@ -473,7 +473,7 @@ Steps 1 to 3 change only value ranges and the wiring inside the head. Time, flas
 | Whole head in FP32 on the board | Measured as a diagnosis only: 4860 ms per image, mAP50-95 0.273 |
 | 16-bit activations | Needs ST Edge AI Core 4.1 |
 | Energy per image | Needs a power measurement setup on the board |
-| MobileNet detector | MobileNetV2 with the YOLOv8n neck and head replaces MobileNetV3 (no neck, hard-swish not in the NPU list for ONNX); its IP102 result is in Notebook 03 |
+| MobileNet detector | MobileNetV2 with the YOLOv8n neck and head replaces MobileNetV3 (no neck in that configuration, hard-swish is a known source of quantization loss); its IP102 result is in Notebook 03 |
 | Why YOLO11n fails through TFLite | Not investigated |
 """)
 fig("fig_arch_mobilenetv2_yolo", "The MobileNet candidate is now MobileNetV2 with the unchanged YOLOv8n neck and head (3.91 M parameters and 0.82 GMAC per image at 256 px, against 3.16 M and 0.70 GMAC for YOLOv8n); it replaces the MobileNetV3 model of the table above and has not been measured on the board yet.")
