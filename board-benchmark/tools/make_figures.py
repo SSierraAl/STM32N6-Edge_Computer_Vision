@@ -1400,31 +1400,35 @@ def fig_silu_relu6(V):
 # ================================================================ 11 Learning curves
 MODEL_NAMES = {"yolov8n": "YOLOv8n", "yolo11n": "YOLO11n", "mobilenetv2-yolo": "MobileNetV2 + YOLOv8n neck"}
 MODEL_COLORS = {"yolov8n": C1, "yolo11n": C2, "mobilenetv2-yolo": C3}
+# Runs in the learning-curve figure: the architecture comparison, where all three models use AdamW with lr0 0.001, and, lighter,
+# the first YOLOv8n run with optimizer=auto (lr0 9.4e-5), which differs only in the learning rate. The first YOLO11n run
+# (ip102-compare) stopped after six epochs and is not shown.
+LEARNING_RUNS = [("ip102-compare-lr1e3", "yolov8n", False), ("ip102-compare-lr1e3", "yolo11n", False),
+                 ("ip102-compare-mnv2", "mobilenetv2-yolo", False), ("ip102-20epochs", "yolov8n", True)]
 
 
 def fig_learning_curves():
     import csv
-    files = sorted((RUNS / "ip102-20epochs").glob("*/training/results.csv")) + \
-        sorted(RUNS.glob("ip102-compare*/*/training/results.csv"))
-    runs = []
-    for f in files:
-        with open(f) as fh:
-            rows = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(fh)]
+    files, runs, missing = [], [], []
+    for run, model, reference in LEARNING_RUNS:
+        f = RUNS / run / model / "training" / "results.csv"
+        rows = []
+        if f.exists():
+            with open(f) as fh:
+                rows = [{k.strip(): v.strip() for k, v in r.items()} for r in csv.DictReader(fh)]
         if rows:
-            runs.append((f.parts[-4], f.parts[-3], rows))
-    expected = list(MODEL_NAMES)                             # the three models compared in the thesis
-    have = {m for _, m, _ in runs}
-    missing = [MODEL_NAMES[m] for m in expected if m not in have]
+            files.append(f)
+            runs.append((run, model, rows, reference))
+        else:
+            missing.append(f"{MODEL_NAMES[model]} ({run})")
     fig, axs = plt.subplots(2, 2, figsize=(FULL, 4.3), gridspec_kw={"hspace": 0.5, "wspace": 0.28})
     panels = [("box_loss", "(a) Box regression loss (CIoU)"), ("cls_loss", "(b) Classification loss (BCE)"),
               ("dfl_loss", "(c) Distribution focal loss (DFL)"), ("map", "(d) Validation accuracy")]
-    seen = {}
     for ax, (key, title) in zip(axs.ravel(), panels):
         style(ax)
-        for run, model, rows in runs:
+        for run, model, rows, reference in runs:
             c = MODEL_COLORS.get(model, MUTED)
-            dup = seen.setdefault(model, run) != run           # the same model from two runs: second run lighter
-            alpha = 0.5 if dup else 1.0
+            alpha = 0.4 if reference else 1.0                  # the reference run with the default learning rate is lighter
             ep = [int(float(r["epoch"])) for r in rows]
             if key == "map":
                 ax.plot(ep, [float(r["metrics/mAP50-95(B)"]) for r in rows], color=c, alpha=alpha)
@@ -1435,9 +1439,17 @@ def fig_learning_curves():
         ax.set_title(title, fontsize=8); ax.set_xlabel("epoch")
         ax.set_ylabel("mAP" if key == "map" else "loss (per batch, mean)")
         if runs:
-            ax.set_xlim(0.5, max(int(float(r["epoch"])) for _, _, rr in runs for r in rr) + 0.5)
+            ax.set_xlim(0.5, max(int(float(r["epoch"])) for _, _, rr, _ in runs for r in rr) + 0.5)
             ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-    hd = [Line2D([], [], color=MODEL_COLORS.get(m, MUTED), label=f"{MODEL_NAMES.get(m, m)} ({r})") for r, m, _ in runs]
+    lr = {}
+    for f in files:
+        a = f.parent / "args.yaml"
+        txt = a.read_text() if a.exists() else ""
+        opt = (re.search(r"^optimizer:\s*(\S+)", txt, re.M) or [None, "?"])[1]
+        lr[(f.parts[-4], f.parts[-3])] = "optimizer=auto, lr0 9.4e-5" if opt == "auto" else \
+            f"{opt}, lr0 {(re.search(r'^lr0:\s*(\S+)', txt, re.M) or [None, '?'])[1]}"
+    hd = [Line2D([], [], color=MODEL_COLORS.get(m, MUTED), alpha=0.4 if ref else 1.0, label=f"{MODEL_NAMES.get(m, m)} ({lr.get((r, m), r)})")
+          for r, m, _, ref in runs]
     hd += [Line2D([], [], color=INK2, label="train  /  mAP50-95 in (d)"), Line2D([], [], color=INK2, ls=(0, (4, 2)), label="validation  /  mAP50 in (d)")]
     fig.legend(handles=hd, loc="lower center", ncol=min(4, len(hd)), bbox_to_anchor=(0.5, -0.04), fontsize=6.7)
     save(fig, "fig_learning_curves")
@@ -1450,7 +1462,7 @@ def fig_learning_curves():
             if g("close_mosaic") != "?":
                 cm.add(int(g("close_mosaic")))
             settings[(f.parts[-4], f.parts[-3])] = f", {g('imgsz')} px, batch {g('batch')}, device {g('device')}"
-    mosaic = (f" The step in the training losses after epoch {max(len(r) for _, _, r in runs) - min(cm)} is where Ultralytics switches off mosaic "
+    mosaic = (f" The step in the training losses after epoch {max(len(r) for _, _, r, _ in runs) - min(cm)} is where Ultralytics switches off mosaic "
               f"augmentation for the last {min(cm)} epochs (close_mosaic = {min(cm)}), not a change in the data.") if len(cm) == 1 and runs else ""
     man = RUNS / "ip102-20epochs/dataset-manifest.json"
     split = ""
@@ -1461,7 +1473,9 @@ def fig_learning_curves():
         f"Training curves on the insect data set IP102{split}, starting from COCO-pretrained weights "
         f"(Ultralytics 8.3.88; detection-runs/<run>/<model>/training/results.csv and args.yaml). (a-c) The three loss terms of the Ultralytics detection loss on "
         f"the training set (solid) and the validation set (dashed). (d) Validation mAP50-95 (solid) and mAP50 (dashed) after each epoch. Shown runs: "
-        + "; ".join(f"{MODEL_NAMES.get(m, m)} ({r}, {len(rows)} epochs{settings.get((r, m), '')})" for r, m, rows in runs) + "." + mosaic + " "
+        + "; ".join(f"{MODEL_NAMES.get(m, m)} ({r}, {lr.get((r, m), '?')}, {len(rows)} epochs{settings.get((r, m), '')})" for r, m, rows, _ in runs) + ". "
+        "The three models of the architecture comparison use the same optimizer settings; the lighter YOLOv8n curves are the first run "
+        "with Ultralytics' automatic setting, which differs only in the learning rate." + mosaic + " "
         + (f"Not yet available: {', '.join(missing)} (training in progress; re-run the script to add them)." if missing else ""))
 
 

@@ -1,0 +1,562 @@
+{
+ "name": "yolov8n_256_seg_coco_empty",
+ "mode": "flash",
+ "uvc_stream_open": false,
+ "model": null,
+ "firmware": "Application/NUCLEO-N657X0-Q/build_timing/Application/NUCLEO-N657X0-Q/Project.elf",
+ "firmware_sha256": "3ad1ae11c19fd6aa",
+ "cpu_hz": 800000000,
+ "frames_per_window": 100,
+ "windows_used": [
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "windows_skipped": [
+  3
+ ],
+ "unit": "us",
+ "stages_us": {
+  "isp": {
+   "n": 500,
+   "min": 1.7,
+   "mean": 589.4,
+   "max": 1178.2,
+   "sd": 586.9333237711982
+  },
+  "capture": {
+   "n": 500,
+   "min": 32433.2,
+   "mean": 33197.64,
+   "max": 42108.3,
+   "sd": 1061.7007179752202
+  },
+  "pre": {
+   "n": 500,
+   "min": 0.0,
+   "mean": 0.0,
+   "max": 0.1,
+   "sd": 0.0
+  },
+  "infer": {
+   "n": 500,
+   "min": 31374.9,
+   "mean": 31415.06,
+   "max": 31434.7,
+   "sd": 10.447400459095345
+  },
+  "post": {
+   "n": 500,
+   "min": 443.6,
+   "mean": 444.2,
+   "max": 444.8,
+   "sd": 0.1991967839033424
+  },
+  "display": {
+   "n": 500,
+   "min": 768.8,
+   "mean": 771.58,
+   "max": 776.3,
+   "sd": 1.4481139693188085
+  }
+ },
+ "spans_us": {
+  "loop": {
+   "n": 500,
+   "min": 66206.2,
+   "mean": 66417.96,
+   "max": 75920.0,
+   "sd": 947.1458481539951
+  },
+  "latency": {
+   "n": 500,
+   "min": 32590.7,
+   "mean": 32630.92,
+   "max": 32654.2,
+   "sd": 10.509387920756277
+  },
+  "period": {
+   "n": 495,
+   "min": 66309.6,
+   "mean": 66522.3,
+   "max": 76023.2,
+   "sd": 951.8694158645395
+  }
+ },
+ "fps": 15.032552993507439,
+ "detections": {
+  "n": 500,
+  "min": 0,
+  "mean": 0.0,
+  "max": 0
+ },
+ "clock_check": [
+  {
+   "window": 4,
+   "tick_ms": 6259,
+   "cyc_ms": 6586.9
+  },
+  {
+   "window": 5,
+   "tick_ms": 6257,
+   "cyc_ms": 6586.8
+  },
+  {
+   "window": 6,
+   "tick_ms": 6262,
+   "cyc_ms": 6588.1
+  },
+  {
+   "window": 7,
+   "tick_ms": 6255,
+   "cyc_ms": 6582.8
+  },
+  {
+   "window": 8,
+   "tick_ms": 6256,
+   "cyc_ms": 6583.9
+  }
+ ],
+ "host_check": [
+  {
+   "window": 4,
+   "host_ms": 7054.0,
+   "expected_ms": 6710.1,
+   "residual_ms": 343.9
+  },
+  {
+   "window": 5,
+   "host_ms": 6548.4,
+   "expected_ms": 6710.0,
+   "residual_ms": -161.6
+  },
+  {
+   "window": 6,
+   "host_ms": 6537.1,
+   "expected_ms": 6711.3,
+   "residual_ms": -174.2
+  },
+  {
+   "window": 7,
+   "host_ms": 7052.7,
+   "expected_ms": 6706.0,
+   "residual_ms": 346.8
+  },
+  {
+   "window": 8,
+   "host_ms": 6549.6,
+   "expected_ms": 6707.1,
+   "residual_ms": -157.5
+  }
+ ],
+ "windows": [
+  {
+   "window": 4,
+   "frames": 100,
+   "cpu_hz": 800000000,
+   "tick_ms": 6259,
+   "cyc_ms": 6586.9,
+   "stats": {
+    "isp": {
+     "n": 100,
+     "min": 1.7,
+     "mean": 589.4,
+     "max": 1178.1,
+     "sd": 589.3
+    },
+    "capture": {
+     "n": 100,
+     "min": 32472.4,
+     "mean": 33211.3,
+     "max": 42108.3,
+     "sd": 1073.1
+    },
+    "pre": {
+     "n": 100,
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.1,
+     "sd": 0.0
+    },
+    "infer": {
+     "n": 100,
+     "min": 31381.4,
+     "mean": 31414.0,
+     "max": 31433.6,
+     "sd": 10.1
+    },
+    "post": {
+     "n": 100,
+     "min": 443.8,
+     "mean": 444.2,
+     "max": 444.6,
+     "sd": 0.2
+    },
+    "display": {
+     "n": 100,
+     "min": 768.8,
+     "mean": 771.3,
+     "max": 774.7,
+     "sd": 1.4
+    },
+    "loop": {
+     "n": 100,
+     "min": 66264.0,
+     "mean": 66430.3,
+     "max": 75920.0,
+     "sd": 959.2
+    },
+    "latency": {
+     "n": 100,
+     "min": 32597.3,
+     "mean": 32629.6,
+     "max": 32649.6,
+     "sd": 10.3
+    },
+    "period": {
+     "n": 99,
+     "min": 66367.5,
+     "mean": 66534.8,
+     "max": 76023.2,
+     "sd": 964.0
+    }
+   },
+   "chars": 654,
+   "dets": {
+    "n": 100,
+    "min": 0,
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  {
+   "window": 5,
+   "frames": 100,
+   "cpu_hz": 800000000,
+   "tick_ms": 6257,
+   "cyc_ms": 6586.8,
+   "stats": {
+    "isp": {
+     "n": 100,
+     "min": 1.7,
+     "mean": 589.4,
+     "max": 1178.1,
+     "sd": 589.3
+    },
+    "capture": {
+     "n": 100,
+     "min": 32440.3,
+     "mean": 33209.0,
+     "max": 42005.0,
+     "sd": 1063.8
+    },
+    "pre": {
+     "n": 100,
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.1,
+     "sd": 0.0
+    },
+    "infer": {
+     "n": 100,
+     "min": 31383.2,
+     "mean": 31415.2,
+     "max": 31434.2,
+     "sd": 10.0
+    },
+    "post": {
+     "n": 100,
+     "min": 443.7,
+     "mean": 444.2,
+     "max": 444.8,
+     "sd": 0.2
+    },
+    "display": {
+     "n": 100,
+     "min": 769.2,
+     "mean": 771.6,
+     "max": 775.5,
+     "sd": 1.5
+    },
+    "loop": {
+     "n": 100,
+     "min": 66225.1,
+     "mean": 66429.5,
+     "max": 75834.5,
+     "sd": 951.1
+    },
+    "latency": {
+     "n": 100,
+     "min": 32600.7,
+     "mean": 32631.1,
+     "max": 32651.8,
+     "sd": 10.0
+    },
+    "period": {
+     "n": 99,
+     "min": 66328.5,
+     "mean": 66533.5,
+     "max": 75937.8,
+     "sd": 955.9
+    }
+   },
+   "chars": 654,
+   "dets": {
+    "n": 100,
+    "min": 0,
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  {
+   "window": 6,
+   "frames": 100,
+   "cpu_hz": 800000000,
+   "tick_ms": 6262,
+   "cyc_ms": 6588.1,
+   "stats": {
+    "isp": {
+     "n": 100,
+     "min": 1.7,
+     "mean": 589.4,
+     "max": 1178.2,
+     "sd": 589.3
+    },
+    "capture": {
+     "n": 100,
+     "min": 32470.4,
+     "mean": 33221.0,
+     "max": 42063.3,
+     "sd": 1069.2
+    },
+    "pre": {
+     "n": 100,
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.1,
+     "sd": 0.0
+    },
+    "infer": {
+     "n": 100,
+     "min": 31377.8,
+     "mean": 31415.3,
+     "max": 31433.6,
+     "sd": 11.4
+    },
+    "post": {
+     "n": 100,
+     "min": 443.8,
+     "mean": 444.2,
+     "max": 444.7,
+     "sd": 0.2
+    },
+    "display": {
+     "n": 100,
+     "min": 769.3,
+     "mean": 771.6,
+     "max": 776.3,
+     "sd": 1.4
+    },
+    "loop": {
+     "n": 100,
+     "min": 66270.9,
+     "mean": 66441.5,
+     "max": 75867.0,
+     "sd": 952.8
+    },
+    "latency": {
+     "n": 100,
+     "min": 32592.8,
+     "mean": 32631.2,
+     "max": 32651.3,
+     "sd": 11.5
+    },
+    "period": {
+     "n": 99,
+     "min": 66374.3,
+     "mean": 66546.3,
+     "max": 75970.2,
+     "sd": 957.6
+    }
+   },
+   "chars": 654,
+   "dets": {
+    "n": 100,
+    "min": 0,
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  {
+   "window": 7,
+   "frames": 100,
+   "cpu_hz": 800000000,
+   "tick_ms": 6255,
+   "cyc_ms": 6582.8,
+   "stats": {
+    "isp": {
+     "n": 100,
+     "min": 1.7,
+     "mean": 589.4,
+     "max": 1178.1,
+     "sd": 589.3
+    },
+    "capture": {
+     "n": 100,
+     "min": 32433.2,
+     "mean": 33166.8,
+     "max": 42007.8,
+     "sd": 1068.9
+    },
+    "pre": {
+     "n": 100,
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.1,
+     "sd": 0.0
+    },
+    "infer": {
+     "n": 100,
+     "min": 31374.9,
+     "mean": 31416.5,
+     "max": 31434.7,
+     "sd": 10.5
+    },
+    "post": {
+     "n": 100,
+     "min": 443.6,
+     "mean": 444.2,
+     "max": 444.7,
+     "sd": 0.2
+    },
+    "display": {
+     "n": 100,
+     "min": 769.2,
+     "mean": 771.5,
+     "max": 775.3,
+     "sd": 1.4
+    },
+    "loop": {
+     "n": 100,
+     "min": 66206.6,
+     "mean": 66388.5,
+     "max": 75824.5,
+     "sd": 953.7
+    },
+    "latency": {
+     "n": 100,
+     "min": 32590.7,
+     "mean": 32632.3,
+     "max": 32652.7,
+     "sd": 10.5
+    },
+    "period": {
+     "n": 99,
+     "min": 66310.0,
+     "mean": 66493.0,
+     "max": 75927.9,
+     "sd": 958.5
+    }
+   },
+   "chars": 654,
+   "dets": {
+    "n": 100,
+    "min": 0,
+    "mean": 0.0,
+    "max": 0
+   }
+  },
+  {
+   "window": 8,
+   "frames": 100,
+   "cpu_hz": 800000000,
+   "tick_ms": 6256,
+   "cyc_ms": 6583.9,
+   "stats": {
+    "isp": {
+     "n": 100,
+     "min": 1.7,
+     "mean": 589.4,
+     "max": 1178.1,
+     "sd": 589.3
+    },
+    "capture": {
+     "n": 100,
+     "min": 32448.8,
+     "mean": 33180.1,
+     "max": 41847.8,
+     "sd": 1053.8
+    },
+    "pre": {
+     "n": 100,
+     "min": 0.0,
+     "mean": 0.0,
+     "max": 0.1,
+     "sd": 0.0
+    },
+    "infer": {
+     "n": 100,
+     "min": 31381.3,
+     "mean": 31414.3,
+     "max": 31434.3,
+     "sd": 10.2
+    },
+    "post": {
+     "n": 100,
+     "min": 443.7,
+     "mean": 444.2,
+     "max": 444.8,
+     "sd": 0.2
+    },
+    "display": {
+     "n": 100,
+     "min": 769.2,
+     "mean": 771.9,
+     "max": 775.7,
+     "sd": 1.5
+    },
+    "loop": {
+     "n": 100,
+     "min": 66206.2,
+     "mean": 66400.0,
+     "max": 75667.7,
+     "sd": 936.8
+    },
+    "latency": {
+     "n": 100,
+     "min": 32595.7,
+     "mean": 32630.4,
+     "max": 32654.2,
+     "sd": 10.2
+    },
+    "period": {
+     "n": 99,
+     "min": 66309.6,
+     "mean": 66503.9,
+     "max": 75771.0,
+     "sd": 941.5
+    }
+   },
+   "chars": 654,
+   "dets": {
+    "n": 100,
+    "min": 0,
+    "mean": 0.0,
+    "max": 0
+   }
+  }
+ ],
+ "stage_definitions": {
+  "isp": "loop start to the end of CameraPipeline_IspUpdate (ISP statistics, AE/AWB)",
+  "capture": "NN snapshot request until the DCMIPP frame-end interrupt has delivered the frame",
+  "pre": "crop to the network input and cache maintenance (empty when the camera pitch fits the input)",
+  "infer": "Run_Inference: all epochs on the NPU and the software epochs on the CPU",
+  "post": "app_postprocess_run: decoding, score filter, NMS, masks",
+  "display": "Display_NetworkOutput: drawing boxes, masks and text, cache clean, layer reload",
+  "loop": "sum of the six stages (loop start to display done)",
+  "latency": "frame received to display done: the processing delay of one camera frame on the board",
+  "period": "loop start to next loop start: one frame of throughput; the period containing a summary print is left out"
+ }
+}
