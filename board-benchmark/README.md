@@ -66,6 +66,12 @@ nice ../.venv/bin/python tools/pceval_large.py stats   # results/large_eval.json
 
 `run` keeps only the detections after NMS, per image, in `work/large_eval/<variant>.npz` (5–30 MB each) and caches the 256 px images once as a 0.87 GB memmap. `stats` adds 95 % intervals from 1000 bootstrap resamples of the images; both variants of a comparison are resampled with the same images. Board variants that differ only in compiler options run the same model file and share its PC result (`aliases` in the JSON). In a checkout without `data/` and `work/`, set `STM32N6_BB_DATA` as for the figures.
 
+## Cut head: decoding on the CPU
+
+A cut-head model ends after the last convolution of each head branch and returns six INT8 tensors. `tools/cut_head.py <source_qdq.onnx> <cut_qdq.onnx>` builds it from a split-output QDQ model and keeps its quantization parameters; the measured variants are listed in `cfg/chainCut*.txt`. `run_variant.sh` decodes them on the PC with `tools/decode_cut.py` before scoring, so the board latency of these variants is the network alone.
+
+`cut_decode/yolo_cut_decode.c` is the same decoding in plain C99 for the Cortex-M55: the score threshold is applied to the INT8 class values, sigmoid and exp come from two 256-entry tables, and the box is computed only for anchors that pass. `tools/decode_cut_c_check.py <variant> [size]` builds it for the PC and compares it with `decode_cut.py` on the stored board outputs (`results/decode_cut_c_check_<variant>.json`). The boxes of both paths differ by float rounding only (below 0.0001 px); with 100 images this can still flip one NMS decision and move mAP50-95 by a few tenths of a point, which the check reports. The time of this code on the board is not measured yet.
+
 ## Figures
 
 `tools/make_figures.py` draws the figures of the study from `results/`, `variants/` and the training runs and writes them to `docs/figures/` (PNG, kept in git, and PDF for print), together with `captions.md`. Notebook 04 shows the PNGs.

@@ -1,0 +1,34 @@
+{
+ "variant": "v8n_cut_split_percentile_silu6",
+ "size": 256,
+ "images": 100,
+ "anchors": 1344,
+ "classes": 80,
+ "conf_0.25": {
+  "same_anchors_and_classes": true,
+  "max_abs_score_diff": 0.0,
+  "max_abs_box_diff_px": 6.103515625e-05,
+  "anchors_passing_per_image": {
+   "mean": 17.06,
+   "median": 15.5,
+   "max": 60
+  }
+ },
+ "nms_0.25_0.7": {
+  "images_with_same_detections_as_ultralytics": 100,
+  "detections_per_image_mean": 2.82,
+  "max": 10
+ },
+ "mAP50-95": {
+  "c_decoding": 0.28297598308674776,
+  "python_decoding": 0.28297598308674776,
+  "c_scores_with_python_boxes": 0.28297598308674776
+ },
+ "conf_0.001": {
+  "anchors_passing_per_image": {
+   "mean": 225.66,
+   "max": 778
+  },
+  "images_with_different_nms_output": 0
+ }
+}
