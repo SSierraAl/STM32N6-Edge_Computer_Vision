@@ -1,0 +1,368 @@
+{
+ "set": "IP102 test split, 500 evenly sampled images (work/ip102eval; the board uses the first 100)",
+ "note": "PC, ONNX Runtime; split outputs; paired bootstrap over the 500 images, 400 resamples",
+ "results": {
+  "v8n_lr3_fp32": {
+   "model": "YOLOv8n, AdamW lr0 0.001",
+   "kind": "FP32",
+   "file": "ip102v8n_lr3_256_split.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2809,
+   "mAP50": 0.4379,
+   "P_maxF1": 0.5367,
+   "R_maxF1": 0.4658,
+   "P@0.25": 0.5974,
+   "R@0.25": 0.6188
+  },
+  "v8n_lr3_minmax": {
+   "model": "YOLOv8n, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, MinMax",
+   "file": "ip102v8n_lr3_256_split_ip102calib_MinMax_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2776,
+   "mAP50": 0.4328,
+   "P_maxF1": 0.4557,
+   "R_maxF1": 0.4719,
+   "P@0.25": 0.639,
+   "R@0.25": 0.5932
+  },
+  "v8n_lr3_percentile": {
+   "model": "YOLOv8n, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, Percentile",
+   "file": "ip102v8n_lr3_256_split_ip102calib_Percentile_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2829,
+   "mAP50": 0.4349,
+   "P_maxF1": 0.5161,
+   "R_maxF1": 0.4653,
+   "P@0.25": 0.5569,
+   "R@0.25": 0.653
+  },
+  "y11n_lr3_fp32": {
+   "model": "YOLO11n, AdamW lr0 0.001",
+   "kind": "FP32",
+   "file": "ip102y11n_lr3_256_split.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2709,
+   "mAP50": 0.4267,
+   "P_maxF1": 0.3979,
+   "R_maxF1": 0.4658,
+   "P@0.25": 0.5726,
+   "R@0.25": 0.5863
+  },
+  "y11n_lr3_minmax": {
+   "model": "YOLO11n, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, MinMax",
+   "file": "ip102y11n_lr3_256_split_ip102calib_MinMax_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2712,
+   "mAP50": 0.4333,
+   "P_maxF1": 0.3761,
+   "R_maxF1": 0.4681,
+   "P@0.25": 0.654,
+   "R@0.25": 0.5299
+  },
+  "y11n_lr3_percentile": {
+   "model": "YOLO11n, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, Percentile",
+   "file": "ip102y11n_lr3_256_split_ip102calib_Percentile_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2615,
+   "mAP50": 0.4133,
+   "P_maxF1": 0.4694,
+   "R_maxF1": 0.4296,
+   "P@0.25": 0.5597,
+   "R@0.25": 0.5846
+  },
+  "mnv2_fp32": {
+   "model": "MobileNetV2 detector, AdamW lr0 0.001",
+   "kind": "FP32",
+   "file": "ip102mnv2_256_split.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.3463,
+   "mAP50": 0.5352,
+   "P_maxF1": 0.6389,
+   "R_maxF1": 0.4631,
+   "P@0.25": 0.6093,
+   "R@0.25": 0.6718
+  },
+  "mnv2_minmax": {
+   "model": "MobileNetV2 detector, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, MinMax",
+   "file": "ip102mnv2_256_split_ip102calib_MinMax_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.3374,
+   "mAP50": 0.5259,
+   "P_maxF1": 0.6722,
+   "R_maxF1": 0.4479,
+   "P@0.25": 0.6151,
+   "R@0.25": 0.653
+  },
+  "mnv2_percentile": {
+   "model": "MobileNetV2 detector, AdamW lr0 0.001",
+   "kind": "INT8, insect calibration, Percentile",
+   "file": "ip102mnv2_256_split_ip102calib_Percentile_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.3381,
+   "mAP50": 0.5173,
+   "P_maxF1": 0.6469,
+   "R_maxF1": 0.4529,
+   "P@0.25": 0.617,
+   "R@0.25": 0.6581
+  },
+  "v8n_fp32": {
+   "model": "YOLOv8n, first run with optimizer=auto (lr0 9.4e-5)",
+   "kind": "FP32",
+   "file": "ip102v8n_256_split.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2791,
+   "mAP50": 0.4244,
+   "P_maxF1": 0.5087,
+   "R_maxF1": 0.4248,
+   "P@0.25": 0.5111,
+   "R@0.25": 0.6274
+  },
+  "v8n_minmax": {
+   "model": "YOLOv8n, first run with optimizer=auto (lr0 9.4e-5)",
+   "kind": "INT8, insect calibration, MinMax",
+   "file": "ip102v8n_256_split_ip102calib_MinMax_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2719,
+   "mAP50": 0.4194,
+   "P_maxF1": 0.5096,
+   "R_maxF1": 0.3828,
+   "P@0.25": 0.4883,
+   "R@0.25": 0.6068
+  },
+  "v8n_percentile": {
+   "model": "YOLOv8n, first run with optimizer=auto (lr0 9.4e-5)",
+   "kind": "INT8, insect calibration, Percentile",
+   "file": "ip102v8n_256_split_ip102calib_Percentile_qdq.onnx",
+   "n_images": 500,
+   "mAP50-95": 0.2829,
+   "mAP50": 0.4337,
+   "P_maxF1": 0.4046,
+   "R_maxF1": 0.4918,
+   "P@0.25": 0.5042,
+   "R@0.25": 0.6137
+  }
+ },
+ "pairs": [
+  {
+   "a": "mnv2_fp32",
+   "b": "v8n_lr3_fp32",
+   "diff": 0.0654,
+   "lo": 0.0238,
+   "hi": 0.0889,
+   "sd": 0.0161,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_fp32",
+   "b": "v8n_lr3_fp32",
+   "diff": -0.01,
+   "lo": -0.0327,
+   "hi": 0.02,
+   "sd": 0.0144,
+   "n": 500
+  },
+  {
+   "a": "mnv2_fp32",
+   "b": "y11n_lr3_fp32",
+   "diff": 0.0754,
+   "lo": 0.0312,
+   "hi": 0.0956,
+   "sd": 0.0167,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_fp32",
+   "b": "v8n_fp32",
+   "diff": 0.0018,
+   "lo": -0.0218,
+   "hi": 0.0288,
+   "sd": 0.0137,
+   "n": 500
+  },
+  {
+   "a": "mnv2_minmax",
+   "b": "v8n_lr3_minmax",
+   "diff": 0.0598,
+   "lo": 0.0167,
+   "hi": 0.0783,
+   "sd": 0.0157,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_minmax",
+   "b": "v8n_lr3_minmax",
+   "diff": -0.0065,
+   "lo": -0.0372,
+   "hi": 0.0148,
+   "sd": 0.0137,
+   "n": 500
+  },
+  {
+   "a": "mnv2_minmax",
+   "b": "y11n_lr3_minmax",
+   "diff": 0.0663,
+   "lo": 0.0266,
+   "hi": 0.0885,
+   "sd": 0.0163,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_minmax",
+   "b": "v8n_minmax",
+   "diff": 0.0057,
+   "lo": -0.0158,
+   "hi": 0.0366,
+   "sd": 0.0135,
+   "n": 500
+  },
+  {
+   "a": "mnv2_percentile",
+   "b": "v8n_lr3_percentile",
+   "diff": 0.0552,
+   "lo": 0.016,
+   "hi": 0.0773,
+   "sd": 0.0165,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_percentile",
+   "b": "v8n_lr3_percentile",
+   "diff": -0.0214,
+   "lo": -0.0423,
+   "hi": 0.0057,
+   "sd": 0.0126,
+   "n": 500
+  },
+  {
+   "a": "mnv2_percentile",
+   "b": "y11n_lr3_percentile",
+   "diff": 0.0766,
+   "lo": 0.032,
+   "hi": 0.0975,
+   "sd": 0.0165,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_percentile",
+   "b": "v8n_percentile",
+   "diff": 0.0001,
+   "lo": -0.0213,
+   "hi": 0.0384,
+   "sd": 0.0148,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_minmax",
+   "b": "v8n_lr3_fp32",
+   "diff": -0.0033,
+   "lo": -0.0179,
+   "hi": 0.0094,
+   "sd": 0.007,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_percentile",
+   "b": "v8n_lr3_fp32",
+   "diff": 0.002,
+   "lo": -0.0142,
+   "hi": 0.0136,
+   "sd": 0.0069,
+   "n": 500
+  },
+  {
+   "a": "v8n_lr3_percentile",
+   "b": "v8n_lr3_minmax",
+   "diff": 0.0053,
+   "lo": -0.0144,
+   "hi": 0.0231,
+   "sd": 0.0088,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_minmax",
+   "b": "y11n_lr3_fp32",
+   "diff": 0.0003,
+   "lo": -0.0237,
+   "hi": 0.0073,
+   "sd": 0.0082,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_percentile",
+   "b": "y11n_lr3_fp32",
+   "diff": -0.0094,
+   "lo": -0.0247,
+   "hi": 0.0025,
+   "sd": 0.007,
+   "n": 500
+  },
+  {
+   "a": "y11n_lr3_percentile",
+   "b": "y11n_lr3_minmax",
+   "diff": -0.0096,
+   "lo": -0.0188,
+   "hi": 0.0137,
+   "sd": 0.0086,
+   "n": 500
+  },
+  {
+   "a": "mnv2_minmax",
+   "b": "mnv2_fp32",
+   "diff": -0.0089,
+   "lo": -0.0268,
+   "hi": 0.0045,
+   "sd": 0.0079,
+   "n": 500
+  },
+  {
+   "a": "mnv2_percentile",
+   "b": "mnv2_fp32",
+   "diff": -0.0082,
+   "lo": -0.0196,
+   "hi": 0.004,
+   "sd": 0.0061,
+   "n": 500
+  },
+  {
+   "a": "mnv2_percentile",
+   "b": "mnv2_minmax",
+   "diff": 0.0007,
+   "lo": -0.0124,
+   "hi": 0.0185,
+   "sd": 0.008,
+   "n": 500
+  },
+  {
+   "a": "v8n_minmax",
+   "b": "v8n_fp32",
+   "diff": -0.0072,
+   "lo": -0.028,
+   "hi": 0.0133,
+   "sd": 0.0101,
+   "n": 500
+  },
+  {
+   "a": "v8n_percentile",
+   "b": "v8n_fp32",
+   "diff": 0.0038,
+   "lo": -0.0205,
+   "hi": 0.0142,
+   "sd": 0.0097,
+   "n": 500
+  },
+  {
+   "a": "v8n_percentile",
+   "b": "v8n_minmax",
+   "diff": 0.011,
+   "lo": -0.014,
+   "hi": 0.0266,
+   "sd": 0.0101,
+   "n": 500
+  }
+ ]
+}
