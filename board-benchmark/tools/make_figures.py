@@ -113,7 +113,8 @@ def fmt_ms(v):
 FAMILY = {
     "tflite": "TFLite export (Ultralytics)", "qdq": "ONNX QDQ, joint output", "head": "Head and output variants",
     "calib": "Calibration and range bounds", "weights": "Weight optimisation after PTQ", "act": "Fine-tuned SiLU / ReLU6",
-    "res": "Input size 192 / 320 px", "y11n": "YOLO11n", "ip102": "IP102 insect model (own test set)", "other": "Other"}
+    "res": "Input size 192 / 320 px", "cut": "Cut head (decoding in FP32 outside the network)", "y11n": "YOLO11n",
+    "ip102": "IP102 insect model (own test set)", "other": "Other"}
 INFO = {
     "v8n_tflite_pertensor": ("tflite", "TFLite, per-tensor weights"),
     "v8n_tflite_perchannel": ("tflite", "TFLite, per-channel weights"),
@@ -137,6 +138,7 @@ INFO = {
     "v8n_dsplit_percentile": ("calib", "Decoupled head, Percentile"),
     "v8n_dsplit_percentile_silu6_sig8": ("calib", "Decoupled + SiLU + Sigmoid bound -8"),
     "v8n_dsplit_percentile_silu6_sig6": ("calib", "Decoupled + SiLU + Sigmoid bound -6"),
+    "v8n_split_percentile_silu6_ec": ("calib", "Percentile + SiLU bound, epoch controller"),
     "v8n_split_quark_adaquant_silu6": ("weights", "AdaQuant (Quark) + SiLU bound"),
     "v8n_split_qattop16_percentile": ("weights", "QAT 16 layers + Percentile"),
     "v8n_split_brecq_percentile_silu6": ("weights", "BRECQ + Percentile + SiLU bound"),
@@ -148,6 +150,10 @@ INFO = {
     "v8n_192_qdq_split": ("res", "192 px, split outputs"),
     "v8n_320_qdq_minmax": ("res", "320 px, MinMax"),
     "v8n_320_qdq_split": ("res", "320 px, split outputs"),
+    "v8n_cut_split_percentile_silu6": ("cut", "Cut head, Percentile + SiLU bound"),
+    "v8n_cut_split_percentile_silu6_ec": ("cut", "Cut head, Percentile + SiLU bound, epoch controller"),
+    "v8n_320_cut_split_minmax": ("cut", "Cut head, 320 px, MinMax"),
+    "v8n_320_cut_split_percentile_silu6": ("cut", "Cut head, 320 px, Percentile + SiLU bound"),
     "y11n_tflite_pertensor": ("y11n", "YOLO11n TFLite, per-tensor"),
     "y11n_tflite_perchannel": ("y11n", "YOLO11n TFLite, per-channel"),
     "y11n_qdq_minmax": ("y11n", "YOLO11n QDQ MinMax"),
@@ -157,12 +163,21 @@ INFO = {
     "ip102_split_coco_percentile": ("ip102", "IP102, COCO calibration, Percentile"),
     "ip102_split_ip102_minmax": ("ip102", "IP102, insect calibration, MinMax"),
     "ip102_split_ip102_percentile": ("ip102", "IP102, insect calibration, Percentile"),
+    "ip102_cut_ip102_percentile_silu6": ("ip102", "IP102, cut head, Percentile + SiLU bound"),
+    "v8n_ip102_split_ip102_minmax": ("ip102", "IP102 comparison run, YOLOv8n, MinMax"),
+    "v8n_ip102_split_ip102_percentile": ("ip102", "IP102 comparison run, YOLOv8n, Percentile"),
+    "y11n_ip102_split_ip102_minmax": ("ip102", "IP102 comparison run, YOLO11n, MinMax"),
+    "y11n_ip102_split_ip102_percentile": ("ip102", "IP102 comparison run, YOLO11n, Percentile"),
+    "mnv2_ip102_split_ip102_minmax": ("ip102", "IP102 comparison run, MobileNetV2, MinMax"),
+    "mnv2_ip102_split_ip102_percentile": ("ip102", "IP102 comparison run, MobileNetV2, Percentile"),
 }
 FAM_SHORT = {"tflite": "TFLite export", "qdq": "QDQ, joint output", "head": "Head / output", "calib": "Calibration, bounds",
-             "weights": "Weight optimisation", "act": "SiLU / ReLU6 fine-tuned", "res": "Input size", "y11n": "YOLO11n"}
+             "weights": "Weight optimisation", "act": "SiLU / ReLU6 fine-tuned", "res": "Input size", "cut": "Cut head", "y11n": "YOLO11n"}
 SHORT = {"v8n_qdq_decodefloat": "decoding in FP32", "v8n_qdq_headfloat": "whole head in FP32", "v8n_qdq_split_w8a16box": "16-bit box arithm.",
-         "y11n_qdq_decodefloat": "decoding in FP32", "y11n_tflite_perchannel": "TFLite per-channel", "y11n_tflite_pertensor": "TFLite per-tensor"}
-FAM_ORDER = ["tflite", "qdq", "head", "calib", "weights", "act", "res", "y11n", "ip102", "other"]
+         "y11n_qdq_decodefloat": "decoding in FP32", "y11n_tflite_perchannel": "TFLite per-channel", "y11n_tflite_pertensor": "TFLite per-tensor",
+         "v8n_cut_split_percentile_silu6": "256 px", "v8n_cut_split_percentile_silu6_ec": "256 px, epoch controller",
+         "v8n_320_cut_split_minmax": "320 px, MinMax", "v8n_320_cut_split_percentile_silu6": "320 px, Percentile + SiLU bound"}
+FAM_ORDER = ["tflite", "qdq", "head", "calib", "weights", "act", "res", "cut", "y11n", "ip102", "other"]
 _EPOCH = re.compile(r"\|\s*epoch_\d+\s*\|\s*(SW|Hybrid)\s*\|\s*([^|]+?)\s*\|")
 
 
@@ -828,7 +843,7 @@ def fig_neuralart_split(V):
     seen_sw = {o for n in V for o in V[n]["sw_count"]}; seen_hy = {o for n in V for o in V[n]["hy_count"]}
     sw_ops = [o for o in sw_ops if o in seen_sw] + sorted(seen_sw - set(sw_ops))
     hy_ops = [o for o in hy_ops if o in seen_hy] + sorted(seen_hy - set(hy_ops))
-    n = len(rows); rh = 0.128
+    n = len(rows); rh = 0.11                                  # row height in inches; with 54 variants the figure still fits on one A4 page with its caption
     Hf = n * rh + 1.35; top, bot = 0.95, 0.4                  # inches above and below the rows
     fig = plt.figure(figsize=(FULL, Hf))
     ncol = len(sw_ops) + len(hy_ops) + 1
@@ -903,6 +918,9 @@ def fig_neuralart_split(V):
         f"CPU and raises latency to {V['v8n_qdq_decodefloat']['ms']:.0f} ms and {V['v8n_qdq_headfloat']['ms']:,.0f} ms. Through TFLite, YOLO11n "
         f"places {V['y11n_tflite_pertensor']['sw_count'].get('Conv', 0)} integer convolutions on the CPU, and its output is unusable (mAP50-95 "
         f"{V['y11n_tflite_pertensor']['mAP50-95']:.3f}); through ONNX QDQ only {V['y11n_qdq_minmax']['sw_count'].get('Conv', 0)} remain there."
+        + (f" With the cut head the network ends after the last head convolutions, so no CPU epoch is left "
+           f"({V['v8n_cut_split_percentile_silu6']['sw_epochs']} of {V['v8n_cut_split_percentile_silu6']['epochs']} epochs); its latency is the "
+           f"network alone, the float decoding outside the network is not included." if "v8n_cut_split_percentile_silu6" in V else "")
         if all(k in V for k in ("v8n_qdq_decodefloat", "v8n_qdq_headfloat", "y11n_tflite_pertensor", "y11n_qdq_minmax")) else
         "How ST Edge AI Core distributes each variant between NPU and CPU (compiler epochs and operators from gen.log).")
 
@@ -913,8 +931,8 @@ def fig_acc_latency(V):
     coco = {k: v for k, v in V.items() if fam(k) != "ip102"}
     X0, X1, Y0, Y1 = 17.5, 36.5, 0.175, 0.352
     inr = lambda r: X0 <= r["ms"] <= X1 and Y0 <= r["mAP50-95"] <= Y1
-    fig = plt.figure(figsize=(FULL, 6.6))
-    gs = fig.add_gridspec(3, 4, height_ratios=[1.15, 1, 1], hspace=0.5, wspace=0.12)
+    fig = plt.figure(figsize=(FULL, 8.4))
+    gs = fig.add_gridspec(4, 3, height_ratios=[1.15, 1, 1, 1], hspace=0.42, wspace=0.1)
     # (a) overview, logarithmic time axis
     ax = fig.add_subplot(gs[0, :]); style(ax, grid="both")
     ok = [k for k in coco if coco[k]["mAP50-95"] > 0.01]
@@ -926,7 +944,7 @@ def fig_acc_latency(V):
     ax.set_xscale("log"); ax.set_xlim(15, 8000); ax.set_ylim(-0.02, 0.37)
     ax.set_xticks([20, 30, 50, 100, 200, 500, 1000, 2000, 5000]); ax.set_xticklabels(["20", "30", "50", "100", "200", "500", "1,000", "2,000", "5,000"])
     ax.add_patch(Rectangle((X0, Y0), X1 - X0, Y1 - Y0, fc="none", ec=INK2, lw=0.7))
-    ax.text(X1 * 1.04, Y0, "zoom: panels b-i", fontsize=6.4, color=INK2, va="bottom")
+    ax.text(X1 * 1.04, Y0, "zoom: panels b-j", fontsize=6.4, color=INK2, va="bottom")
     if "yolov8n_256" in F:
         ax.axhline(F["yolov8n_256"]["mAP50-95"], color=MUTED, lw=0.8, ls=(0, (4, 2)), zorder=1)
         ax.text(7600, F["yolov8n_256"]["mAP50-95"] + 0.006, "FP32 YOLOv8n 256 px (PC)", fontsize=6.3, color=INK2, ha="right", va="bottom")
@@ -943,12 +961,12 @@ def fig_acc_latency(V):
     ax.set_xlabel("latency per image on the board (ms, log scale)"); ax.set_ylabel("mAP50-95")
     ax.set_title("(a) All variants measured on the board", fontsize=8)
     ax.legend(loc="center", bbox_to_anchor=(0.6, 0.45), fontsize=6.6, handletextpad=0.2)
-    # (b-i) one family per panel, the others in grey
-    fams = ["tflite", "qdq", "head", "calib", "weights", "act", "res", "y11n"]
-    letters = "bcdefghi"
+    # (b-j) one family per panel, the others in grey
+    fams = ["tflite", "qdq", "head", "calib", "weights", "act", "res", "cut", "y11n"]
+    letters = "bcdefghij"
     shared = None
     for i, f in enumerate(fams):
-        ax = fig.add_subplot(gs[1 + i // 4, i % 4], sharex=shared, sharey=shared); shared = shared or ax
+        ax = fig.add_subplot(gs[1 + i // 3, i % 3], sharex=shared, sharey=shared); shared = shared or ax
         style(ax, grid="both")
         ctx = [k for k in coco if fam(k) != f and inr(coco[k])]
         mine = [k for k in coco if fam(k) == f]
@@ -956,6 +974,7 @@ def fig_acc_latency(V):
         ins = [k for k in mine if inr(coco[k])]
         ax.scatter([coco[k]["ms"] for k in ins], [coco[k]["mAP50-95"] for k in ins], s=22, color=C1, edgecolor="white", lw=0.7, zorder=3)
         refs = {"res": [("yolov8n_192", "FP32 192"), ("yolov8n_256", "FP32 256"), ("yolov8n_320", "FP32 320")],
+                "cut": [("yolov8n_256", "FP32 256"), ("yolov8n_320", "FP32 320")],
                 "y11n": [("yolo11n_256", "FP32 YOLO11n")]}.get(f, [("yolov8n_256", "FP32")])
         for key, t in refs:
             if key in F:
@@ -970,6 +989,13 @@ def fig_acc_latency(V):
                         left = coco[k]["ms"] > 27
                         ax.annotate(label(k).split(",")[0], (coco[k]["ms"], coco[k]["mAP50-95"]), xytext=(-6 if left else 6, -2), textcoords="offset points",
                                     fontsize=5.8, color=INK2, ha="right" if left else "left", va="center")
+            elif f == "cut":                               # few points close together: every label gets a leader line to its point
+                spots = {"v8n_320_cut_split_minmax": (26.5, 0.331), "v8n_320_cut_split_percentile_silu6": (18.2, 0.317),
+                         "v8n_cut_split_percentile_silu6_ec": (18.2, 0.300), "v8n_cut_split_percentile_silu6": (21.2, 0.268)}
+                for k in ins:
+                    ax.annotate(SHORT.get(k, label(k)), (coco[k]["ms"], coco[k]["mAP50-95"]), xytext=spots.get(k, (coco[k]["ms"] + 0.6, coco[k]["mAP50-95"] - 0.012)),
+                                textcoords="data", fontsize=5.8, color=INK2, ha="left", va="center",
+                                arrowprops=dict(arrowstyle="-", lw=0.5, color=INK2, shrinkA=1, shrinkB=3, relpos=(0.0, 0.5)))
             else:
                 ax.annotate(f"best {coco[best]['mAP50-95']:.3f}", (coco[best]["ms"], coco[best]["mAP50-95"]), xytext=(-5, 4),
                             textcoords="offset points", fontsize=5.8, color=INK2, ha="right", va="bottom")
@@ -979,11 +1005,11 @@ def fig_acc_latency(V):
             ax.text(X0 + 0.4, Y0 + 0.004, "off-scale:\n" + txt, fontsize=5.3, color=INK2, va="bottom", ha="left", linespacing=1.15)
         ax.set_title(f"({letters[i]}) {FAM_SHORT[f]}", fontsize=7)
         ax.set_xlim(X0, X1); ax.set_ylim(Y0, Y1)
-        if i % 4:
+        if i % 3:
             plt.setp(ax.get_yticklabels(), visible=False)
         else:
             ax.set_ylabel("mAP50-95")
-        if i // 4 == 1:
+        if i // 3 == 2:
             ax.set_xlabel("latency (ms)")
         else:
             plt.setp(ax.get_xticklabels(), visible=False)
@@ -996,9 +1022,14 @@ def fig_acc_latency(V):
         f"variants that keep float operations on the CPU are slower by a factor of {coco['v8n_qdq_decodefloat']['ms'] / coco['v8n_qdq_minmax']['ms']:.1f} "
         f"(float decoding) to {coco['v8n_qdq_headfloat']['ms'] / coco['v8n_qdq_minmax']['ms']:.0f} (whole head in float) than the integer QDQ model "
         f"({coco['v8n_qdq_minmax']['ms']:.1f} ms); "
-        f"{len(bad)} variants return no usable detections (crosses). (b-i) Zoom into the box marked in (a), one family per panel (blue), all other "
+        f"{len(bad)} variants return no usable detections (crosses). (b-j) Zoom into the box marked in (a), one family per panel (blue), all other "
         f"variants in grey for orientation; the best value of each family is labelled, and variants outside the zoom window are listed as "
         f"'off-scale'. Dashed lines: FP32 accuracy of the same model on the same 100 images, computed on the PC (results/fp32_reference.json). "
+        + (f"(i) Cut head: the network ends after the last head convolutions and the decoding runs in float outside the network; the plotted latency "
+           f"is the network alone, without that decoding ({coco['v8n_cut_split_percentile_silu6']['ms']:.1f} ms at 256 px against "
+           f"{coco['v8n_split_percentile_silu6']['ms']:.1f} ms for the same recipe without the cut). " if all(
+               k in coco for k in ("v8n_cut_split_percentile_silu6", "v8n_split_percentile_silu6")) else "") +
+        
         f"Unless stated otherwise, all variants are YOLOv8n at 256 x 256. Latency is the mean of 100 inferences as reported by the board; mAP from "
         f"variants/*/result.json. With 100 images, differences below about one point mAP50-95 are within noise (see fig_calibration).")
 
@@ -1226,6 +1257,8 @@ def fig_calibration(V):
     print("  bootstrap (about 1 min the first time) ...")
     bs = board_bootstrap(rows, base)
     pc = (rj("pc_results.json") or {}).get("results", {})
+    large = {c["a"]: c for c in (rj("large_eval.json") or {}).get("comparisons", []) if c["b"] == base and c["set"] == "A"}
+    n_large = next(iter(large.values()))["n"] if large else 0
     fig, axs = plt.subplots(1, 2, figsize=(FULL, 3.0), sharey=True, gridspec_kw={"wspace": 0.08, "width_ratios": [1, 1.1]})
     ys = np.arange(len(rows))[::-1]
     ax = axs[0]; style(ax, grid="x")
@@ -1251,14 +1284,20 @@ def fig_calibration(V):
             ax.plot([b["dlo"] * 100, b["dhi"] * 100], [y + 0.12, y + 0.12], color=C1, lw=1.2, alpha=0.55, solid_capstyle="butt")
             ax.plot(b["diff"] * 100, y + 0.12, "o", color=C1 if conf else "white", ms=4.6, mec=C1, mew=1.0, zorder=3)
         k = CALIB_PC.get(n)
-        if k in pc and n != base:
+        if n in large:                                     # PC, 4436 images: paired bootstrap interval from tools/pceval_large.py
+            m = large[n]["mAP50-95"]
+            ax.plot([m["lo"] * 100, m["hi"] * 100], [y - 0.16, y - 0.16], color=C2, lw=1.2, alpha=0.6, solid_capstyle="butt")
+            ax.plot(m["diff"] * 100, y - 0.16, "D", color=C2 if m["significant"] else "white", ms=3.6, mec=C2 if not m["significant"] else "white",
+                    mew=0.6, zorder=3)
+        elif k in pc and n != base and not large:
             d = (pc[k]["mAP50-95"] - pc["minmax"]["mAP50-95"]) * 100
             ax.plot(d, y - 0.16, "D", color=C2, ms=3.6, mec="white", mew=0.6, zorder=3)
     ax.set_xlabel("difference to MinMax baseline (points mAP50-95)")
     ax.set_title("(b) Gain over MinMax: board (paired) and PC", fontsize=8)
     hd = [Line2D([], [], marker="o", color=C1, ms=4.6, mec="white", lw=1.2, alpha=0.55, label="board: 95 % interval excludes 0"),
           Line2D([], [], marker="o", color=C1, mfc="white", ms=4.6, mec=C1, lw=1.2, alpha=0.55, label="board: includes 0"),
-          Line2D([], [], marker="D", color=C2, ms=3.6, mec="white", lw=0, label="PC: 200 other images, no interval")]
+          Line2D([], [], marker="D", color=C2, ms=3.6, mec="white", lw=1.2 if large else 0,
+                 label=f"PC: {n_large:,} other images, 95 % interval" if large else "PC: 200 other images, no interval")]
     fig.legend(handles=hd, loc="upper center", bbox_to_anchor=(0.62, 0.0), ncol=3, fontsize=6.4, handletextpad=0.3, columnspacing=1.2)
     save(fig, "fig_calibration")
     # cross-check against results/bootstrap.json of the repository (console only)
@@ -1272,11 +1311,17 @@ def fig_calibration(V):
         f"images with a 95 % bootstrap interval (400 resamples of the test images, same procedure as tools/bootstrap.py, recomputed from "
         f"variants/<name>/board.npz); dashed line: FP32 on the same images (PC). (b) Difference to the MinMax baseline: blue = board, paired bootstrap "
         f"(the same resampled images for both variants, which removes most of the image-to-image spread; filled if the 95 % interval excludes zero); "
-        f"orange = the same quantized models evaluated with ONNX Runtime on 200 different held-out COCO images (val2017 565-764, results/pc_results.json; "
-        f"no interval available). 'SiLU bound' clips the calibrated range of convolution outputs that feed only SiLU at -6; the 'decoupled head' never "
+        + (f"orange = the same quantized models evaluated with ONNX Runtime on {n_large:,} other COCO val2017 images (results/large_eval.json, paired "
+           f"bootstrap with 1000 resamples; filled if the 95 % interval excludes zero). " if large else
+           f"orange = the same quantized models evaluated with ONNX Runtime on 200 different held-out COCO images (val2017 565-764, "
+           f"results/pc_results.json; no interval available). ") +
+        f"'SiLU bound' clips the calibrated range of convolution outputs that feed only SiLU at -6; the 'decoupled head' never "
         f"joins box and class values in one tensor, so each gets its own range, and the 'Sigmoid bound' clips class logits at -8 or -6. MinMax uses 300 "
         f"calibration images, Percentile (99.999th percentile) and Entropy 100, '96 selected images' a subset chosen by clustering. Confirmed gains on "
-        f"the board (interval excludes zero): {', '.join(conf) if conf else 'none'}. Latency and memory hardly change between these variants "
+        f"the board (interval excludes zero): {', '.join(conf) if conf else 'none'}. "
+        + (f"Confirmed gains on the {n_large:,} PC images: {', '.join(label(n) for n in rows if n in large and large[n]['mAP50-95']['significant']) or 'none'}. "
+           if large else "") +
+        f"Latency and memory hardly change between these variants "
         f"({min(V[n]['ms'] for n in rows):.1f}-{max(V[n]['ms'] for n in rows):.1f} ms, {min(V[n]['flash_weights'] for n in rows) / 1e6:.2f}-"
         f"{max(V[n]['flash_weights'] for n in rows) / 1e6:.2f} MB, {min(V[n]['ram_activations'] for n in rows) / 1024:.0f}-"
         f"{max(V[n]['ram_activations'] for n in rows) / 1024:.0f} KiB).")
@@ -1348,7 +1393,7 @@ def fig_finetune_after_quant(V):
 # ================================================================ 10 SiLU against ReLU6
 def fig_silu_relu6(V):
     A = rj("act_compare_pc.json") or {}
-    cats = ["FP32", "INT8\nMinMax", "INT8\nPercentile", "INT8\nMinMax\n+ SiLU bound", "INT8\nPercentile\n+ SiLU bound"]
+    cats = ["FP32", "INT8\nMinMax", "INT8\nPercentile", "INT8\nMinMax\n+ SiLU\nbound", "INT8\nPercentile\n+ SiLU\nbound"]   # four lines: the two right labels overlapped on three
     pc_keys = {"silu": ["ft_silu_256_full", "ft_silu_256_split_MinMax_qdq", "ft_silu_256_split_Percentile_qdq", "ft_silu_256_split_MinMax_silu6_qdq",
                         "ft_silu_256_split_Percentile_silu6_qdq"],
                "relu6": ["ft_relu6_256_full", "ft_relu6_256_split_MinMax_qdq", "ft_relu6_256_split_Percentile_qdq", None, None]}
@@ -1581,7 +1626,10 @@ def collect_gaps(V, pending):
              "The PC results on calibration-image domain (results/ip102_pc.json) are not part of any figure yet.")
     if pending:
         g.append(f"Board variants still being measured (folder without result.json, therefore not shown): {', '.join(pending)}.")
-    g.append("fig_calibration: confidence intervals exist only for the board values; the PC values (results/pc_results.json) are single runs.")
+    if not (rj("large_eval.json") or {}).get("comparisons"):
+        g.append("fig_calibration: confidence intervals exist only for the board values; the PC values (results/pc_results.json) are single runs.")
+    g.append("Cut-head variants: the latency is the network alone; the float decoding outside the network (on the Cortex-M55 in deployment) "
+             "is not implemented in C yet and its time is not measured.")
     g.append("FP32 references are measured on the PC (PyTorch/ONNX Runtime), not on the board; the board runs only INT8 models.")
     return g
 
