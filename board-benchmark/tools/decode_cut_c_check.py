@@ -54,6 +54,7 @@ def main():
     A = ref.shape[2]
     L = build()
     buf = (Det * A)()
+    ctx = ctypes.create_string_buffer(64 * 1024)               # ycd_ctx_t, about 32 KiB
     def run(img, conf, layout):
         lv = (Level * 3)(); keep = []
         for j, (b, c) in enumerate(zip(box, cls)):
@@ -65,7 +66,8 @@ def main():
             lv[j] = Level(tb.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)), tc.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)),
                           meta[b]["scale"], meta[b]["zp"], meta[c]["scale"], meta[c]["zp"], h, q[b].shape[3], S // h)
         npass = ctypes.c_int32(0)
-        n = L.ycd_decode(lv, 3, ctypes.byref(Cfg(nc, layout, conf)), buf, A, ctypes.byref(npass))
+        assert L.ycd_init(ctx, lv, 3, ctypes.byref(Cfg(nc, layout, conf))) == 0
+        n = L.ycd_decode(ctx, lv, buf, A, ctypes.byref(npass))
         assert n == npass.value
         return np.frombuffer(buf, DET, n).copy()
     out = {"variant": name, "size": S, "images": N, "anchors": A, "classes": int(nc)}

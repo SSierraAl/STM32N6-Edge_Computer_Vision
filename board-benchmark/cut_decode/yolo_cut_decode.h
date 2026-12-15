@@ -8,7 +8,8 @@
  * both INT8 with their own scale and zero point. This module does the rest of the head:
  *   1. score threshold directly on the INT8 class logits (sigmoid is monotone, so no sigmoid per anchor),
  *   2. for the anchors that pass: sigmoid of the best class from a 256-entry table,
- *      DFL softmax and expectation from a 256-entry exp table, distance-to-box,
+ *      DFL softmax and expectation from a 256-entry exp table, distance-to-box
+ *      (both tables are built once by ycd_init, so no exp is evaluated per image),
  *   3. optional greedy NMS per class.
  * The result equals tools/decode_cut.py followed by a confidence filter (checked by tools/decode_cut_c_check.py).
  */
@@ -43,6 +44,21 @@ typedef struct
   float conf;                          /* keep anchors whose best class score is greater than conf */
 } ycd_cfg_t;
 
+#define YCD_MAX_LEVELS 3
+#define YCD_MAX_CELLS  6400            /* largest grid: 80 x 80 (640 px at stride 8) */
+
+/** Tables and work space, filled once by ycd_init for a model and a threshold (about 32 KiB). */
+typedef struct
+{
+  ycd_cfg_t cfg;
+  int32_t n_levels;
+  int32_t q_thr[YCD_MAX_LEVELS];       /* smallest INT8 class value that can pass the threshold */
+  float sig[YCD_MAX_LEVELS][256];      /* sigmoid of every INT8 class value */
+  float ex[YCD_MAX_LEVELS][256];       /* exp(-box_scale * k): weight of a DFL bin k steps below the largest bin */
+  int8_t best[YCD_MAX_CELLS];          /* per cell of the current scale: largest class value ... */
+  int16_t best_c[YCD_MAX_CELLS];       /* ... and its class */
+} ycd_ctx_t;
+
 /** One detection in input pixels: box centre, width, height, score and class. */
 typedef struct
 {
@@ -53,11 +69,16 @@ typedef struct
 } ycd_det_t;
 
 /**
- * Decode all scales. Returns the number of detections written to out (at most max_out; further ones are dropped).
- * n_pass, if not NULL, receives the number of anchors that passed the threshold (also those that were dropped).
+ * Build the tables. Call once after the network is loaded (the scales and zero points of lv are used, not the data)
+ * and again only if the threshold changes. Returns 0, or -1 if the model does not fit the limits above.
  */
-int32_t ycd_decode(const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg,
-                   ycd_det_t *out, int32_t max_out, int32_t *n_pass);
+int32_t ycd_init(ycd_ctx_t *ctx, const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg);
+
+/**
+ * Decode all scales of one image. Returns the number of detections written to out (at most max_out; further ones are
+ * dropped). n_pass, if not NULL, receives the number of anchors that passed the threshold (also those that were dropped).
+ */
+int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_t max_out, int32_t *n_pass);
 
 /**
  * Greedy NMS per class, in place: sorts by score (descending) and keeps a box unless it overlaps an already kept box

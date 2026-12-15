@@ -6,58 +6,81 @@
 #include <math.h>
 #include <stdlib.h>
 
-/* value of channel c at cell i (0 .. h*w-1) */
-static inline int8_t at(const int8_t *t, ycd_layout_t layout, int32_t c, int32_t i, int32_t channels, int32_t cells)
+int32_t ycd_init(ycd_ctx_t *ctx, const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg)
 {
-  return (layout == YCD_LAYOUT_HWC) ? t[i * channels + c] : t[c * cells + i];
-}
-
-int32_t ycd_decode(const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg,
-                   ycd_det_t *out, int32_t max_out, int32_t *n_pass)
-{
-  int32_t n = 0, passed = 0, anchor0 = 0;
-  /* score > conf  <=>  logit > log(conf / (1 - conf)); compared on the INT8 value below */
+  if (n_levels > YCD_MAX_LEVELS || cfg->nc > 32767) { return -1; }
+  ctx->cfg = *cfg;
+  ctx->n_levels = n_levels;
+  /* score > conf  <=>  logit > log(conf / (1 - conf)); compared on the INT8 value in ycd_decode */
   const float logit_thr = logf(cfg->conf / (1.0f - cfg->conf));
-
   for (int32_t l = 0; l < n_levels; l++)
   {
-    const ycd_level_t *L = &lv[l];
-    const int32_t cells = L->h * L->w;
-    float sig[256];                    /* sigmoid of every possible INT8 class value */
-    float ex[256];                     /* exp(-box_scale * k), k = distance of a bin to the largest bin of its side */
-
-    /* first INT8 value that can pass; one step of margin, the exact test on the float score follows */
-    int32_t q_thr = (int32_t) floorf(logit_thr / L->cls_scale) + L->cls_zp;
-    if (q_thr < -128) { q_thr = -128; }
+    if (lv[l].h * lv[l].w > YCD_MAX_CELLS) { return -1; }
+    /* first INT8 value that can pass; one step of margin, the exact test on the float score follows in ycd_decode */
+    int32_t q_thr = (int32_t) floorf(logit_thr / lv[l].cls_scale) + lv[l].cls_zp;
+    ctx->q_thr[l] = (q_thr < -128) ? -128 : q_thr;
     for (int32_t q = -128; q < 128; q++)
     {
-      sig[q + 128] = 1.0f / (1.0f + expf(-L->cls_scale * (float) (q - L->cls_zp)));
+      ctx->sig[l][q + 128] = 1.0f / (1.0f + expf(-lv[l].cls_scale * (float) (q - lv[l].cls_zp)));
     }
     for (int32_t k = 0; k < 256; k++)
     {
-      ex[k] = expf(-L->box_scale * (float) k);
+      ctx->ex[l][k] = expf(-lv[l].box_scale * (float) k);
     }
+  }
+  return 0;
+}
 
+/* Largest class value and its class for every cell of one scale (the first class wins a tie). */
+static void best_class(ycd_ctx_t *ctx, const ycd_level_t *L, int32_t cells)
+{
+  const int32_t nc = ctx->cfg.nc;
+  int8_t *best = ctx->best;
+  int16_t *best_c = ctx->best_c;
+  if (ctx->cfg.layout == YCD_LAYOUT_HWC)
+  {
     for (int32_t i = 0; i < cells; i++)
     {
-      /* best class of this anchor on the INT8 values (first one wins a tie) */
-      int32_t best = -129, best_c = 0;
-      if (cfg->layout == YCD_LAYOUT_HWC)
-      {
-        const int8_t *p = &L->cls[i * cfg->nc];
-        for (int32_t c = 0; c < cfg->nc; c++) { if (p[c] > best) { best = p[c]; best_c = c; } }
-      }
-      else
-      {
-        for (int32_t c = 0; c < cfg->nc; c++)
-        {
-          const int32_t v = L->cls[c * cells + i];
-          if (v > best) { best = v; best_c = c; }
-        }
-      }
+      const int8_t *p = &L->cls[i * nc];
+      int8_t b = p[0];
+      int16_t bc = 0;
+      for (int32_t c = 1; c < nc; c++) { if (p[c] > b) { b = p[c]; bc = (int16_t) c; } }
+      best[i] = b;
+      best_c[i] = bc;
+    }
+  }
+  else
+  {
+    /* one class plane after the other: every plane is read front to back */
+    const int8_t *p = L->cls;
+    for (int32_t i = 0; i < cells; i++) { best[i] = p[i]; best_c[i] = 0; }
+    for (int32_t c = 1; c < nc; c++)
+    {
+      p += cells;
+      for (int32_t i = 0; i < cells; i++) { if (p[i] > best[i]) { best[i] = p[i]; best_c[i] = (int16_t) c; } }
+    }
+  }
+}
+
+int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_t max_out, int32_t *n_pass)
+{
+  int32_t n = 0, passed = 0, anchor0 = 0;
+  const float conf = ctx->cfg.conf;
+
+  for (int32_t l = 0; l < ctx->n_levels; l++)
+  {
+    const ycd_level_t *L = &lv[l];
+    const int32_t cells = L->h * L->w;
+    const int32_t q_thr = ctx->q_thr[l];
+    const float *sig = ctx->sig[l], *ex = ctx->ex[l];
+
+    best_class(ctx, L, cells);
+    for (int32_t i = 0; i < cells; i++)
+    {
+      const int32_t best = ctx->best[i];
       if (best < q_thr) { continue; }
       const float score = sig[best + 128];
-      if (!(score > cfg->conf)) { continue; }
+      if (!(score > conf)) { continue; }
       passed++;
       if (n >= max_out) { continue; }
 
@@ -68,7 +91,8 @@ int32_t ycd_decode(const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg
         int32_t q[YCD_REG_MAX], qmax = -129;
         for (int32_t b = 0; b < YCD_REG_MAX; b++)
         {
-          q[b] = at(L->box, cfg->layout, s * YCD_REG_MAX + b, i, 4 * YCD_REG_MAX, cells);
+          const int32_t ch = s * YCD_REG_MAX + b;
+          q[b] = (ctx->cfg.layout == YCD_LAYOUT_HWC) ? L->box[i * 4 * YCD_REG_MAX + ch] : L->box[ch * cells + i];
           if (q[b] > qmax) { qmax = q[b]; }
         }
         float sum = 0.0f, acc = 0.0f;
@@ -88,7 +112,7 @@ int32_t ycd_decode(const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg
       d->w = (x2 - x1) * (float) L->stride;
       d->h = (y2 - y1) * (float) L->stride;
       d->score = score;
-      d->cls = best_c;
+      d->cls = ctx->best_c[i];
       d->anchor = anchor0 + i;
     }
     anchor0 += cells;
