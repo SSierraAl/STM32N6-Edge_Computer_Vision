@@ -1,0 +1,9390 @@
+{
+ "description": "Accuracy of the variants on the PC with many COCO val2017 images (tools/pceval_large.py). The board computes like the PC, so these numbers stand for the board accuracy; time, flash and RAM come from the board runs.",
+ "method": "ONNX Runtime CPU (TFLite files: TensorFlow Lite interpreter), letterbox and labels as pcval.py, NMS conf 0.001 / IoU 0.7 / 300 boxes and greedy matching as score.py, 101-point AP per class (Ultralytics ap_per_class). Paired bootstrap over the images: 1000 resamples (seed 0), the same resampled images for every variant of a set, 95 % percentile intervals, two-sided bootstrap p-value. significant = the interval of the difference excludes 0; with this many comparisons a few borderline ones are expected by chance.",
+ "sets": {
+  "A": {
+   "indices": "sorted val2017 index 300-499 and 764-4999",
+   "n": 4436,
+   "use": "every variant that starts from the official COCO weights and is only quantized",
+   "left_out": {
+    "0-299": "calibration",
+    "500-563": "TAAC range choice (taac.py)",
+    "564-763": "PC set used to choose the clipping bounds (pcval.py)"
+   }
+  },
+  "B": {
+   "indices": "sorted val2017 index 300-499 (board test images)",
+   "n": 200,
+   "use": "QAT (trained on 1000-4999, best step chosen on 800-895) and the SiLU/ReLU6 fine-tuned models (trained on 500-4999; 300-499 was only printed as validation after each epoch, the weights are last.pt); these are reported on B only"
+  },
+  "B100": {
+   "indices": "sorted val2017 index 300-399",
+   "n": 100,
+   "use": "the images of the board runs, to compare PC and board"
+  }
+ },
+ "aliases": {
+  "v8n_split_minmax": "v8n_qdq_split",
+  "v8n_qdq_split_expsoftmax": "v8n_qdq_split",
+  "v8n_qdq_minmax_expsoftmax": "v8n_qdq_minmax",
+  "v8n_qdq_minmax_floatout": "v8n_qdq_minmax",
+  "deploy_v8n_split_percentile_silu6": "v8n_split_percentile_silu6",
+  "v8n_split_quark_cle": "v8n_split_quark_base"
+ },
+ "not_evaluated": {
+  "ip102_*": "insect models, other classes and their own test split (results/ip102_pc.json)",
+  "v8n_qdq_split_w8a16box": "16-bit box tensors; the compiler (ST Edge AI 4.0.1) returns wrong boxes on the board, no INT8 question"
+ },
+ "resamples": 1000,
+ "variants": {
+  "fp32_v8n_256": {
+   "file": "yolov8n_256_split.onnx",
+   "size": 256,
+   "group": "FP32 reference",
+   "desc": "YOLOv8n FP32 (split outputs; the joint output gives the same detections)",
+   "reference": null,
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 196.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2882,
+    "mAP50": 0.4437,
+    "P@0.25": 0.725,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.7356,
+    "R_maxF1": 0.3259
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2369,
+    "mAP50": 0.348,
+    "P@0.25": 0.7153,
+    "R@0.25": 0.3029,
+    "P_maxF1": 0.5595,
+    "R_maxF1": 0.3217,
+    "mAP50-95_ci": [
+     0.232,
+     0.2476
+    ],
+    "mAP50_ci": [
+     0.3415,
+     0.3609
+    ],
+    "P@0.25_ci": [
+     0.7069,
+     0.7242
+    ],
+    "R@0.25_ci": [
+     0.2949,
+     0.3114
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3019,
+    "mAP50": 0.4383,
+    "P@0.25": 0.7128,
+    "R@0.25": 0.2995,
+    "P_maxF1": 0.5729,
+    "R_maxF1": 0.3847,
+    "mAP50-95_ci": [
+     0.2832,
+     0.3542
+    ],
+    "mAP50_ci": [
+     0.411,
+     0.4959
+    ],
+    "P@0.25_ci": [
+     0.6694,
+     0.7543
+    ],
+    "R@0.25_ci": [
+     0.259,
+     0.3421
+    ]
+   }
+  },
+  "fp32_v8n_256d": {
+   "file": "yolov8n_256d_split.onnx",
+   "size": 256,
+   "group": "FP32 reference",
+   "desc": "YOLOv8n FP32, decoupled head (same maths)",
+   "reference": null,
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 126.7,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2882,
+    "mAP50": 0.4437,
+    "P@0.25": 0.725,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.7356,
+    "R_maxF1": 0.3259
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2369,
+    "mAP50": 0.348,
+    "P@0.25": 0.7153,
+    "R@0.25": 0.3029,
+    "P_maxF1": 0.5595,
+    "R_maxF1": 0.3217,
+    "mAP50-95_ci": [
+     0.232,
+     0.2476
+    ],
+    "mAP50_ci": [
+     0.3415,
+     0.3609
+    ],
+    "P@0.25_ci": [
+     0.7069,
+     0.7242
+    ],
+    "R@0.25_ci": [
+     0.2949,
+     0.3114
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3019,
+    "mAP50": 0.4383,
+    "P@0.25": 0.7128,
+    "R@0.25": 0.2995,
+    "P_maxF1": 0.5729,
+    "R_maxF1": 0.3847,
+    "mAP50-95_ci": [
+     0.2832,
+     0.3542
+    ],
+    "mAP50_ci": [
+     0.411,
+     0.4959
+    ],
+    "P@0.25_ci": [
+     0.6694,
+     0.7543
+    ],
+    "R@0.25_ci": [
+     0.259,
+     0.3421
+    ]
+   }
+  },
+  "fp32_v8n_192": {
+   "file": "yolov8n_192_split.onnx",
+   "size": 192,
+   "group": "FP32 reference",
+   "desc": "YOLOv8n FP32, 192 px",
+   "reference": null,
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 127.0,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2053,
+    "mAP50": 0.3141,
+    "P@0.25": 0.698,
+    "R@0.25": 0.1953,
+    "P_maxF1": 0.629,
+    "R_maxF1": 0.2647
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.1805,
+    "mAP50": 0.2693,
+    "P@0.25": 0.7145,
+    "R@0.25": 0.2279,
+    "P_maxF1": 0.4889,
+    "R_maxF1": 0.2566,
+    "mAP50-95_ci": [
+     0.1756,
+     0.1917
+    ],
+    "mAP50_ci": [
+     0.2628,
+     0.2825
+    ],
+    "P@0.25_ci": [
+     0.7055,
+     0.7231
+    ],
+    "R@0.25_ci": [
+     0.2211,
+     0.2352
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2178,
+    "mAP50": 0.3229,
+    "P@0.25": 0.6769,
+    "R@0.25": 0.2112,
+    "P_maxF1": 0.5295,
+    "R_maxF1": 0.2794,
+    "mAP50-95_ci": [
+     0.2005,
+     0.2702
+    ],
+    "mAP50_ci": [
+     0.2982,
+     0.3877
+    ],
+    "P@0.25_ci": [
+     0.6195,
+     0.727
+    ],
+    "R@0.25_ci": [
+     0.1769,
+     0.2452
+    ]
+   }
+  },
+  "fp32_v8n_320": {
+   "file": "yolov8n_320_split.onnx",
+   "size": 320,
+   "group": "FP32 reference",
+   "desc": "YOLOv8n FP32, 320 px",
+   "reference": null,
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 145.8,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3411,
+    "mAP50": 0.5123,
+    "P@0.25": 0.7316,
+    "R@0.25": 0.3435,
+    "P_maxF1": 0.6433,
+    "R_maxF1": 0.4407
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2849,
+    "mAP50": 0.4123,
+    "P@0.25": 0.7195,
+    "R@0.25": 0.3623,
+    "P_maxF1": 0.5956,
+    "R_maxF1": 0.3819,
+    "mAP50-95_ci": [
+     0.28,
+     0.2975
+    ],
+    "mAP50_ci": [
+     0.4047,
+     0.4282
+    ],
+    "P@0.25_ci": [
+     0.7121,
+     0.7273
+    ],
+    "R@0.25_ci": [
+     0.3543,
+     0.3706
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3556,
+    "mAP50": 0.5031,
+    "P@0.25": 0.7296,
+    "R@0.25": 0.3613,
+    "P_maxF1": 0.6267,
+    "R_maxF1": 0.4554,
+    "mAP50-95_ci": [
+     0.3357,
+     0.4066
+    ],
+    "mAP50_ci": [
+     0.4748,
+     0.5629
+    ],
+    "P@0.25_ci": [
+     0.6882,
+     0.7688
+    ],
+    "R@0.25_ci": [
+     0.3193,
+     0.4115
+    ]
+   }
+  },
+  "fp32_y11n_256": {
+   "file": "yolo11n_256_split.onnx",
+   "size": 256,
+   "group": "FP32 reference",
+   "desc": "YOLO11n FP32",
+   "reference": null,
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 187.7,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2939,
+    "mAP50": 0.4255,
+    "P@0.25": 0.6903,
+    "R@0.25": 0.2964,
+    "P_maxF1": 0.5261,
+    "R_maxF1": 0.4043
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2439,
+    "mAP50": 0.3567,
+    "P@0.25": 0.7168,
+    "R@0.25": 0.3037,
+    "P_maxF1": 0.5628,
+    "R_maxF1": 0.3366,
+    "mAP50-95_ci": [
+     0.2391,
+     0.2546
+    ],
+    "mAP50_ci": [
+     0.3498,
+     0.3697
+    ],
+    "P@0.25_ci": [
+     0.7087,
+     0.7247
+    ],
+    "R@0.25_ci": [
+     0.2961,
+     0.3117
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3098,
+    "mAP50": 0.4323,
+    "P@0.25": 0.6835,
+    "R@0.25": 0.3083,
+    "P_maxF1": 0.6327,
+    "R_maxF1": 0.3715,
+    "mAP50-95_ci": [
+     0.2906,
+     0.3601
+    ],
+    "mAP50_ci": [
+     0.4077,
+     0.4963
+    ],
+    "P@0.25_ci": [
+     0.6385,
+     0.7278
+    ],
+    "R@0.25_ci": [
+     0.271,
+     0.352
+    ]
+   }
+  },
+  "v8n_qdq_minmax": {
+   "file": "yolov8n_256_full_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "QDQ, joint output, MinMax",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 42.0,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_minmax": {
+     "mAP50-95": 0.2621,
+     "mAP50": 0.4075
+    },
+    "v8n_qdq_minmax_expsoftmax": {
+     "mAP50-95": 0.2515,
+     "mAP50": 0.4032
+    },
+    "v8n_qdq_minmax_floatout": {
+     "mAP50-95": 0.2621,
+     "mAP50": 0.4075
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2596,
+    "mAP50": 0.4184,
+    "P@0.25": 0.6824,
+    "R@0.25": 0.2798,
+    "P_maxF1": 0.5825,
+    "R_maxF1": 0.3713
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2124,
+    "mAP50": 0.3289,
+    "P@0.25": 0.6697,
+    "R@0.25": 0.297,
+    "P_maxF1": 0.5728,
+    "R_maxF1": 0.2987,
+    "mAP50-95_ci": [
+     0.2081,
+     0.2227
+    ],
+    "mAP50_ci": [
+     0.3215,
+     0.3422
+    ],
+    "P@0.25_ci": [
+     0.6622,
+     0.6775
+    ],
+    "R@0.25_ci": [
+     0.2894,
+     0.3053
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2701,
+    "mAP50": 0.4176,
+    "P@0.25": 0.6547,
+    "R@0.25": 0.2943,
+    "P_maxF1": 0.5683,
+    "R_maxF1": 0.3593,
+    "mAP50-95_ci": [
+     0.2498,
+     0.3179
+    ],
+    "mAP50_ci": [
+     0.3871,
+     0.4711
+    ],
+    "P@0.25_ci": [
+     0.6096,
+     0.6975
+    ],
+    "R@0.25_ci": [
+     0.2566,
+     0.3368
+    ]
+   }
+  },
+  "v8n_qdq_percentile": {
+   "file": "yolov8n_256_full_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "QDQ, joint output, Percentile 99.999",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 48.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_percentile": {
+     "mAP50-95": 0.2655,
+     "mAP50": 0.4232
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.262,
+    "mAP50": 0.4253,
+    "P@0.25": 0.6989,
+    "R@0.25": 0.2701,
+    "P_maxF1": 0.5349,
+    "R_maxF1": 0.3907
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2208,
+    "mAP50": 0.3391,
+    "P@0.25": 0.6853,
+    "R@0.25": 0.2967,
+    "P_maxF1": 0.5353,
+    "R_maxF1": 0.3203,
+    "mAP50-95_ci": [
+     0.2166,
+     0.2311
+    ],
+    "mAP50_ci": [
+     0.3314,
+     0.3522
+    ],
+    "P@0.25_ci": [
+     0.6767,
+     0.6933
+    ],
+    "R@0.25_ci": [
+     0.2891,
+     0.3052
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2786,
+    "mAP50": 0.424,
+    "P@0.25": 0.67,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.4796,
+    "R_maxF1": 0.4069,
+    "mAP50-95_ci": [
+     0.2615,
+     0.3291
+    ],
+    "mAP50_ci": [
+     0.395,
+     0.4818
+    ],
+    "P@0.25_ci": [
+     0.6272,
+     0.7112
+    ],
+    "R@0.25_ci": [
+     0.255,
+     0.3351
+    ]
+   }
+  },
+  "v8n_qdq_entropy": {
+   "file": "yolov8n_256_full_Entropy_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "QDQ, joint output, Entropy",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 50.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_entropy": {
+     "mAP50-95": 0.2633,
+     "mAP50": 0.4193
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2557,
+    "mAP50": 0.3913,
+    "P@0.25": 0.6809,
+    "R@0.25": 0.2659,
+    "P_maxF1": 0.4634,
+    "R_maxF1": 0.3778
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2167,
+    "mAP50": 0.3322,
+    "P@0.25": 0.6864,
+    "R@0.25": 0.2906,
+    "P_maxF1": 0.5152,
+    "R_maxF1": 0.3198,
+    "mAP50-95_ci": [
+     0.2121,
+     0.2268
+    ],
+    "mAP50_ci": [
+     0.3248,
+     0.3447
+    ],
+    "P@0.25_ci": [
+     0.6788,
+     0.6949
+    ],
+    "R@0.25_ci": [
+     0.2828,
+     0.2988
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.271,
+    "mAP50": 0.3996,
+    "P@0.25": 0.6649,
+    "R@0.25": 0.2818,
+    "P_maxF1": 0.4644,
+    "R_maxF1": 0.3873,
+    "mAP50-95_ci": [
+     0.2517,
+     0.3206
+    ],
+    "mAP50_ci": [
+     0.3745,
+     0.4622
+    ],
+    "P@0.25_ci": [
+     0.6243,
+     0.7026
+    ],
+    "R@0.25_ci": [
+     0.2435,
+     0.3231
+    ]
+   }
+  },
+  "v8n_qdq_decodefloat": {
+   "file": "yolov8n_256_full_MinMax_df_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "QDQ, joint output, MinMax, box decoding in float",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 47.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_decodefloat": {
+     "mAP50-95": 0.2743,
+     "mAP50": 0.4175
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2746,
+    "mAP50": 0.4223,
+    "P@0.25": 0.7138,
+    "R@0.25": 0.2729,
+    "P_maxF1": 0.6163,
+    "R_maxF1": 0.3561
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2256,
+    "mAP50": 0.3341,
+    "P@0.25": 0.7242,
+    "R@0.25": 0.2907,
+    "P_maxF1": 0.5433,
+    "R_maxF1": 0.3167,
+    "mAP50-95_ci": [
+     0.2209,
+     0.2364
+    ],
+    "mAP50_ci": [
+     0.3268,
+     0.3475
+    ],
+    "P@0.25_ci": [
+     0.7162,
+     0.7324
+    ],
+    "R@0.25_ci": [
+     0.283,
+     0.299
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2844,
+    "mAP50": 0.4241,
+    "P@0.25": 0.6968,
+    "R@0.25": 0.284,
+    "P_maxF1": 0.5832,
+    "R_maxF1": 0.3621,
+    "mAP50-95_ci": [
+     0.264,
+     0.3347
+    ],
+    "mAP50_ci": [
+     0.3929,
+     0.4785
+    ],
+    "P@0.25_ci": [
+     0.6509,
+     0.7411
+    ],
+    "R@0.25_ci": [
+     0.2467,
+     0.3264
+    ]
+   }
+  },
+  "v8n_qdq_headfloat": {
+   "file": "yolov8n_256_full_MinMax_hf_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "QDQ, joint output, MinMax, whole head in float",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 56.8,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_headfloat": {
+     "mAP50-95": 0.2733,
+     "mAP50": 0.4167
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2763,
+    "mAP50": 0.4249,
+    "P@0.25": 0.7107,
+    "R@0.25": 0.2756,
+    "P_maxF1": 0.6013,
+    "R_maxF1": 0.3611
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2263,
+    "mAP50": 0.335,
+    "P@0.25": 0.718,
+    "R@0.25": 0.2915,
+    "P_maxF1": 0.5522,
+    "R_maxF1": 0.3131,
+    "mAP50-95_ci": [
+     0.2217,
+     0.2373
+    ],
+    "mAP50_ci": [
+     0.3275,
+     0.3482
+    ],
+    "P@0.25_ci": [
+     0.7098,
+     0.7262
+    ],
+    "R@0.25_ci": [
+     0.2837,
+     0.2996
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2852,
+    "mAP50": 0.4243,
+    "P@0.25": 0.6993,
+    "R@0.25": 0.2892,
+    "P_maxF1": 0.6009,
+    "R_maxF1": 0.36,
+    "mAP50-95_ci": [
+     0.2639,
+     0.3346
+    ],
+    "mAP50_ci": [
+     0.3938,
+     0.4769
+    ],
+    "P@0.25_ci": [
+     0.654,
+     0.7414
+    ],
+    "R@0.25_ci": [
+     0.2522,
+     0.3318
+    ]
+   }
+  },
+  "v8n_ul_stedgeai": {
+   "file": "yolov8n_256_ulstedgeai_qdq.onnx",
+   "size": 256,
+   "group": "joint output",
+   "desc": "Ultralytics 8.4.225 export format=stedgeai",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 48.1,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_ul_stedgeai": {
+     "mAP50-95": 0.2686,
+     "mAP50": 0.4196
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2622,
+    "mAP50": 0.421,
+    "P@0.25": 0.7044,
+    "R@0.25": 0.2673,
+    "P_maxF1": 0.633,
+    "R_maxF1": 0.3532
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2158,
+    "mAP50": 0.3327,
+    "P@0.25": 0.7005,
+    "R@0.25": 0.287,
+    "P_maxF1": 0.5548,
+    "R_maxF1": 0.3017,
+    "mAP50-95_ci": [
+     0.2113,
+     0.2266
+    ],
+    "mAP50_ci": [
+     0.3254,
+     0.3473
+    ],
+    "P@0.25_ci": [
+     0.6921,
+     0.7088
+    ],
+    "R@0.25_ci": [
+     0.2791,
+     0.295
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.273,
+    "mAP50": 0.4124,
+    "P@0.25": 0.6792,
+    "R@0.25": 0.2789,
+    "P_maxF1": 0.5775,
+    "R_maxF1": 0.3564,
+    "mAP50-95_ci": [
+     0.2542,
+     0.3213
+    ],
+    "mAP50_ci": [
+     0.3834,
+     0.4707
+    ],
+    "P@0.25_ci": [
+     0.6345,
+     0.7207
+    ],
+    "R@0.25_ci": [
+     0.2418,
+     0.3183
+    ]
+   }
+  },
+  "v8n_tflite_pertensor": {
+   "file": "yolov8n_256_tflite_per-tensor.tflite",
+   "size": 256,
+   "group": "joint output",
+   "desc": "TFLite full integer, per-tensor weights",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 52.5,
+   "runtime": "TensorFlow Lite 2.19.0",
+   "board_n100": {
+    "v8n_tflite_pertensor": {
+     "mAP50-95": 0.2581,
+     "mAP50": 0.4109
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2574,
+    "mAP50": 0.3985,
+    "P@0.25": 0.65,
+    "R@0.25": 0.2521,
+    "P_maxF1": 0.6548,
+    "R_maxF1": 0.3098
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2081,
+    "mAP50": 0.3222,
+    "P@0.25": 0.6768,
+    "R@0.25": 0.282,
+    "P_maxF1": 0.575,
+    "R_maxF1": 0.2878,
+    "mAP50-95_ci": [
+     0.2037,
+     0.2181
+    ],
+    "mAP50_ci": [
+     0.3152,
+     0.3345
+    ],
+    "P@0.25_ci": [
+     0.669,
+     0.6851
+    ],
+    "R@0.25_ci": [
+     0.2743,
+     0.2898
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2649,
+    "mAP50": 0.3988,
+    "P@0.25": 0.6493,
+    "R@0.25": 0.2656,
+    "P_maxF1": 0.5333,
+    "R_maxF1": 0.3476,
+    "mAP50-95_ci": [
+     0.2456,
+     0.3112
+    ],
+    "mAP50_ci": [
+     0.3723,
+     0.4543
+    ],
+    "P@0.25_ci": [
+     0.6084,
+     0.69
+    ],
+    "R@0.25_ci": [
+     0.2284,
+     0.3046
+    ]
+   }
+  },
+  "v8n_tflite_perchannel": {
+   "file": "yolov8n_256_tflite_per-channel.tflite",
+   "size": 256,
+   "group": "joint output",
+   "desc": "TFLite full integer, per-channel weights",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 64.9,
+   "runtime": "TensorFlow Lite 2.19.0",
+   "board_n100": {
+    "v8n_tflite_perchannel": {
+     "mAP50-95": 0.2621,
+     "mAP50": 0.4088
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2657,
+    "mAP50": 0.4166,
+    "P@0.25": 0.6701,
+    "R@0.25": 0.2701,
+    "P_maxF1": 0.6196,
+    "R_maxF1": 0.3481
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2143,
+    "mAP50": 0.3291,
+    "P@0.25": 0.6874,
+    "R@0.25": 0.2893,
+    "P_maxF1": 0.5766,
+    "R_maxF1": 0.2962,
+    "mAP50-95_ci": [
+     0.21,
+     0.2246
+    ],
+    "mAP50_ci": [
+     0.3219,
+     0.3417
+    ],
+    "P@0.25_ci": [
+     0.6796,
+     0.6955
+    ],
+    "R@0.25_ci": [
+     0.2816,
+     0.2978
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2735,
+    "mAP50": 0.4052,
+    "P@0.25": 0.6744,
+    "R@0.25": 0.2774,
+    "P_maxF1": 0.5915,
+    "R_maxF1": 0.35,
+    "mAP50-95_ci": [
+     0.2559,
+     0.3212
+    ],
+    "mAP50_ci": [
+     0.3814,
+     0.4652
+    ],
+    "P@0.25_ci": [
+     0.6335,
+     0.7146
+    ],
+    "R@0.25_ci": [
+     0.2417,
+     0.3172
+    ]
+   }
+  },
+  "v8n_qdq_split": {
+   "file": "yolov8n_256_split_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "QDQ, split outputs, MinMax",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 74.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_qdq_split": {
+     "mAP50-95": 0.2672,
+     "mAP50": 0.3999
+    },
+    "v8n_qdq_split_expsoftmax": {
+     "mAP50-95": 0.2596,
+     "mAP50": 0.3968
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2661,
+    "mAP50": 0.4131,
+    "P@0.25": 0.6907,
+    "R@0.25": 0.2784,
+    "P_maxF1": 0.646,
+    "R_maxF1": 0.3369
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2148,
+    "mAP50": 0.3298,
+    "P@0.25": 0.6758,
+    "R@0.25": 0.2973,
+    "P_maxF1": 0.5774,
+    "R_maxF1": 0.2988,
+    "mAP50-95_ci": [
+     0.2104,
+     0.2252
+    ],
+    "mAP50_ci": [
+     0.3225,
+     0.3433
+    ],
+    "P@0.25_ci": [
+     0.6684,
+     0.6837
+    ],
+    "R@0.25_ci": [
+     0.2895,
+     0.3056
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2744,
+    "mAP50": 0.4153,
+    "P@0.25": 0.6595,
+    "R@0.25": 0.2936,
+    "P_maxF1": 0.5719,
+    "R_maxF1": 0.3555,
+    "mAP50-95_ci": [
+     0.2536,
+     0.3217
+    ],
+    "mAP50_ci": [
+     0.3842,
+     0.4682
+    ],
+    "P@0.25_ci": [
+     0.6146,
+     0.7019
+    ],
+    "R@0.25_ci": [
+     0.2551,
+     0.3355
+    ]
+   }
+  },
+  "v8n_split_percentile": {
+   "file": "yolov8n_256_split_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, Percentile 99.999",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 72.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_percentile": {
+     "mAP50-95": 0.2708,
+     "mAP50": 0.425
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2631,
+    "mAP50": 0.4172,
+    "P@0.25": 0.6918,
+    "R@0.25": 0.2673,
+    "P_maxF1": 0.5339,
+    "R_maxF1": 0.3861
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2228,
+    "mAP50": 0.3396,
+    "P@0.25": 0.6892,
+    "R@0.25": 0.297,
+    "P_maxF1": 0.5353,
+    "R_maxF1": 0.3196,
+    "mAP50-95_ci": [
+     0.2185,
+     0.2334
+    ],
+    "mAP50_ci": [
+     0.3323,
+     0.3532
+    ],
+    "P@0.25_ci": [
+     0.6806,
+     0.6973
+    ],
+    "R@0.25_ci": [
+     0.2894,
+     0.3056
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2798,
+    "mAP50": 0.4144,
+    "P@0.25": 0.6723,
+    "R@0.25": 0.2914,
+    "P_maxF1": 0.472,
+    "R_maxF1": 0.4021,
+    "mAP50-95_ci": [
+     0.2621,
+     0.3308
+    ],
+    "mAP50_ci": [
+     0.3897,
+     0.4768
+    ],
+    "P@0.25_ci": [
+     0.6292,
+     0.7167
+    ],
+    "R@0.25_ci": [
+     0.2523,
+     0.3331
+    ]
+   }
+  },
+  "v8n_split_entropy": {
+   "file": "yolov8n_256_split_Entropy_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, Entropy",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 73.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_entropy": {
+     "mAP50-95": 0.2695,
+     "mAP50": 0.4188
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2563,
+    "mAP50": 0.3914,
+    "P@0.25": 0.6821,
+    "R@0.25": 0.2645,
+    "P_maxF1": 0.4599,
+    "R_maxF1": 0.3781
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2196,
+    "mAP50": 0.3336,
+    "P@0.25": 0.6934,
+    "R@0.25": 0.2908,
+    "P_maxF1": 0.5193,
+    "R_maxF1": 0.3201,
+    "mAP50-95_ci": [
+     0.215,
+     0.2296
+    ],
+    "mAP50_ci": [
+     0.3265,
+     0.3461
+    ],
+    "P@0.25_ci": [
+     0.6857,
+     0.702
+    ],
+    "R@0.25_ci": [
+     0.2828,
+     0.2991
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2699,
+    "mAP50": 0.3957,
+    "P@0.25": 0.6766,
+    "R@0.25": 0.2833,
+    "P_maxF1": 0.5183,
+    "R_maxF1": 0.3653,
+    "mAP50-95_ci": [
+     0.2517,
+     0.3209
+    ],
+    "mAP50_ci": [
+     0.3714,
+     0.4587
+    ],
+    "P@0.25_ci": [
+     0.6357,
+     0.7162
+    ],
+    "R@0.25_ci": [
+     0.2454,
+     0.3243
+    ]
+   }
+  },
+  "v8n_split_taac": {
+   "file": "yolov8n_256_split_taac_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, own per-tensor range choice (TAAC v1)",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 65.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_taac": {
+     "mAP50-95": 0.2747,
+     "mAP50": 0.4201
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2712,
+    "mAP50": 0.423,
+    "P@0.25": 0.6688,
+    "R@0.25": 0.2853,
+    "P_maxF1": 0.694,
+    "R_maxF1": 0.3327
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2208,
+    "mAP50": 0.3374,
+    "P@0.25": 0.6624,
+    "R@0.25": 0.3069,
+    "P_maxF1": 0.5266,
+    "R_maxF1": 0.3171,
+    "mAP50-95_ci": [
+     0.2164,
+     0.2316
+    ],
+    "mAP50_ci": [
+     0.3301,
+     0.3511
+    ],
+    "P@0.25_ci": [
+     0.6545,
+     0.6704
+    ],
+    "R@0.25_ci": [
+     0.2988,
+     0.3153
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2791,
+    "mAP50": 0.4193,
+    "P@0.25": 0.6466,
+    "R@0.25": 0.3002,
+    "P_maxF1": 0.5293,
+    "R_maxF1": 0.3756,
+    "mAP50-95_ci": [
+     0.2629,
+     0.33
+    ],
+    "mAP50_ci": [
+     0.393,
+     0.4791
+    ],
+    "P@0.25_ci": [
+     0.6041,
+     0.6875
+    ],
+    "R@0.25_ci": [
+     0.2606,
+     0.3411
+    ]
+   }
+  },
+  "v8n_split_div96": {
+   "file": "yolov8n_256_split_div96_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, MinMax, 96 selected calibration images",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 67.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_div96": {
+     "mAP50-95": 0.2706,
+     "mAP50": 0.4157
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2586,
+    "mAP50": 0.4086,
+    "P@0.25": 0.6735,
+    "R@0.25": 0.2715,
+    "P_maxF1": 0.625,
+    "R_maxF1": 0.3246
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2161,
+    "mAP50": 0.3307,
+    "P@0.25": 0.6853,
+    "R@0.25": 0.2935,
+    "P_maxF1": 0.5237,
+    "R_maxF1": 0.3169,
+    "mAP50-95_ci": [
+     0.2118,
+     0.2265
+    ],
+    "mAP50_ci": [
+     0.3233,
+     0.3437
+    ],
+    "P@0.25_ci": [
+     0.6775,
+     0.6933
+    ],
+    "R@0.25_ci": [
+     0.2855,
+     0.3017
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2692,
+    "mAP50": 0.4078,
+    "P@0.25": 0.66,
+    "R@0.25": 0.2914,
+    "P_maxF1": 0.5833,
+    "R_maxF1": 0.3553,
+    "mAP50-95_ci": [
+     0.2511,
+     0.3199
+    ],
+    "mAP50_ci": [
+     0.382,
+     0.4659
+    ],
+    "P@0.25_ci": [
+     0.6165,
+     0.7024
+    ],
+    "R@0.25_ci": [
+     0.2534,
+     0.332
+    ]
+   }
+  },
+  "v8n_split_minmax_silu6": {
+   "file": "yolov8n_256_split_MinMax_silu6_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, MinMax + SiLU lower bound -6",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 63.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_minmax_silu6": {
+     "mAP50-95": 0.2695,
+     "mAP50": 0.4245
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2714,
+    "mAP50": 0.4243,
+    "P@0.25": 0.6656,
+    "R@0.25": 0.2784,
+    "P_maxF1": 0.6544,
+    "R_maxF1": 0.3393
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2209,
+    "mAP50": 0.3377,
+    "P@0.25": 0.667,
+    "R@0.25": 0.3021,
+    "P_maxF1": 0.5624,
+    "R_maxF1": 0.306,
+    "mAP50-95_ci": [
+     0.2162,
+     0.232
+    ],
+    "mAP50_ci": [
+     0.3309,
+     0.3513
+    ],
+    "P@0.25_ci": [
+     0.6592,
+     0.6752
+    ],
+    "R@0.25_ci": [
+     0.2943,
+     0.3104
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2786,
+    "mAP50": 0.4248,
+    "P@0.25": 0.6474,
+    "R@0.25": 0.2973,
+    "P_maxF1": 0.564,
+    "R_maxF1": 0.3645,
+    "mAP50-95_ci": [
+     0.2602,
+     0.3265
+    ],
+    "mAP50_ci": [
+     0.3937,
+     0.4779
+    ],
+    "P@0.25_ci": [
+     0.6061,
+     0.6891
+    ],
+    "R@0.25_ci": [
+     0.2583,
+     0.3396
+    ]
+   }
+  },
+  "v8n_split_percentile_silu6": {
+   "file": "yolov8n_256_split_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "split outputs",
+   "desc": "Split, Percentile + SiLU lower bound -6",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 65.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_percentile_silu6": {
+     "mAP50-95": 0.2751,
+     "mAP50": 0.4327
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.266,
+    "mAP50": 0.4299,
+    "P@0.25": 0.6892,
+    "R@0.25": 0.2825,
+    "P_maxF1": 0.5427,
+    "R_maxF1": 0.3851
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2252,
+    "mAP50": 0.3431,
+    "P@0.25": 0.694,
+    "R@0.25": 0.299,
+    "P_maxF1": 0.5408,
+    "R_maxF1": 0.3243,
+    "mAP50-95_ci": [
+     0.2207,
+     0.2353
+    ],
+    "mAP50_ci": [
+     0.3363,
+     0.3557
+    ],
+    "P@0.25_ci": [
+     0.6862,
+     0.7025
+    ],
+    "R@0.25_ci": [
+     0.291,
+     0.3074
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2895,
+    "mAP50": 0.4362,
+    "P@0.25": 0.6727,
+    "R@0.25": 0.3024,
+    "P_maxF1": 0.661,
+    "R_maxF1": 0.365,
+    "mAP50-95_ci": [
+     0.2684,
+     0.3382
+    ],
+    "mAP50_ci": [
+     0.4061,
+     0.4902
+    ],
+    "P@0.25_ci": [
+     0.6326,
+     0.7108
+    ],
+    "R@0.25_ci": [
+     0.2626,
+     0.3466
+    ]
+   }
+  },
+  "v8n_split_brecq_w8a32": {
+   "file": "yolov8n_256_split_brecq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "BRECQ, only the weights in 8 bit",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 90.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2867,
+    "mAP50": 0.4423,
+    "P@0.25": 0.725,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.7401,
+    "R_maxF1": 0.3283
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2339,
+    "mAP50": 0.3468,
+    "P@0.25": 0.7126,
+    "R@0.25": 0.3023,
+    "P_maxF1": 0.5591,
+    "R_maxF1": 0.322,
+    "mAP50-95_ci": [
+     0.2291,
+     0.2445
+    ],
+    "mAP50_ci": [
+     0.3397,
+     0.3596
+    ],
+    "P@0.25_ci": [
+     0.7043,
+     0.7215
+    ],
+    "R@0.25_ci": [
+     0.2943,
+     0.3109
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2955,
+    "mAP50": 0.4312,
+    "P@0.25": 0.7155,
+    "R@0.25": 0.298,
+    "P_maxF1": 0.5876,
+    "R_maxF1": 0.3804,
+    "mAP50-95_ci": [
+     0.2765,
+     0.3485
+    ],
+    "mAP50_ci": [
+     0.4043,
+     0.4915
+    ],
+    "P@0.25_ci": [
+     0.674,
+     0.7558
+    ],
+    "R@0.25_ci": [
+     0.2584,
+     0.3422
+    ]
+   }
+  },
+  "v8n_split_brecq_minmax": {
+   "file": "yolov8n_256_split_brecq_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "BRECQ + MinMax",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 67.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2607,
+    "mAP50": 0.3965,
+    "P@0.25": 0.676,
+    "R@0.25": 0.2687,
+    "P_maxF1": 0.646,
+    "R_maxF1": 0.3333
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2155,
+    "mAP50": 0.3317,
+    "P@0.25": 0.6754,
+    "R@0.25": 0.2942,
+    "P_maxF1": 0.4818,
+    "R_maxF1": 0.3264,
+    "mAP50-95_ci": [
+     0.2104,
+     0.226
+    ],
+    "mAP50_ci": [
+     0.3239,
+     0.3452
+    ],
+    "P@0.25_ci": [
+     0.6676,
+     0.6834
+    ],
+    "R@0.25_ci": [
+     0.2863,
+     0.3023
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2722,
+    "mAP50": 0.4111,
+    "P@0.25": 0.6783,
+    "R@0.25": 0.287,
+    "P_maxF1": 0.6081,
+    "R_maxF1": 0.3554,
+    "mAP50-95_ci": [
+     0.2536,
+     0.3226
+    ],
+    "mAP50_ci": [
+     0.3821,
+     0.4678
+    ],
+    "P@0.25_ci": [
+     0.6306,
+     0.7219
+    ],
+    "R@0.25_ci": [
+     0.2503,
+     0.3284
+    ]
+   }
+  },
+  "v8n_split_brecq_percentile": {
+   "file": "yolov8n_256_split_brecq_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "BRECQ + Percentile",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 68.6,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2752,
+    "mAP50": 0.4344,
+    "P@0.25": 0.7091,
+    "R@0.25": 0.2701,
+    "P_maxF1": 0.7054,
+    "R_maxF1": 0.3329
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2229,
+    "mAP50": 0.3399,
+    "P@0.25": 0.7076,
+    "R@0.25": 0.2933,
+    "P_maxF1": 0.5267,
+    "R_maxF1": 0.3222,
+    "mAP50-95_ci": [
+     0.2183,
+     0.2335
+    ],
+    "mAP50_ci": [
+     0.3323,
+     0.3538
+    ],
+    "P@0.25_ci": [
+     0.6996,
+     0.7164
+    ],
+    "R@0.25_ci": [
+     0.2855,
+     0.3019
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2938,
+    "mAP50": 0.4379,
+    "P@0.25": 0.7048,
+    "R@0.25": 0.2899,
+    "P_maxF1": 0.5111,
+    "R_maxF1": 0.4091,
+    "mAP50-95_ci": [
+     0.274,
+     0.3402
+    ],
+    "mAP50_ci": [
+     0.4068,
+     0.4898
+    ],
+    "P@0.25_ci": [
+     0.6637,
+     0.7447
+    ],
+    "R@0.25_ci": [
+     0.2515,
+     0.3323
+    ]
+   }
+  },
+  "v8n_split_brecq_percentile_silu6": {
+   "file": "yolov8n_256_split_brecq_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "BRECQ + Percentile + SiLU bound",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 64.7,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_brecq_percentile_silu6": {
+     "mAP50-95": 0.2712,
+     "mAP50": 0.4301
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2714,
+    "mAP50": 0.437,
+    "P@0.25": 0.7279,
+    "R@0.25": 0.2742,
+    "P_maxF1": 0.7811,
+    "R_maxF1": 0.3255
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2247,
+    "mAP50": 0.3406,
+    "P@0.25": 0.709,
+    "R@0.25": 0.293,
+    "P_maxF1": 0.5398,
+    "R_maxF1": 0.3218,
+    "mAP50-95_ci": [
+     0.2202,
+     0.2351
+    ],
+    "mAP50_ci": [
+     0.334,
+     0.3537
+    ],
+    "P@0.25_ci": [
+     0.7009,
+     0.7175
+    ],
+    "R@0.25_ci": [
+     0.2854,
+     0.3012
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2846,
+    "mAP50": 0.4239,
+    "P@0.25": 0.7084,
+    "R@0.25": 0.2914,
+    "P_maxF1": 0.7033,
+    "R_maxF1": 0.3484,
+    "mAP50-95_ci": [
+     0.2655,
+     0.3344
+    ],
+    "mAP50_ci": [
+     0.3952,
+     0.4829
+    ],
+    "P@0.25_ci": [
+     0.6634,
+     0.7482
+    ],
+    "R@0.25_ci": [
+     0.2522,
+     0.3339
+    ]
+   }
+  },
+  "v8n_split_quark_base": {
+   "file": "yolov8n_256_split_quark_base_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "AMD Quark MinMax (96 selected images); CLE gives the same file",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 64.6,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2641,
+    "mAP50": 0.4159,
+    "P@0.25": 0.6767,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.6295,
+    "R_maxF1": 0.3487
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2158,
+    "mAP50": 0.3321,
+    "P@0.25": 0.6797,
+    "R@0.25": 0.2946,
+    "P_maxF1": 0.5994,
+    "R_maxF1": 0.2913,
+    "mAP50-95_ci": [
+     0.2111,
+     0.2259
+    ],
+    "mAP50_ci": [
+     0.3243,
+     0.3458
+    ],
+    "P@0.25_ci": [
+     0.6716,
+     0.6878
+    ],
+    "R@0.25_ci": [
+     0.2869,
+     0.303
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2799,
+    "mAP50": 0.4219,
+    "P@0.25": 0.6612,
+    "R@0.25": 0.2958,
+    "P_maxF1": 0.5788,
+    "R_maxF1": 0.3621,
+    "mAP50-95_ci": [
+     0.2591,
+     0.3282
+    ],
+    "mAP50_ci": [
+     0.3921,
+     0.4762
+    ],
+    "P@0.25_ci": [
+     0.6155,
+     0.7043
+    ],
+    "R@0.25_ci": [
+     0.2597,
+     0.3383
+    ]
+   }
+  },
+  "v8n_split_quark_bc": {
+   "file": "yolov8n_256_split_quark_bc_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "AMD Quark bias correction",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 60.1,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2693,
+    "mAP50": 0.4263,
+    "P@0.25": 0.661,
+    "R@0.25": 0.2701,
+    "P_maxF1": 0.6261,
+    "R_maxF1": 0.3329
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2159,
+    "mAP50": 0.3345,
+    "P@0.25": 0.6788,
+    "R@0.25": 0.2961,
+    "P_maxF1": 0.5976,
+    "R_maxF1": 0.2915,
+    "mAP50-95_ci": [
+     0.2106,
+     0.2273
+    ],
+    "mAP50_ci": [
+     0.3266,
+     0.3498
+    ],
+    "P@0.25_ci": [
+     0.6712,
+     0.6871
+    ],
+    "R@0.25_ci": [
+     0.2884,
+     0.3043
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2794,
+    "mAP50": 0.4229,
+    "P@0.25": 0.6695,
+    "R@0.25": 0.2921,
+    "P_maxF1": 0.5828,
+    "R_maxF1": 0.357,
+    "mAP50-95_ci": [
+     0.2626,
+     0.3302
+    ],
+    "mAP50_ci": [
+     0.3958,
+     0.4785
+    ],
+    "P@0.25_ci": [
+     0.6263,
+     0.7135
+    ],
+    "R@0.25_ci": [
+     0.255,
+     0.3325
+    ]
+   }
+  },
+  "v8n_split_quark_adaround": {
+   "file": "yolov8n_256_split_quark_adaround_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "AMD Quark AdaRound",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 61.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2663,
+    "mAP50": 0.4207,
+    "P@0.25": 0.7143,
+    "R@0.25": 0.2562,
+    "P_maxF1": 0.6954,
+    "R_maxF1": 0.3158
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2188,
+    "mAP50": 0.3372,
+    "P@0.25": 0.7273,
+    "R@0.25": 0.2821,
+    "P_maxF1": 0.5105,
+    "R_maxF1": 0.3238,
+    "mAP50-95_ci": [
+     0.2135,
+     0.2301
+    ],
+    "mAP50_ci": [
+     0.3296,
+     0.3507
+    ],
+    "P@0.25_ci": [
+     0.7194,
+     0.7353
+    ],
+    "R@0.25_ci": [
+     0.2746,
+     0.2897
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2786,
+    "mAP50": 0.4262,
+    "P@0.25": 0.7189,
+    "R@0.25": 0.2804,
+    "P_maxF1": 0.5994,
+    "R_maxF1": 0.3513,
+    "mAP50-95_ci": [
+     0.2603,
+     0.3277
+    ],
+    "mAP50_ci": [
+     0.4002,
+     0.4842
+    ],
+    "P@0.25_ci": [
+     0.6765,
+     0.7574
+    ],
+    "R@0.25_ci": [
+     0.2429,
+     0.3208
+    ]
+   }
+  },
+  "v8n_split_quark_adaquant": {
+   "file": "yolov8n_256_split_quark_adaquant_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "AMD Quark AdaQuant",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 59.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2657,
+    "mAP50": 0.4083,
+    "P@0.25": 0.757,
+    "R@0.25": 0.2632,
+    "P_maxF1": 0.709,
+    "R_maxF1": 0.3089
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2213,
+    "mAP50": 0.3374,
+    "P@0.25": 0.7283,
+    "R@0.25": 0.2831,
+    "P_maxF1": 0.5098,
+    "R_maxF1": 0.3239,
+    "mAP50-95_ci": [
+     0.2163,
+     0.2328
+    ],
+    "mAP50_ci": [
+     0.33,
+     0.3508
+    ],
+    "P@0.25_ci": [
+     0.7204,
+     0.7367
+    ],
+    "R@0.25_ci": [
+     0.2756,
+     0.2912
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2834,
+    "mAP50": 0.4197,
+    "P@0.25": 0.736,
+    "R@0.25": 0.2811,
+    "P_maxF1": 0.6441,
+    "R_maxF1": 0.3396,
+    "mAP50-95_ci": [
+     0.2614,
+     0.3311
+    ],
+    "mAP50_ci": [
+     0.3929,
+     0.4764
+    ],
+    "P@0.25_ci": [
+     0.6929,
+     0.7788
+    ],
+    "R@0.25_ci": [
+     0.2428,
+     0.3246
+    ]
+   }
+  },
+  "v8n_split_quark_adaquant_silu6": {
+   "file": "yolov8n_256_split_quark_adaquant_silu6_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "AMD Quark AdaQuant + SiLU bound",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 57.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_quark_adaquant_silu6": {
+     "mAP50-95": 0.2627,
+     "mAP50": 0.4179
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2702,
+    "mAP50": 0.4089,
+    "P@0.25": 0.7132,
+    "R@0.25": 0.2548,
+    "P_maxF1": 0.6817,
+    "R_maxF1": 0.3233
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2228,
+    "mAP50": 0.3399,
+    "P@0.25": 0.7297,
+    "R@0.25": 0.2821,
+    "P_maxF1": 0.5205,
+    "R_maxF1": 0.3264,
+    "mAP50-95_ci": [
+     0.2183,
+     0.2341
+    ],
+    "mAP50_ci": [
+     0.333,
+     0.3535
+    ],
+    "P@0.25_ci": [
+     0.7218,
+     0.7384
+    ],
+    "R@0.25_ci": [
+     0.2746,
+     0.29
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2816,
+    "mAP50": 0.423,
+    "P@0.25": 0.703,
+    "R@0.25": 0.2752,
+    "P_maxF1": 0.6248,
+    "R_maxF1": 0.3533,
+    "mAP50-95_ci": [
+     0.2632,
+     0.3329
+    ],
+    "mAP50_ci": [
+     0.3954,
+     0.4813
+    ],
+    "P@0.25_ci": [
+     0.661,
+     0.7432
+    ],
+    "R@0.25_ci": [
+     0.2392,
+     0.3151
+    ]
+   }
+  },
+  "v8n_split_bc_own": {
+   "file": "yolov8n_256_split_bc_qdq.onnx",
+   "size": 256,
+   "group": "weight methods",
+   "desc": "Own bias correction, layer by layer",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 57.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2654,
+    "mAP50": 0.4256,
+    "P@0.25": 0.8947,
+    "R@0.25": 0.1177,
+    "P_maxF1": 0.6343,
+    "R_maxF1": 0.2967
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.1932,
+    "mAP50": 0.3081,
+    "P@0.25": 0.8887,
+    "R@0.25": 0.1275,
+    "P_maxF1": 0.5945,
+    "R_maxF1": 0.2393,
+    "mAP50-95_ci": [
+     0.1897,
+     0.2042
+    ],
+    "mAP50_ci": [
+     0.3015,
+     0.3212
+    ],
+    "P@0.25_ci": [
+     0.8793,
+     0.8981
+    ],
+    "R@0.25_ci": [
+     0.1224,
+     0.1326
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2758,
+    "mAP50": 0.4217,
+    "P@0.25": 0.855,
+    "R@0.25": 0.1258,
+    "P_maxF1": 0.6036,
+    "R_maxF1": 0.325,
+    "mAP50-95_ci": [
+     0.2514,
+     0.3181
+    ],
+    "mAP50_ci": [
+     0.3892,
+     0.4714
+    ],
+    "P@0.25_ci": [
+     0.8,
+     0.9029
+    ],
+    "R@0.25_ci": [
+     0.1033,
+     0.1481
+    ]
+   }
+  },
+  "v8n_dsplit_minmax": {
+   "file": "yolov8n_256d_split_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "Decoupled head, MinMax",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 74.9,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2683,
+    "mAP50": 0.4243,
+    "P@0.25": 0.7186,
+    "R@0.25": 0.2618,
+    "P_maxF1": 0.6378,
+    "R_maxF1": 0.3371
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.217,
+    "mAP50": 0.3316,
+    "P@0.25": 0.7243,
+    "R@0.25": 0.2815,
+    "P_maxF1": 0.5302,
+    "R_maxF1": 0.3159,
+    "mAP50-95_ci": [
+     0.2124,
+     0.2274
+    ],
+    "mAP50_ci": [
+     0.3242,
+     0.3449
+    ],
+    "P@0.25_ci": [
+     0.7168,
+     0.7323
+    ],
+    "R@0.25_ci": [
+     0.2739,
+     0.2897
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2758,
+    "mAP50": 0.4166,
+    "P@0.25": 0.694,
+    "R@0.25": 0.2737,
+    "P_maxF1": 0.5786,
+    "R_maxF1": 0.3544,
+    "mAP50-95_ci": [
+     0.2558,
+     0.323
+    ],
+    "mAP50_ci": [
+     0.3867,
+     0.472
+    ],
+    "P@0.25_ci": [
+     0.6465,
+     0.7358
+    ],
+    "R@0.25_ci": [
+     0.237,
+     0.3149
+    ]
+   }
+  },
+  "v8n_dsplit_percentile": {
+   "file": "yolov8n_256d_split_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "Decoupled head, Percentile",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 76.1,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_dsplit_percentile": {
+     "mAP50-95": 0.2713,
+     "mAP50": 0.4181
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.273,
+    "mAP50": 0.423,
+    "P@0.25": 0.7022,
+    "R@0.25": 0.2645,
+    "P_maxF1": 0.7812,
+    "R_maxF1": 0.3058
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2249,
+    "mAP50": 0.3427,
+    "P@0.25": 0.7152,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.5397,
+    "R_maxF1": 0.3202,
+    "mAP50-95_ci": [
+     0.2205,
+     0.2356
+    ],
+    "mAP50_ci": [
+     0.3355,
+     0.3564
+    ],
+    "P@0.25_ci": [
+     0.7066,
+     0.7232
+    ],
+    "R@0.25_ci": [
+     0.2851,
+     0.3012
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.285,
+    "mAP50": 0.424,
+    "P@0.25": 0.6973,
+    "R@0.25": 0.2848,
+    "P_maxF1": 0.569,
+    "R_maxF1": 0.3645,
+    "mAP50-95_ci": [
+     0.2676,
+     0.3359
+    ],
+    "mAP50_ci": [
+     0.3972,
+     0.4829
+    ],
+    "P@0.25_ci": [
+     0.656,
+     0.7365
+    ],
+    "R@0.25_ci": [
+     0.2473,
+     0.3276
+    ]
+   }
+  },
+  "v8n_dsplit_percentile_silu6": {
+   "file": "yolov8n_256d_split_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "Decoupled head, Percentile + SiLU bound",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 68.1,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2716,
+    "mAP50": 0.4167,
+    "P@0.25": 0.6864,
+    "R@0.25": 0.2729,
+    "P_maxF1": 0.7075,
+    "R_maxF1": 0.3148
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2273,
+    "mAP50": 0.3454,
+    "P@0.25": 0.7148,
+    "R@0.25": 0.2943,
+    "P_maxF1": 0.5411,
+    "R_maxF1": 0.3239,
+    "mAP50-95_ci": [
+     0.2226,
+     0.2378
+    ],
+    "mAP50_ci": [
+     0.3384,
+     0.358
+    ],
+    "P@0.25_ci": [
+     0.7063,
+     0.7233
+    ],
+    "R@0.25_ci": [
+     0.2867,
+     0.3025
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2915,
+    "mAP50": 0.424,
+    "P@0.25": 0.6862,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.6673,
+    "R_maxF1": 0.3435,
+    "mAP50-95_ci": [
+     0.2714,
+     0.3409
+    ],
+    "mAP50_ci": [
+     0.3968,
+     0.4801
+    ],
+    "P@0.25_ci": [
+     0.6476,
+     0.7261
+    ],
+    "R@0.25_ci": [
+     0.254,
+     0.336
+    ]
+   }
+  },
+  "v8n_dsplit_percentile_silu6_sig10": {
+   "file": "yolov8n_256d_split_Percentile_silu6_sig10_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "... + Sigmoid lower bound -10",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 65.8,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2699,
+    "mAP50": 0.4112,
+    "P@0.25": 0.6828,
+    "R@0.25": 0.2742,
+    "P_maxF1": 0.7119,
+    "R_maxF1": 0.3148
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2275,
+    "mAP50": 0.3463,
+    "P@0.25": 0.7036,
+    "R@0.25": 0.2984,
+    "P_maxF1": 0.5547,
+    "R_maxF1": 0.3186,
+    "mAP50-95_ci": [
+     0.223,
+     0.238
+    ],
+    "mAP50_ci": [
+     0.3388,
+     0.3592
+    ],
+    "P@0.25_ci": [
+     0.6949,
+     0.7123
+    ],
+    "R@0.25_ci": [
+     0.2906,
+     0.3067
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2889,
+    "mAP50": 0.4161,
+    "P@0.25": 0.6768,
+    "R@0.25": 0.2943,
+    "P_maxF1": 0.6563,
+    "R_maxF1": 0.3503,
+    "mAP50-95_ci": [
+     0.2699,
+     0.3395
+    ],
+    "mAP50_ci": [
+     0.3927,
+     0.4765
+    ],
+    "P@0.25_ci": [
+     0.6377,
+     0.7169
+    ],
+    "R@0.25_ci": [
+     0.255,
+     0.3378
+    ]
+   }
+  },
+  "v8n_dsplit_percentile_silu6_sig8": {
+   "file": "yolov8n_256d_split_Percentile_silu6_sig8_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "... + Sigmoid lower bound -8",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 65.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_dsplit_percentile_silu6_sig8": {
+     "mAP50-95": 0.2757,
+     "mAP50": 0.4181
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2702,
+    "mAP50": 0.4148,
+    "P@0.25": 0.6804,
+    "R@0.25": 0.2742,
+    "P_maxF1": 0.727,
+    "R_maxF1": 0.3129
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2274,
+    "mAP50": 0.3466,
+    "P@0.25": 0.7017,
+    "R@0.25": 0.299,
+    "P_maxF1": 0.5548,
+    "R_maxF1": 0.3189,
+    "mAP50-95_ci": [
+     0.2229,
+     0.2379
+    ],
+    "mAP50_ci": [
+     0.3391,
+     0.3598
+    ],
+    "P@0.25_ci": [
+     0.6929,
+     0.7102
+    ],
+    "R@0.25_ci": [
+     0.2912,
+     0.3074
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2889,
+    "mAP50": 0.4171,
+    "P@0.25": 0.6745,
+    "R@0.25": 0.2943,
+    "P_maxF1": 0.6567,
+    "R_maxF1": 0.349,
+    "mAP50-95_ci": [
+     0.2696,
+     0.3393
+    ],
+    "mAP50_ci": [
+     0.3943,
+     0.4771
+    ],
+    "P@0.25_ci": [
+     0.6354,
+     0.7143
+    ],
+    "R@0.25_ci": [
+     0.255,
+     0.3378
+    ]
+   }
+  },
+  "v8n_dsplit_percentile_silu6_sig6": {
+   "file": "yolov8n_256d_split_Percentile_silu6_sig6_qdq.onnx",
+   "size": 256,
+   "group": "decoupled head",
+   "desc": "... + Sigmoid lower bound -6",
+   "reference": "fp32_v8n_256d",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 74.0,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_dsplit_percentile_silu6_sig6": {
+     "mAP50-95": 0.282,
+     "mAP50": 0.4282
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2763,
+    "mAP50": 0.423,
+    "P@0.25": 0.684,
+    "R@0.25": 0.2729,
+    "P_maxF1": 0.7311,
+    "R_maxF1": 0.3123
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2327,
+    "mAP50": 0.3517,
+    "P@0.25": 0.7093,
+    "R@0.25": 0.2964,
+    "P_maxF1": 0.5562,
+    "R_maxF1": 0.3179,
+    "mAP50-95_ci": [
+     0.2282,
+     0.243
+    ],
+    "mAP50_ci": [
+     0.3445,
+     0.3642
+    ],
+    "P@0.25_ci": [
+     0.7007,
+     0.7181
+    ],
+    "R@0.25_ci": [
+     0.2886,
+     0.3047
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2946,
+    "mAP50": 0.4242,
+    "P@0.25": 0.6809,
+    "R@0.25": 0.2936,
+    "P_maxF1": 0.6596,
+    "R_maxF1": 0.3499,
+    "mAP50-95_ci": [
+     0.2754,
+     0.3442
+    ],
+    "mAP50_ci": [
+     0.4012,
+     0.4835
+    ],
+    "P@0.25_ci": [
+     0.6416,
+     0.721
+    ],
+    "R@0.25_ci": [
+     0.2543,
+     0.3369
+    ]
+   }
+  },
+  "v8n_192_qdq_minmax": {
+   "file": "yolov8n_192_full_MinMax_qdq.onnx",
+   "size": 192,
+   "group": "input size",
+   "desc": "192 px, joint output, MinMax",
+   "reference": "fp32_v8n_192",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 50.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_192_qdq_minmax": {
+     "mAP50-95": 0.1931,
+     "mAP50": 0.3058
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.1892,
+    "mAP50": 0.2992,
+    "P@0.25": 0.649,
+    "R@0.25": 0.187,
+    "P_maxF1": 0.4577,
+    "R_maxF1": 0.2891
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.162,
+    "mAP50": 0.2518,
+    "P@0.25": 0.6696,
+    "R@0.25": 0.2222,
+    "P_maxF1": 0.4636,
+    "R_maxF1": 0.2457,
+    "mAP50-95_ci": [
+     0.158,
+     0.1715
+    ],
+    "mAP50_ci": [
+     0.2464,
+     0.2637
+    ],
+    "P@0.25_ci": [
+     0.6598,
+     0.6793
+    ],
+    "R@0.25_ci": [
+     0.2153,
+     0.2294
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2024,
+    "mAP50": 0.3091,
+    "P@0.25": 0.6407,
+    "R@0.25": 0.206,
+    "P_maxF1": 0.3981,
+    "R_maxF1": 0.296,
+    "mAP50-95_ci": [
+     0.1834,
+     0.2467
+    ],
+    "mAP50_ci": [
+     0.2799,
+     0.3683
+    ],
+    "P@0.25_ci": [
+     0.5863,
+     0.6892
+    ],
+    "R@0.25_ci": [
+     0.1722,
+     0.2409
+    ]
+   }
+  },
+  "v8n_192_qdq_split": {
+   "file": "yolov8n_192_split_MinMax_qdq.onnx",
+   "size": 192,
+   "group": "input size",
+   "desc": "192 px, split outputs, MinMax",
+   "reference": "fp32_v8n_192",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 49.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_192_qdq_split": {
+     "mAP50-95": 0.1918,
+     "mAP50": 0.2991
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.1914,
+    "mAP50": 0.3012,
+    "P@0.25": 0.6618,
+    "R@0.25": 0.187,
+    "P_maxF1": 0.4643,
+    "R_maxF1": 0.2916
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.164,
+    "mAP50": 0.2534,
+    "P@0.25": 0.6779,
+    "R@0.25": 0.2221,
+    "P_maxF1": 0.4668,
+    "R_maxF1": 0.2453,
+    "mAP50-95_ci": [
+     0.16,
+     0.1736
+    ],
+    "mAP50_ci": [
+     0.248,
+     0.2654
+    ],
+    "P@0.25_ci": [
+     0.6685,
+     0.6876
+    ],
+    "R@0.25_ci": [
+     0.2151,
+     0.2292
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2014,
+    "mAP50": 0.3059,
+    "P@0.25": 0.652,
+    "R@0.25": 0.2068,
+    "P_maxF1": 0.3877,
+    "R_maxF1": 0.2927,
+    "mAP50-95_ci": [
+     0.1829,
+     0.2479
+    ],
+    "mAP50_ci": [
+     0.2771,
+     0.3663
+    ],
+    "P@0.25_ci": [
+     0.5996,
+     0.6998
+    ],
+    "R@0.25_ci": [
+     0.1729,
+     0.2419
+    ]
+   }
+  },
+  "v8n_320_qdq_minmax": {
+   "file": "yolov8n_320_full_MinMax_qdq.onnx",
+   "size": 320,
+   "group": "input size",
+   "desc": "320 px, joint output, MinMax",
+   "reference": "fp32_v8n_320",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 85.8,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_320_qdq_minmax": {
+     "mAP50-95": 0.3245,
+     "mAP50": 0.5031
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3176,
+    "mAP50": 0.4967,
+    "P@0.25": 0.6658,
+    "R@0.25": 0.3393,
+    "P_maxF1": 0.6695,
+    "R_maxF1": 0.4357
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2586,
+    "mAP50": 0.393,
+    "P@0.25": 0.6591,
+    "R@0.25": 0.3566,
+    "P_maxF1": 0.592,
+    "R_maxF1": 0.3569,
+    "mAP50-95_ci": [
+     0.2539,
+     0.2699
+    ],
+    "mAP50_ci": [
+     0.3849,
+     0.4075
+    ],
+    "P@0.25_ci": [
+     0.6518,
+     0.6669
+    ],
+    "R@0.25_ci": [
+     0.3487,
+     0.3653
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3358,
+    "mAP50": 0.5017,
+    "P@0.25": 0.6709,
+    "R@0.25": 0.351,
+    "P_maxF1": 0.6499,
+    "R_maxF1": 0.4478,
+    "mAP50-95_ci": [
+     0.3148,
+     0.3824
+    ],
+    "mAP50_ci": [
+     0.4666,
+     0.5509
+    ],
+    "P@0.25_ci": [
+     0.6335,
+     0.7099
+    ],
+    "R@0.25_ci": [
+     0.311,
+     0.3977
+    ]
+   }
+  },
+  "v8n_320_qdq_split": {
+   "file": "yolov8n_320_split_MinMax_qdq.onnx",
+   "size": 320,
+   "group": "input size",
+   "desc": "320 px, split outputs, MinMax",
+   "reference": "fp32_v8n_320",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 87.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_320_qdq_split": {
+     "mAP50-95": 0.3275,
+     "mAP50": 0.5041
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3303,
+    "mAP50": 0.5026,
+    "P@0.25": 0.6804,
+    "R@0.25": 0.3421,
+    "P_maxF1": 0.6681,
+    "R_maxF1": 0.4292
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2612,
+    "mAP50": 0.3958,
+    "P@0.25": 0.6642,
+    "R@0.25": 0.3574,
+    "P_maxF1": 0.5974,
+    "R_maxF1": 0.3578,
+    "mAP50-95_ci": [
+     0.2566,
+     0.2727
+    ],
+    "mAP50_ci": [
+     0.3875,
+     0.4111
+    ],
+    "P@0.25_ci": [
+     0.657,
+     0.6721
+    ],
+    "R@0.25_ci": [
+     0.3494,
+     0.3662
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3414,
+    "mAP50": 0.5042,
+    "P@0.25": 0.6814,
+    "R@0.25": 0.3525,
+    "P_maxF1": 0.6528,
+    "R_maxF1": 0.451,
+    "mAP50-95_ci": [
+     0.3195,
+     0.3864
+    ],
+    "mAP50_ci": [
+     0.4698,
+     0.5526
+    ],
+    "P@0.25_ci": [
+     0.6437,
+     0.7197
+    ],
+    "R@0.25_ci": [
+     0.3129,
+     0.3989
+    ]
+   }
+  },
+  "v8n_320_split_percentile_silu6": {
+   "file": "yolov8n_320_split_Percentile_silu6_qdq.onnx",
+   "size": 320,
+   "group": "input size",
+   "desc": "320 px, split outputs, Percentile + SiLU bound",
+   "reference": "fp32_v8n_320",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 76.9,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3153,
+    "mAP50": 0.4889,
+    "P@0.25": 0.7309,
+    "R@0.25": 0.331,
+    "P_maxF1": 0.64,
+    "R_maxF1": 0.4391
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.27,
+    "mAP50": 0.4039,
+    "P@0.25": 0.7056,
+    "R@0.25": 0.3515,
+    "P_maxF1": 0.5696,
+    "R_maxF1": 0.3794,
+    "mAP50-95_ci": [
+     0.2655,
+     0.2819
+    ],
+    "mAP50_ci": [
+     0.3962,
+     0.4192
+    ],
+    "P@0.25_ci": [
+     0.6977,
+     0.7138
+    ],
+    "R@0.25_ci": [
+     0.3434,
+     0.3598
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3442,
+    "mAP50": 0.5016,
+    "P@0.25": 0.7225,
+    "R@0.25": 0.3525,
+    "P_maxF1": 0.6094,
+    "R_maxF1": 0.4451,
+    "mAP50-95_ci": [
+     0.325,
+     0.3928
+    ],
+    "mAP50_ci": [
+     0.4739,
+     0.5536
+    ],
+    "P@0.25_ci": [
+     0.6877,
+     0.7571
+    ],
+    "R@0.25_ci": [
+     0.3119,
+     0.4016
+    ]
+   }
+  },
+  "v8n_cut_split_percentile_silu6": {
+   "file": "yolov8n_256_cut_split_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "cut head",
+   "desc": "Cut head, Percentile + SiLU bound, decoding in float",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 57.7,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_cut_split_percentile_silu6": {
+     "mAP50-95": 0.283,
+     "mAP50": 0.4289
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2785,
+    "mAP50": 0.4244,
+    "P@0.25": 0.7107,
+    "R@0.25": 0.2756,
+    "P_maxF1": 0.7244,
+    "R_maxF1": 0.3231
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2351,
+    "mAP50": 0.3464,
+    "P@0.25": 0.7187,
+    "R@0.25": 0.299,
+    "P_maxF1": 0.5646,
+    "R_maxF1": 0.3199,
+    "mAP50-95_ci": [
+     0.2303,
+     0.2458
+    ],
+    "mAP50_ci": [
+     0.3395,
+     0.3592
+    ],
+    "P@0.25_ci": [
+     0.7104,
+     0.7277
+    ],
+    "R@0.25_ci": [
+     0.2911,
+     0.3074
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2959,
+    "mAP50": 0.428,
+    "P@0.25": 0.7009,
+    "R@0.25": 0.2965,
+    "P_maxF1": 0.6629,
+    "R_maxF1": 0.3604,
+    "mAP50-95_ci": [
+     0.2773,
+     0.348
+    ],
+    "mAP50_ci": [
+     0.4008,
+     0.4864
+    ],
+    "P@0.25_ci": [
+     0.6587,
+     0.7433
+    ],
+    "R@0.25_ci": [
+     0.2574,
+     0.3391
+    ]
+   }
+  },
+  "v8n_320_cut_split_minmax": {
+   "file": "yolov8n_320_cut_split_MinMax_qdq.onnx",
+   "size": 320,
+   "group": "cut head",
+   "desc": "320 px, cut head, MinMax, decoding in float",
+   "reference": "fp32_v8n_320",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 82.9,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_320_cut_split_minmax": {
+     "mAP50-95": 0.3403,
+     "mAP50": 0.5061
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3383,
+    "mAP50": 0.5076,
+    "P@0.25": 0.7421,
+    "R@0.25": 0.3269,
+    "P_maxF1": 0.6772,
+    "R_maxF1": 0.4335
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2757,
+    "mAP50": 0.4027,
+    "P@0.25": 0.726,
+    "R@0.25": 0.3462,
+    "P_maxF1": 0.583,
+    "R_maxF1": 0.3745,
+    "mAP50-95_ci": [
+     0.2708,
+     0.2877
+    ],
+    "mAP50_ci": [
+     0.3952,
+     0.4178
+    ],
+    "P@0.25_ci": [
+     0.7184,
+     0.734
+    ],
+    "R@0.25_ci": [
+     0.3383,
+     0.3549
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.354,
+    "mAP50": 0.5096,
+    "P@0.25": 0.7389,
+    "R@0.25": 0.3414,
+    "P_maxF1": 0.6474,
+    "R_maxF1": 0.4529,
+    "mAP50-95_ci": [
+     0.3315,
+     0.399
+    ],
+    "mAP50_ci": [
+     0.4749,
+     0.5577
+    ],
+    "P@0.25_ci": [
+     0.7006,
+     0.777
+    ],
+    "R@0.25_ci": [
+     0.3011,
+     0.3902
+    ]
+   }
+  },
+  "v8n_320_cut_split_percentile_silu6": {
+   "file": "yolov8n_320_cut_split_Percentile_silu6_qdq.onnx",
+   "size": 320,
+   "group": "cut head",
+   "desc": "320 px, cut head, Percentile + SiLU bound, decoding in float",
+   "reference": "fp32_v8n_320",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 76.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_320_cut_split_percentile_silu6": {
+     "mAP50-95": 0.3377,
+     "mAP50": 0.5045
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.3397,
+    "mAP50": 0.5045,
+    "P@0.25": 0.7357,
+    "R@0.25": 0.3393,
+    "P_maxF1": 0.6586,
+    "R_maxF1": 0.4347
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2822,
+    "mAP50": 0.4097,
+    "P@0.25": 0.7187,
+    "R@0.25": 0.3564,
+    "P_maxF1": 0.5885,
+    "R_maxF1": 0.3802,
+    "mAP50-95_ci": [
+     0.2772,
+     0.2949
+    ],
+    "mAP50_ci": [
+     0.4022,
+     0.4258
+    ],
+    "P@0.25_ci": [
+     0.7111,
+     0.7259
+    ],
+    "R@0.25_ci": [
+     0.3483,
+     0.3648
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3556,
+    "mAP50": 0.5,
+    "P@0.25": 0.7316,
+    "R@0.25": 0.3591,
+    "P_maxF1": 0.65,
+    "R_maxF1": 0.4318,
+    "mAP50-95_ci": [
+     0.3349,
+     0.4071
+    ],
+    "mAP50_ci": [
+     0.472,
+     0.5585
+    ],
+    "P@0.25_ci": [
+     0.6955,
+     0.7671
+    ],
+    "R@0.25_ci": [
+     0.3183,
+     0.4079
+    ]
+   }
+  },
+  "y11n_qdq_minmax": {
+   "file": "yolo11n_256_full_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "YOLO11n",
+   "desc": "YOLO11n, joint output, MinMax",
+   "reference": "fp32_y11n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 62.8,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "y11n_qdq_minmax": {
+     "mAP50-95": 0.2477,
+     "mAP50": 0.381
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.259,
+    "mAP50": 0.4093,
+    "P@0.25": 0.6678,
+    "R@0.25": 0.2729,
+    "P_maxF1": 0.5534,
+    "R_maxF1": 0.3817
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2221,
+    "mAP50": 0.3422,
+    "P@0.25": 0.6982,
+    "R@0.25": 0.2898,
+    "P_maxF1": 0.5062,
+    "R_maxF1": 0.3255,
+    "mAP50-95_ci": [
+     0.2179,
+     0.2328
+    ],
+    "mAP50_ci": [
+     0.3355,
+     0.3553
+    ],
+    "P@0.25_ci": [
+     0.6898,
+     0.7061
+    ],
+    "R@0.25_ci": [
+     0.2824,
+     0.2978
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2871,
+    "mAP50": 0.4248,
+    "P@0.25": 0.67,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.6079,
+    "R_maxF1": 0.3665,
+    "mAP50-95_ci": [
+     0.269,
+     0.3378
+    ],
+    "mAP50_ci": [
+     0.4,
+     0.4848
+    ],
+    "P@0.25_ci": [
+     0.632,
+     0.7102
+    ],
+    "R@0.25_ci": [
+     0.2551,
+     0.3362
+    ]
+   }
+  },
+  "y11n_qdq_split": {
+   "file": "yolo11n_256_split_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "YOLO11n",
+   "desc": "YOLO11n, split outputs, MinMax",
+   "reference": "fp32_y11n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 63.6,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "y11n_qdq_split": {
+     "mAP50-95": 0.2495,
+     "mAP50": 0.389
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2737,
+    "mAP50": 0.4171,
+    "P@0.25": 0.6747,
+    "R@0.25": 0.2729,
+    "P_maxF1": 0.5711,
+    "R_maxF1": 0.3777
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2251,
+    "mAP50": 0.3441,
+    "P@0.25": 0.7046,
+    "R@0.25": 0.2902,
+    "P_maxF1": 0.5088,
+    "R_maxF1": 0.3269,
+    "mAP50-95_ci": [
+     0.2208,
+     0.2355
+    ],
+    "mAP50_ci": [
+     0.3373,
+     0.357
+    ],
+    "P@0.25_ci": [
+     0.6959,
+     0.7125
+    ],
+    "R@0.25_ci": [
+     0.2827,
+     0.2982
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2937,
+    "mAP50": 0.426,
+    "P@0.25": 0.6734,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.6118,
+    "R_maxF1": 0.3687,
+    "mAP50-95_ci": [
+     0.276,
+     0.3445
+    ],
+    "mAP50_ci": [
+     0.4026,
+     0.4874
+    ],
+    "P@0.25_ci": [
+     0.6331,
+     0.716
+    ],
+    "R@0.25_ci": [
+     0.2556,
+     0.3362
+    ]
+   }
+  },
+  "y11n_qdq_decodefloat": {
+   "file": "yolo11n_256_full_MinMax_df_qdq.onnx",
+   "size": 256,
+   "group": "YOLO11n",
+   "desc": "YOLO11n, joint output, MinMax, box decoding in float",
+   "reference": "fp32_y11n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 60.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "y11n_qdq_decodefloat": {
+     "mAP50-95": 0.2609,
+     "mAP50": 0.3935
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2884,
+    "mAP50": 0.4239,
+    "P@0.25": 0.704,
+    "R@0.25": 0.2701,
+    "P_maxF1": 0.6276,
+    "R_maxF1": 0.364
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.236,
+    "mAP50": 0.3467,
+    "P@0.25": 0.7269,
+    "R@0.25": 0.2903,
+    "P_maxF1": 0.5369,
+    "R_maxF1": 0.3292,
+    "mAP50-95_ci": [
+     0.2311,
+     0.247
+    ],
+    "mAP50_ci": [
+     0.3402,
+     0.3599
+    ],
+    "P@0.25_ci": [
+     0.7186,
+     0.7349
+    ],
+    "R@0.25_ci": [
+     0.2829,
+     0.2984
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.3068,
+    "mAP50": 0.436,
+    "P@0.25": 0.696,
+    "R@0.25": 0.2914,
+    "P_maxF1": 0.5702,
+    "R_maxF1": 0.39,
+    "mAP50-95_ci": [
+     0.2887,
+     0.36
+    ],
+    "mAP50_ci": [
+     0.4103,
+     0.497
+    ],
+    "P@0.25_ci": [
+     0.6541,
+     0.7396
+    ],
+    "R@0.25_ci": [
+     0.2529,
+     0.3347
+    ]
+   }
+  },
+  "y11n_tflite_pertensor": {
+   "file": "yolo11n_256_tflite_per-tensor.tflite",
+   "size": 256,
+   "group": "YOLO11n",
+   "desc": "YOLO11n, TFLite, per-tensor weights",
+   "reference": "fp32_y11n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 61.8,
+   "runtime": "TensorFlow Lite 2.19.0",
+   "board_n100": {
+    "y11n_tflite_pertensor": {
+     "mAP50-95": 0.001,
+     "mAP50": 0.0025
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2516,
+    "mAP50": 0.3839,
+    "P@0.25": 0.64,
+    "R@0.25": 0.2438,
+    "P_maxF1": 0.53,
+    "R_maxF1": 0.3556
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2087,
+    "mAP50": 0.3171,
+    "P@0.25": 0.7084,
+    "R@0.25": 0.2627,
+    "P_maxF1": 0.4778,
+    "R_maxF1": 0.3089,
+    "mAP50-95_ci": [
+     0.2043,
+     0.219
+    ],
+    "mAP50_ci": [
+     0.3104,
+     0.3295
+    ],
+    "P@0.25_ci": [
+     0.6998,
+     0.7166
+    ],
+    "R@0.25_ci": [
+     0.2555,
+     0.2703
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2721,
+    "mAP50": 0.3999,
+    "P@0.25": 0.6544,
+    "R@0.25": 0.262,
+    "P_maxF1": 0.5187,
+    "R_maxF1": 0.3703,
+    "mAP50-95_ci": [
+     0.2506,
+     0.32
+    ],
+    "mAP50_ci": [
+     0.3698,
+     0.4546
+    ],
+    "P@0.25_ci": [
+     0.6106,
+     0.696
+    ],
+    "R@0.25_ci": [
+     0.2242,
+     0.3023
+    ]
+   }
+  },
+  "y11n_tflite_perchannel": {
+   "file": "yolo11n_256_tflite_per-channel.tflite",
+   "size": 256,
+   "group": "YOLO11n",
+   "desc": "YOLO11n, TFLite, per-channel weights",
+   "reference": "fp32_y11n_256",
+   "sets": [
+    "A",
+    "B"
+   ],
+   "seconds": 61.3,
+   "runtime": "TensorFlow Lite 2.19.0",
+   "board_n100": {
+    "y11n_tflite_perchannel": {
+     "mAP50-95": 0.0003,
+     "mAP50": 0.0005
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2793,
+    "mAP50": 0.4259,
+    "P@0.25": 0.6613,
+    "R@0.25": 0.2839,
+    "P_maxF1": 0.5895,
+    "R_maxF1": 0.3779
+   },
+   "A": {
+    "n": 4436,
+    "mAP50-95": 0.2226,
+    "mAP50": 0.3398,
+    "P@0.25": 0.6842,
+    "R@0.25": 0.2925,
+    "P_maxF1": 0.4994,
+    "R_maxF1": 0.3265,
+    "mAP50-95_ci": [
+     0.2179,
+     0.233
+    ],
+    "mAP50_ci": [
+     0.3331,
+     0.3528
+    ],
+    "P@0.25_ci": [
+     0.6755,
+     0.6929
+    ],
+    "R@0.25_ci": [
+     0.2849,
+     0.3006
+    ]
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2815,
+    "mAP50": 0.4177,
+    "P@0.25": 0.6482,
+    "R@0.25": 0.2929,
+    "P_maxF1": 0.4948,
+    "R_maxF1": 0.4008,
+    "mAP50-95_ci": [
+     0.2656,
+     0.3335
+    ],
+    "mAP50_ci": [
+     0.3962,
+     0.4777
+    ],
+    "P@0.25_ci": [
+     0.6071,
+     0.6856
+    ],
+    "R@0.25_ci": [
+     0.2547,
+     0.3371
+    ]
+   }
+  },
+  "v8n_split_qatall_minmax": {
+   "file": "yolov8n_256_split_qatall_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT all layers + MinMax",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2724,
+    "mAP50": 0.4286,
+    "P@0.25": 0.6869,
+    "R@0.25": 0.2825,
+    "P_maxF1": 0.6664,
+    "R_maxF1": 0.3485
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.285,
+    "mAP50": 0.429,
+    "P@0.25": 0.6699,
+    "R@0.25": 0.3017,
+    "P_maxF1": 0.6106,
+    "R_maxF1": 0.365,
+    "mAP50-95_ci": [
+     0.2636,
+     0.3346
+    ],
+    "mAP50_ci": [
+     0.3974,
+     0.4856
+    ],
+    "P@0.25_ci": [
+     0.6258,
+     0.7132
+    ],
+    "R@0.25_ci": [
+     0.262,
+     0.3469
+    ]
+   }
+  },
+  "v8n_split_qatall_percentile": {
+   "file": "yolov8n_256_split_qatall_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT all layers + Percentile",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2664,
+    "mAP50": 0.4185,
+    "P@0.25": 0.7232,
+    "R@0.25": 0.2715,
+    "P_maxF1": 0.7817,
+    "R_maxF1": 0.3209
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2831,
+    "mAP50": 0.4232,
+    "P@0.25": 0.6991,
+    "R@0.25": 0.2907,
+    "P_maxF1": 0.583,
+    "R_maxF1": 0.39,
+    "mAP50-95_ci": [
+     0.2646,
+     0.3322
+    ],
+    "mAP50_ci": [
+     0.3953,
+     0.4804
+    ],
+    "P@0.25_ci": [
+     0.6597,
+     0.7371
+    ],
+    "R@0.25_ci": [
+     0.2521,
+     0.3325
+    ]
+   }
+  },
+  "v8n_split_qatall_percentile_silu6": {
+   "file": "yolov8n_256_split_qatall_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT all layers + Percentile + SiLU bound",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.2,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2696,
+    "mAP50": 0.4286,
+    "P@0.25": 0.6926,
+    "R@0.25": 0.2715,
+    "P_maxF1": 0.7217,
+    "R_maxF1": 0.3201
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2844,
+    "mAP50": 0.4253,
+    "P@0.25": 0.6904,
+    "R@0.25": 0.2921,
+    "P_maxF1": 0.5952,
+    "R_maxF1": 0.3682,
+    "mAP50-95_ci": [
+     0.2659,
+     0.3355
+    ],
+    "mAP50_ci": [
+     0.3981,
+     0.4836
+    ],
+    "P@0.25_ci": [
+     0.6502,
+     0.7296
+    ],
+    "R@0.25_ci": [
+     0.2542,
+     0.3336
+    ]
+   }
+  },
+  "v8n_split_qattop16_minmax": {
+   "file": "yolov8n_256_split_qattop16_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT 16 sensitive layers + MinMax",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2612,
+    "mAP50": 0.426,
+    "P@0.25": 0.6592,
+    "R@0.25": 0.2867,
+    "P_maxF1": 0.6808,
+    "R_maxF1": 0.341
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2754,
+    "mAP50": 0.4242,
+    "P@0.25": 0.6338,
+    "R@0.25": 0.3032,
+    "P_maxF1": 0.5681,
+    "R_maxF1": 0.3706,
+    "mAP50-95_ci": [
+     0.2547,
+     0.322
+    ],
+    "mAP50_ci": [
+     0.3897,
+     0.4772
+    ],
+    "P@0.25_ci": [
+     0.5935,
+     0.6744
+    ],
+    "R@0.25_ci": [
+     0.2648,
+     0.3461
+    ]
+   }
+  },
+  "v8n_split_qattop16_percentile": {
+   "file": "yolov8n_256_split_qattop16_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT 16 sensitive layers + Percentile",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "v8n_split_qattop16_percentile": {
+     "mAP50-95": 0.2667,
+     "mAP50": 0.4147
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.27,
+    "mAP50": 0.4184,
+    "P@0.25": 0.67,
+    "R@0.25": 0.2784,
+    "P_maxF1": 0.7259,
+    "R_maxF1": 0.335
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2846,
+    "mAP50": 0.425,
+    "P@0.25": 0.6554,
+    "R@0.25": 0.301,
+    "P_maxF1": 0.5677,
+    "R_maxF1": 0.3881,
+    "mAP50-95_ci": [
+     0.266,
+     0.3364
+    ],
+    "mAP50_ci": [
+     0.3954,
+     0.4838
+    ],
+    "P@0.25_ci": [
+     0.6156,
+     0.6942
+    ],
+    "R@0.25_ci": [
+     0.2612,
+     0.3453
+    ]
+   }
+  },
+  "v8n_split_qattop16_percentile_silu6": {
+   "file": "yolov8n_256_split_qattop16_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "QAT",
+   "desc": "QAT 16 sensitive layers + Percentile + SiLU bound",
+   "reference": "fp32_v8n_256",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2715,
+    "mAP50": 0.4337,
+    "P@0.25": 0.6634,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.6996,
+    "R_maxF1": 0.3373
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2899,
+    "mAP50": 0.4356,
+    "P@0.25": 0.6613,
+    "R@0.25": 0.3002,
+    "P_maxF1": 0.6426,
+    "R_maxF1": 0.3609,
+    "mAP50-95_ci": [
+     0.2671,
+     0.3388
+    ],
+    "mAP50_ci": [
+     0.404,
+     0.4902
+    ],
+    "P@0.25_ci": [
+     0.6225,
+     0.7007
+    ],
+    "R@0.25_ci": [
+     0.2603,
+     0.3433
+    ]
+   }
+  },
+  "ft_silu_fp32": {
+   "file": "ft_silu_256_split.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "Fine-tuned with SiLU, FP32",
+   "reference": null,
+   "sets": [
+    "B"
+   ],
+   "seconds": 3.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2787,
+    "mAP50": 0.405,
+    "P@0.25": 0.5833,
+    "R@0.25": 0.3006,
+    "P_maxF1": 0.5414,
+    "R_maxF1": 0.3777
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2853,
+    "mAP50": 0.4153,
+    "P@0.25": 0.5954,
+    "R@0.25": 0.3216,
+    "P_maxF1": 0.5547,
+    "R_maxF1": 0.3864,
+    "mAP50-95_ci": [
+     0.2655,
+     0.3375
+    ],
+    "mAP50_ci": [
+     0.3842,
+     0.4727
+    ],
+    "P@0.25_ci": [
+     0.5475,
+     0.6388
+    ],
+    "R@0.25_ci": [
+     0.2837,
+     0.3611
+    ]
+   }
+  },
+  "ft_relu6_fp32": {
+   "file": "ft_relu6_256_split.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "Fine-tuned with ReLU6, FP32",
+   "reference": null,
+   "sets": [
+    "B"
+   ],
+   "seconds": 3.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2724,
+    "mAP50": 0.4116,
+    "P@0.25": 0.5994,
+    "R@0.25": 0.2964,
+    "P_maxF1": 0.4508,
+    "R_maxF1": 0.3992
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2765,
+    "mAP50": 0.4155,
+    "P@0.25": 0.6,
+    "R@0.25": 0.3201,
+    "P_maxF1": 0.5713,
+    "R_maxF1": 0.3761,
+    "mAP50-95_ci": [
+     0.2609,
+     0.3318
+    ],
+    "mAP50_ci": [
+     0.3882,
+     0.4726
+    ],
+    "P@0.25_ci": [
+     0.5582,
+     0.6418
+    ],
+    "R@0.25_ci": [
+     0.2825,
+     0.3606
+    ]
+   }
+  },
+  "ft_silu_split_minmax": {
+   "file": "ft_silu_256_split_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "SiLU, split, MinMax",
+   "reference": "ft_silu_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.5,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2388,
+    "mAP50": 0.3733,
+    "P@0.25": 0.53,
+    "R@0.25": 0.2812,
+    "P_maxF1": 0.4936,
+    "R_maxF1": 0.3427
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2541,
+    "mAP50": 0.3806,
+    "P@0.25": 0.5438,
+    "R@0.25": 0.3061,
+    "P_maxF1": 0.457,
+    "R_maxF1": 0.3606,
+    "mAP50-95_ci": [
+     0.237,
+     0.304
+    ],
+    "mAP50_ci": [
+     0.3519,
+     0.4406
+    ],
+    "P@0.25_ci": [
+     0.4942,
+     0.5889
+    ],
+    "R@0.25_ci": [
+     0.2677,
+     0.3478
+    ]
+   }
+  },
+  "ft_silu_split_percentile": {
+   "file": "ft_silu_256_split_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "SiLU, split, Percentile",
+   "reference": "ft_silu_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "ft_silu_split_percentile": {
+     "mAP50-95": 0.2622,
+     "mAP50": 0.4139
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2591,
+    "mAP50": 0.4115,
+    "P@0.25": 0.5457,
+    "R@0.25": 0.3227,
+    "P_maxF1": 0.5161,
+    "R_maxF1": 0.4008
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2626,
+    "mAP50": 0.4149,
+    "P@0.25": 0.5492,
+    "R@0.25": 0.3407,
+    "P_maxF1": 0.5097,
+    "R_maxF1": 0.3991,
+    "mAP50-95_ci": [
+     0.2458,
+     0.3143
+    ],
+    "mAP50_ci": [
+     0.383,
+     0.475
+    ],
+    "P@0.25_ci": [
+     0.5065,
+     0.5906
+    ],
+    "R@0.25_ci": [
+     0.3015,
+     0.3835
+    ]
+   }
+  },
+  "ft_silu_split_minmax_silu6": {
+   "file": "ft_silu_256_split_MinMax_silu6_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "SiLU, split, MinMax + SiLU bound",
+   "reference": "ft_silu_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "ft_silu_split_minmax_silu6": {
+     "mAP50-95": 0.2604,
+     "mAP50": 0.3825
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2609,
+    "mAP50": 0.4044,
+    "P@0.25": 0.5737,
+    "R@0.25": 0.2964,
+    "P_maxF1": 0.5534,
+    "R_maxF1": 0.3678
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2651,
+    "mAP50": 0.4081,
+    "P@0.25": 0.5811,
+    "R@0.25": 0.3216,
+    "P_maxF1": 0.5053,
+    "R_maxF1": 0.3858,
+    "mAP50-95_ci": [
+     0.2459,
+     0.3132
+    ],
+    "mAP50_ci": [
+     0.3766,
+     0.4656
+    ],
+    "P@0.25_ci": [
+     0.5363,
+     0.623
+    ],
+    "R@0.25_ci": [
+     0.2807,
+     0.3633
+    ]
+   }
+  },
+  "ft_silu_split_percentile_silu6": {
+   "file": "ft_silu_256_split_Percentile_silu6_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "SiLU, split, Percentile + SiLU bound",
+   "reference": "ft_silu_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2575,
+    "mAP50": 0.4081,
+    "P@0.25": 0.5365,
+    "R@0.25": 0.3158,
+    "P_maxF1": 0.5421,
+    "R_maxF1": 0.3726
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2703,
+    "mAP50": 0.4144,
+    "P@0.25": 0.5416,
+    "R@0.25": 0.3355,
+    "P_maxF1": 0.5167,
+    "R_maxF1": 0.3993,
+    "mAP50-95_ci": [
+     0.2518,
+     0.3211
+    ],
+    "mAP50_ci": [
+     0.3831,
+     0.4724
+    ],
+    "P@0.25_ci": [
+     0.4983,
+     0.5869
+    ],
+    "R@0.25_ci": [
+     0.296,
+     0.3787
+    ]
+   }
+  },
+  "ft_relu6_split_minmax": {
+   "file": "ft_relu6_256_split_MinMax_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "ReLU6, split, MinMax",
+   "reference": "ft_relu6_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.4,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "ft_relu6_split_minmax": {
+     "mAP50-95": 0.2463,
+     "mAP50": 0.3985
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2452,
+    "mAP50": 0.4032,
+    "P@0.25": 0.6283,
+    "R@0.25": 0.2645,
+    "P_maxF1": 0.5773,
+    "R_maxF1": 0.3415
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2622,
+    "mAP50": 0.4031,
+    "P@0.25": 0.6219,
+    "R@0.25": 0.2965,
+    "P_maxF1": 0.5057,
+    "R_maxF1": 0.3868,
+    "mAP50-95_ci": [
+     0.2491,
+     0.3128
+    ],
+    "mAP50_ci": [
+     0.3779,
+     0.4619
+    ],
+    "P@0.25_ci": [
+     0.5759,
+     0.6657
+    ],
+    "R@0.25_ci": [
+     0.2597,
+     0.3369
+    ]
+   }
+  },
+  "ft_relu6_split_percentile": {
+   "file": "ft_relu6_256_split_Percentile_qdq.onnx",
+   "size": 256,
+   "group": "fine-tuned",
+   "desc": "ReLU6, split, Percentile",
+   "reference": "ft_relu6_fp32",
+   "sets": [
+    "B"
+   ],
+   "seconds": 2.3,
+   "runtime": "ONNX Runtime 1.21.0",
+   "board_n100": {
+    "ft_relu6_split_percentile": {
+     "mAP50-95": 0.2575,
+     "mAP50": 0.4134
+    }
+   },
+   "B100": {
+    "n": 100,
+    "mAP50-95": 0.2672,
+    "mAP50": 0.4016,
+    "P@0.25": 0.5879,
+    "R@0.25": 0.2964,
+    "P_maxF1": 0.4211,
+    "R_maxF1": 0.3988
+   },
+   "B": {
+    "n": 200,
+    "mAP50-95": 0.2669,
+    "mAP50": 0.405,
+    "P@0.25": 0.5795,
+    "R@0.25": 0.3164,
+    "P_maxF1": 0.5334,
+    "R_maxF1": 0.381,
+    "mAP50-95_ci": [
+     0.2507,
+     0.3175
+    ],
+    "mAP50_ci": [
+     0.3785,
+     0.4633
+    ],
+    "P@0.25_ci": [
+     0.5403,
+     0.6198
+    ],
+    "R@0.25_ci": [
+     0.2795,
+     0.3548
+    ]
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "set": "A",
+   "a": "v8n_qdq_split",
+   "b": "v8n_qdq_minmax",
+   "question": "split outputs vs joint output, both MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2148,
+    "b": 0.2124,
+    "diff": 0.0024,
+    "lo": 0.0016,
+    "hi": 0.0031,
+    "sd": 0.0004,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3298,
+    "b": 0.3289,
+    "diff": 0.0009,
+    "lo": -0.0008,
+    "hi": 0.0021,
+    "sd": 0.0008,
+    "p": 0.266,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile",
+   "b": "v8n_qdq_split",
+   "question": "Percentile vs MinMax (split)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2148,
+    "diff": 0.008,
+    "lo": 0.0059,
+    "hi": 0.0104,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3396,
+    "b": 0.3298,
+    "diff": 0.0099,
+    "lo": 0.0051,
+    "hi": 0.0141,
+    "sd": 0.0024,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_entropy",
+   "b": "v8n_qdq_split",
+   "question": "Entropy vs MinMax (split)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2196,
+    "b": 0.2148,
+    "diff": 0.0048,
+    "lo": 0.0024,
+    "hi": 0.007,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3336,
+    "b": 0.3298,
+    "diff": 0.0038,
+    "lo": -0.0008,
+    "hi": 0.0073,
+    "sd": 0.0021,
+    "p": 0.09,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_entropy",
+   "b": "v8n_split_percentile",
+   "question": "Entropy vs Percentile (split)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2196,
+    "b": 0.2228,
+    "diff": -0.0032,
+    "lo": -0.0057,
+    "hi": -0.0013,
+    "sd": 0.0011,
+    "p": 0.002,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3336,
+    "b": 0.3396,
+    "diff": -0.0061,
+    "lo": -0.0103,
+    "hi": -0.0028,
+    "sd": 0.0019,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_percentile",
+   "b": "v8n_qdq_minmax",
+   "question": "Percentile vs MinMax (joint)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2124,
+    "diff": 0.0084,
+    "lo": 0.0063,
+    "hi": 0.0109,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3391,
+    "b": 0.3289,
+    "diff": 0.0102,
+    "lo": 0.0045,
+    "hi": 0.0143,
+    "sd": 0.0026,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_entropy",
+   "b": "v8n_qdq_minmax",
+   "question": "Entropy vs MinMax (joint)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2167,
+    "b": 0.2124,
+    "diff": 0.0043,
+    "lo": 0.0021,
+    "hi": 0.0065,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3322,
+    "b": 0.3289,
+    "diff": 0.0032,
+    "lo": -0.0019,
+    "hi": 0.0068,
+    "sd": 0.0022,
+    "p": 0.19,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_minmax_silu6",
+   "b": "v8n_qdq_split",
+   "question": "SiLU lower bound -6 on MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2209,
+    "b": 0.2148,
+    "diff": 0.0061,
+    "lo": 0.0036,
+    "hi": 0.0103,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3377,
+    "b": 0.3298,
+    "diff": 0.0079,
+    "lo": 0.0031,
+    "hi": 0.0127,
+    "sd": 0.0025,
+    "p": 0.01,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile_silu6",
+   "b": "v8n_split_percentile",
+   "question": "SiLU lower bound -6 on Percentile",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2252,
+    "b": 0.2228,
+    "diff": 0.0024,
+    "lo": 0.0007,
+    "hi": 0.004,
+    "sd": 0.0008,
+    "p": 0.004,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3431,
+    "b": 0.3396,
+    "diff": 0.0035,
+    "lo": 0.0,
+    "hi": 0.0061,
+    "sd": 0.0016,
+    "p": 0.05,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_taac",
+   "b": "v8n_qdq_split",
+   "question": "TAAC vs MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2148,
+    "diff": 0.0061,
+    "lo": 0.004,
+    "hi": 0.0093,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3298,
+    "diff": 0.0076,
+    "lo": 0.0042,
+    "hi": 0.0121,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_taac",
+   "b": "v8n_split_percentile",
+   "question": "TAAC vs Percentile",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2228,
+    "diff": -0.002,
+    "lo": -0.004,
+    "hi": 0.0007,
+    "sd": 0.0012,
+    "p": 0.136,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3396,
+    "diff": -0.0022,
+    "lo": -0.0061,
+    "hi": 0.0026,
+    "sd": 0.0023,
+    "p": 0.388,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_div96",
+   "b": "v8n_qdq_split",
+   "question": "96 selected calibration images vs all 300 (MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2161,
+    "b": 0.2148,
+    "diff": 0.0013,
+    "lo": -0.0003,
+    "hi": 0.0032,
+    "sd": 0.0009,
+    "p": 0.134,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3307,
+    "b": 0.3298,
+    "diff": 0.0009,
+    "lo": -0.0016,
+    "hi": 0.0034,
+    "sd": 0.0013,
+    "p": 0.574,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_minmax",
+   "b": "v8n_qdq_split",
+   "question": "decoupled vs split head (MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.217,
+    "b": 0.2148,
+    "diff": 0.0022,
+    "lo": 0.0012,
+    "hi": 0.003,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3316,
+    "b": 0.3298,
+    "diff": 0.0018,
+    "lo": 0.0,
+    "hi": 0.0031,
+    "sd": 0.0008,
+    "p": 0.05,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile",
+   "b": "v8n_split_percentile",
+   "question": "decoupled vs split head (Percentile)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2249,
+    "b": 0.2228,
+    "diff": 0.0021,
+    "lo": 0.0012,
+    "hi": 0.0034,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3427,
+    "b": 0.3396,
+    "diff": 0.0031,
+    "lo": 0.0012,
+    "hi": 0.0066,
+    "sd": 0.0014,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "decoupled vs split head (Percentile + SiLU bound)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2273,
+    "b": 0.2252,
+    "diff": 0.0021,
+    "lo": 0.0012,
+    "hi": 0.003,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3454,
+    "b": 0.3431,
+    "diff": 0.0023,
+    "lo": 0.001,
+    "hi": 0.0037,
+    "sd": 0.0007,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig10",
+   "b": "v8n_dsplit_percentile_silu6",
+   "question": "Sigmoid lower bound -10",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2275,
+    "b": 0.2273,
+    "diff": 0.0002,
+    "lo": -0.0005,
+    "hi": 0.0009,
+    "sd": 0.0004,
+    "p": 0.66,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3463,
+    "b": 0.3454,
+    "diff": 0.0009,
+    "lo": -0.0007,
+    "hi": 0.003,
+    "sd": 0.001,
+    "p": 0.554,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "v8n_dsplit_percentile_silu6",
+   "question": "Sigmoid lower bound -8",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2273,
+    "diff": 0.0001,
+    "lo": -0.0006,
+    "hi": 0.0009,
+    "sd": 0.0004,
+    "p": 0.764,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.3454,
+    "diff": 0.0012,
+    "lo": -0.0005,
+    "hi": 0.0035,
+    "sd": 0.0011,
+    "p": 0.44,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "v8n_dsplit_percentile_silu6",
+   "question": "Sigmoid lower bound -6",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2273,
+    "diff": 0.0054,
+    "lo": 0.0044,
+    "hi": 0.0061,
+    "sd": 0.0004,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.3454,
+    "diff": 0.0064,
+    "lo": 0.0052,
+    "hi": 0.0073,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "v8n_dsplit_percentile_silu6_sig8",
+   "question": "Sigmoid bound -6 vs -8",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2274,
+    "diff": 0.0053,
+    "lo": 0.0042,
+    "hi": 0.0061,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.3466,
+    "diff": 0.0051,
+    "lo": 0.0028,
+    "hi": 0.007,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "v8n_split_percentile",
+   "question": "decoupled + both bounds vs split Percentile",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2228,
+    "diff": 0.0046,
+    "lo": 0.0031,
+    "hi": 0.0061,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.3396,
+    "diff": 0.007,
+    "lo": 0.0044,
+    "hi": 0.0089,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "decoupled + both bounds vs split Percentile + SiLU bound",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2252,
+    "diff": 0.0075,
+    "lo": 0.0062,
+    "hi": 0.0086,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.3431,
+    "diff": 0.0086,
+    "lo": 0.0067,
+    "hi": 0.0104,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_cut_split_percentile_silu6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "cut head vs whole head in INT8 (Percentile + SiLU bound)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2351,
+    "b": 0.2252,
+    "diff": 0.0099,
+    "lo": 0.0088,
+    "hi": 0.0111,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3464,
+    "b": 0.3431,
+    "diff": 0.0033,
+    "lo": 0.0019,
+    "hi": 0.0049,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_cut_split_percentile_silu6",
+   "b": "v8n_dsplit_percentile_silu6_sig8",
+   "question": "cut head vs decoupled head with both bounds",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2351,
+    "b": 0.2274,
+    "diff": 0.0077,
+    "lo": 0.0065,
+    "hi": 0.009,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3464,
+    "b": 0.3466,
+    "diff": -0.0002,
+    "lo": -0.0026,
+    "hi": 0.002,
+    "sd": 0.0012,
+    "p": 0.972,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_minmax",
+   "b": "v8n_320_qdq_split",
+   "question": "320 px: cut head vs whole head in INT8 (MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2757,
+    "b": 0.2612,
+    "diff": 0.0146,
+    "lo": 0.0131,
+    "hi": 0.0165,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4027,
+    "b": 0.3958,
+    "diff": 0.0069,
+    "lo": 0.0046,
+    "hi": 0.0097,
+    "sd": 0.0013,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_percentile_silu6",
+   "b": "v8n_320_split_percentile_silu6",
+   "question": "320 px: cut head vs whole head in INT8 (Percentile + SiLU bound)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2822,
+    "b": 0.27,
+    "diff": 0.0122,
+    "lo": 0.0108,
+    "hi": 0.0141,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4097,
+    "b": 0.4039,
+    "diff": 0.0058,
+    "lo": 0.0041,
+    "hi": 0.0078,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_percentile_silu6",
+   "b": "v8n_320_cut_split_minmax",
+   "question": "320 px, cut head: Percentile + SiLU bound vs MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2822,
+    "b": 0.2757,
+    "diff": 0.0065,
+    "lo": 0.0044,
+    "hi": 0.0089,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4097,
+    "b": 0.4027,
+    "diff": 0.007,
+    "lo": 0.0042,
+    "hi": 0.0097,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_split_percentile_silu6",
+   "b": "v8n_320_qdq_split",
+   "question": "320 px, whole head: Percentile + SiLU bound vs MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.27,
+    "b": 0.2612,
+    "diff": 0.0088,
+    "lo": 0.0068,
+    "hi": 0.0111,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4039,
+    "b": 0.3958,
+    "diff": 0.0081,
+    "lo": 0.0052,
+    "hi": 0.0114,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_percentile_silu6",
+   "b": "v8n_cut_split_percentile_silu6",
+   "question": "320 vs 256 px (cut head, Percentile + SiLU bound)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2822,
+    "b": 0.2351,
+    "diff": 0.0471,
+    "lo": 0.0429,
+    "hi": 0.0526,
+    "sd": 0.0025,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4097,
+    "b": 0.3464,
+    "diff": 0.0632,
+    "lo": 0.0573,
+    "hi": 0.0706,
+    "sd": 0.0034,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_decodefloat",
+   "b": "v8n_qdq_minmax",
+   "question": "box decoding in float vs all INT8 (joint, MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2256,
+    "b": 0.2124,
+    "diff": 0.0132,
+    "lo": 0.0121,
+    "hi": 0.0148,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3341,
+    "b": 0.3289,
+    "diff": 0.0052,
+    "lo": 0.0024,
+    "hi": 0.0072,
+    "sd": 0.0011,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_headfloat",
+   "b": "v8n_qdq_minmax",
+   "question": "whole head in float vs all INT8 (joint, MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2263,
+    "b": 0.2124,
+    "diff": 0.0139,
+    "lo": 0.0128,
+    "hi": 0.0156,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.335,
+    "b": 0.3289,
+    "diff": 0.0061,
+    "lo": 0.0035,
+    "hi": 0.0079,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_ul_stedgeai",
+   "b": "v8n_qdq_minmax",
+   "question": "Ultralytics stedgeai export vs own joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2124,
+    "diff": 0.0033,
+    "lo": 0.0011,
+    "hi": 0.0061,
+    "sd": 0.0013,
+    "p": 0.01,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3327,
+    "b": 0.3289,
+    "diff": 0.0038,
+    "lo": -0.0022,
+    "hi": 0.0098,
+    "sd": 0.0031,
+    "p": 0.208,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_ul_stedgeai",
+   "b": "v8n_qdq_percentile",
+   "question": "Ultralytics stedgeai export vs own joint Percentile",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2208,
+    "diff": -0.0051,
+    "lo": -0.007,
+    "hi": -0.003,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3327,
+    "b": 0.3391,
+    "diff": -0.0064,
+    "lo": -0.0096,
+    "hi": -0.002,
+    "sd": 0.0019,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_minmax",
+   "b": "v8n_qdq_split",
+   "question": "BRECQ weights (MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2155,
+    "b": 0.2148,
+    "diff": 0.0008,
+    "lo": -0.0016,
+    "hi": 0.0032,
+    "sd": 0.0012,
+    "p": 0.602,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3317,
+    "b": 0.3298,
+    "diff": 0.0019,
+    "lo": -0.0022,
+    "hi": 0.0052,
+    "sd": 0.002,
+    "p": 0.51,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile",
+   "b": "v8n_split_percentile",
+   "question": "BRECQ weights (Percentile)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2229,
+    "b": 0.2228,
+    "diff": 0.0001,
+    "lo": -0.0018,
+    "hi": 0.0017,
+    "sd": 0.0009,
+    "p": 0.91,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3396,
+    "diff": 0.0003,
+    "lo": -0.0025,
+    "hi": 0.0024,
+    "sd": 0.0012,
+    "p": 0.882,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile_silu6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "BRECQ weights (Percentile + SiLU bound)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2247,
+    "b": 0.2252,
+    "diff": -0.0005,
+    "lo": -0.002,
+    "hi": 0.001,
+    "sd": 0.0008,
+    "p": 0.616,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3406,
+    "b": 0.3431,
+    "diff": -0.0025,
+    "lo": -0.0043,
+    "hi": -0.0004,
+    "sd": 0.001,
+    "p": 0.01,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_base",
+   "b": "v8n_split_div96",
+   "question": "Quark MinMax vs own MinMax, same 96 images",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2161,
+    "diff": -0.0003,
+    "lo": -0.0021,
+    "hi": 0.0012,
+    "sd": 0.0009,
+    "p": 0.618,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3321,
+    "b": 0.3307,
+    "diff": 0.0014,
+    "lo": -0.0024,
+    "hi": 0.0047,
+    "sd": 0.0019,
+    "p": 0.558,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_bc",
+   "b": "v8n_split_quark_base",
+   "question": "Quark bias correction",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2159,
+    "b": 0.2158,
+    "diff": 0.0001,
+    "lo": -0.0023,
+    "hi": 0.0037,
+    "sd": 0.0016,
+    "p": 0.894,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3345,
+    "b": 0.3321,
+    "diff": 0.0024,
+    "lo": -0.0014,
+    "hi": 0.0077,
+    "sd": 0.0024,
+    "p": 0.262,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaround",
+   "b": "v8n_split_quark_base",
+   "question": "Quark AdaRound",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2188,
+    "b": 0.2158,
+    "diff": 0.003,
+    "lo": -0.0001,
+    "hi": 0.0075,
+    "sd": 0.0019,
+    "p": 0.054,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3372,
+    "b": 0.3321,
+    "diff": 0.0051,
+    "lo": 0.0009,
+    "hi": 0.0101,
+    "sd": 0.0023,
+    "p": 0.01,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant",
+   "b": "v8n_split_quark_base",
+   "question": "Quark AdaQuant",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2213,
+    "b": 0.2158,
+    "diff": 0.0055,
+    "lo": 0.0029,
+    "hi": 0.0093,
+    "sd": 0.0017,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3321,
+    "diff": 0.0053,
+    "lo": 0.0011,
+    "hi": 0.0103,
+    "sd": 0.0024,
+    "p": 0.014,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant_silu6",
+   "b": "v8n_split_quark_adaquant",
+   "question": "SiLU bound on Quark AdaQuant",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2213,
+    "diff": 0.0015,
+    "lo": -0.0006,
+    "hi": 0.0042,
+    "sd": 0.0012,
+    "p": 0.142,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3374,
+    "diff": 0.0024,
+    "lo": -0.0006,
+    "hi": 0.0064,
+    "sd": 0.0018,
+    "p": 0.102,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_bc_own",
+   "b": "v8n_qdq_split",
+   "question": "own bias correction",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.1932,
+    "b": 0.2148,
+    "diff": -0.0215,
+    "lo": -0.0239,
+    "hi": -0.018,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3081,
+    "b": 0.3298,
+    "diff": -0.0216,
+    "lo": -0.0269,
+    "hi": -0.0168,
+    "sd": 0.0025,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_tflite_perchannel",
+   "b": "v8n_tflite_pertensor",
+   "question": "per-channel vs per-tensor weights (TFLite, YOLOv8n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2143,
+    "b": 0.2081,
+    "diff": 0.0062,
+    "lo": 0.004,
+    "hi": 0.0085,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3291,
+    "b": 0.3222,
+    "diff": 0.0069,
+    "lo": 0.0036,
+    "hi": 0.0102,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_tflite_perchannel",
+   "b": "y11n_tflite_pertensor",
+   "question": "per-channel vs per-tensor weights (TFLite, YOLO11n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2226,
+    "b": 0.2087,
+    "diff": 0.0139,
+    "lo": 0.0112,
+    "hi": 0.017,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3398,
+    "b": 0.3171,
+    "diff": 0.0227,
+    "lo": 0.0192,
+    "hi": 0.027,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_minmax",
+   "b": "v8n_tflite_perchannel",
+   "question": "ONNX QDQ vs TFLite, both per-channel, joint output (YOLOv8n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2124,
+    "b": 0.2143,
+    "diff": -0.0019,
+    "lo": -0.004,
+    "hi": 0.0002,
+    "sd": 0.001,
+    "p": 0.084,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3289,
+    "b": 0.3291,
+    "diff": -0.0002,
+    "lo": -0.0033,
+    "hi": 0.0049,
+    "sd": 0.0021,
+    "p": 0.986,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_minmax",
+   "b": "v8n_tflite_pertensor",
+   "question": "ONNX QDQ (per-channel) vs TFLite per-tensor (YOLOv8n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2124,
+    "b": 0.2081,
+    "diff": 0.0043,
+    "lo": 0.0022,
+    "hi": 0.0066,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3289,
+    "b": 0.3222,
+    "diff": 0.0068,
+    "lo": 0.003,
+    "hi": 0.012,
+    "sd": 0.0023,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_minmax",
+   "b": "y11n_tflite_perchannel",
+   "question": "ONNX QDQ vs TFLite, both per-channel, joint output (YOLO11n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2221,
+    "b": 0.2226,
+    "diff": -0.0005,
+    "lo": -0.0023,
+    "hi": 0.0025,
+    "sd": 0.0012,
+    "p": 0.698,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3422,
+    "b": 0.3398,
+    "diff": 0.0024,
+    "lo": -0.0004,
+    "hi": 0.006,
+    "sd": 0.0017,
+    "p": 0.104,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_minmax",
+   "b": "y11n_tflite_pertensor",
+   "question": "ONNX QDQ (per-channel) vs TFLite per-tensor (YOLO11n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2221,
+    "b": 0.2087,
+    "diff": 0.0134,
+    "lo": 0.0105,
+    "hi": 0.0173,
+    "sd": 0.0017,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3422,
+    "b": 0.3171,
+    "diff": 0.0251,
+    "lo": 0.0213,
+    "hi": 0.0299,
+    "sd": 0.0023,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_split",
+   "b": "v8n_tflite_pertensor",
+   "question": "split QDQ vs TFLite per-tensor",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2148,
+    "b": 0.2081,
+    "diff": 0.0067,
+    "lo": 0.0044,
+    "hi": 0.0091,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3298,
+    "b": 0.3222,
+    "diff": 0.0076,
+    "lo": 0.0041,
+    "hi": 0.0125,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_taac",
+   "b": "v8n_tflite_pertensor",
+   "question": "TAAC vs TFLite per-tensor",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2081,
+    "diff": 0.0127,
+    "lo": 0.0103,
+    "hi": 0.0163,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3222,
+    "diff": 0.0152,
+    "lo": 0.0116,
+    "hi": 0.0207,
+    "sd": 0.0024,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "v8n_tflite_pertensor",
+   "question": "decoupled + both bounds vs TFLite per-tensor",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2081,
+    "diff": 0.0193,
+    "lo": 0.017,
+    "hi": 0.022,
+    "sd": 0.0013,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.3222,
+    "diff": 0.0244,
+    "lo": 0.0202,
+    "hi": 0.0285,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "fp32_v8n_192",
+   "b": "fp32_v8n_256",
+   "question": "192 vs 256 px (FP32)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.1805,
+    "b": 0.2369,
+    "diff": -0.0564,
+    "lo": -0.0616,
+    "hi": -0.0512,
+    "sd": 0.0027,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2693,
+    "b": 0.348,
+    "diff": -0.0787,
+    "lo": -0.0853,
+    "hi": -0.0721,
+    "sd": 0.0034,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "fp32_v8n_320",
+   "b": "fp32_v8n_256",
+   "question": "320 vs 256 px (FP32)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2849,
+    "b": 0.2369,
+    "diff": 0.048,
+    "lo": 0.044,
+    "hi": 0.0536,
+    "sd": 0.0024,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4123,
+    "b": 0.348,
+    "diff": 0.0643,
+    "lo": 0.0584,
+    "hi": 0.072,
+    "sd": 0.0035,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_192_qdq_minmax",
+   "b": "v8n_qdq_minmax",
+   "question": "192 vs 256 px (joint MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.162,
+    "b": 0.2124,
+    "diff": -0.0504,
+    "lo": -0.0547,
+    "hi": -0.047,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2518,
+    "b": 0.3289,
+    "diff": -0.0771,
+    "lo": -0.0842,
+    "hi": -0.0709,
+    "sd": 0.0033,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_qdq_minmax",
+   "b": "v8n_qdq_minmax",
+   "question": "320 vs 256 px (joint MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2586,
+    "b": 0.2124,
+    "diff": 0.0461,
+    "lo": 0.0423,
+    "hi": 0.0508,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.393,
+    "b": 0.3289,
+    "diff": 0.0641,
+    "lo": 0.0579,
+    "hi": 0.0705,
+    "sd": 0.0033,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_192_qdq_split",
+   "b": "v8n_qdq_split",
+   "question": "192 vs 256 px (split MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.164,
+    "b": 0.2148,
+    "diff": -0.0508,
+    "lo": -0.055,
+    "hi": -0.0472,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2534,
+    "b": 0.3298,
+    "diff": -0.0763,
+    "lo": -0.0837,
+    "hi": -0.0702,
+    "sd": 0.0032,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_qdq_split",
+   "b": "v8n_qdq_split",
+   "question": "320 vs 256 px (split MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2612,
+    "b": 0.2148,
+    "diff": 0.0464,
+    "lo": 0.0424,
+    "hi": 0.0511,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3958,
+    "b": 0.3298,
+    "diff": 0.066,
+    "lo": 0.0597,
+    "hi": 0.0727,
+    "sd": 0.0033,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_192_qdq_split",
+   "b": "v8n_192_qdq_minmax",
+   "question": "split vs joint output at 192 px",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.164,
+    "b": 0.162,
+    "diff": 0.002,
+    "lo": 0.0014,
+    "hi": 0.0027,
+    "sd": 0.0003,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2534,
+    "b": 0.2518,
+    "diff": 0.0016,
+    "lo": 0.0007,
+    "hi": 0.0025,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_qdq_split",
+   "b": "v8n_320_qdq_minmax",
+   "question": "split vs joint output at 320 px",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2612,
+    "b": 0.2586,
+    "diff": 0.0026,
+    "lo": 0.0013,
+    "hi": 0.0046,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3958,
+    "b": 0.393,
+    "diff": 0.0027,
+    "lo": 0.0007,
+    "hi": 0.0062,
+    "sd": 0.0014,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "fp32_y11n_256",
+   "b": "fp32_v8n_256",
+   "question": "YOLO11n vs YOLOv8n (FP32)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2439,
+    "b": 0.2369,
+    "diff": 0.0071,
+    "lo": 0.0032,
+    "hi": 0.0109,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3567,
+    "b": 0.348,
+    "diff": 0.0087,
+    "lo": 0.0036,
+    "hi": 0.0144,
+    "sd": 0.0027,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_minmax",
+   "b": "v8n_qdq_minmax",
+   "question": "YOLO11n vs YOLOv8n (joint MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2221,
+    "b": 0.2124,
+    "diff": 0.0097,
+    "lo": 0.0058,
+    "hi": 0.0141,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3422,
+    "b": 0.3289,
+    "diff": 0.0132,
+    "lo": 0.0067,
+    "hi": 0.0199,
+    "sd": 0.0034,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_split",
+   "b": "v8n_qdq_split",
+   "question": "YOLO11n vs YOLOv8n (split MinMax)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2251,
+    "b": 0.2148,
+    "diff": 0.0103,
+    "lo": 0.0067,
+    "hi": 0.0149,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3441,
+    "b": 0.3298,
+    "diff": 0.0143,
+    "lo": 0.0081,
+    "hi": 0.0207,
+    "sd": 0.0032,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_decodefloat",
+   "b": "v8n_qdq_decodefloat",
+   "question": "YOLO11n vs YOLOv8n (box decoding in float)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.236,
+    "b": 0.2256,
+    "diff": 0.0103,
+    "lo": 0.0064,
+    "hi": 0.0146,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3467,
+    "b": 0.3341,
+    "diff": 0.0126,
+    "lo": 0.0067,
+    "hi": 0.0189,
+    "sd": 0.0031,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_tflite_pertensor",
+   "b": "v8n_tflite_pertensor",
+   "question": "YOLO11n vs YOLOv8n (TFLite per-tensor)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2087,
+    "b": 0.2081,
+    "diff": 0.0006,
+    "lo": -0.0031,
+    "hi": 0.0043,
+    "sd": 0.002,
+    "p": 0.71,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3171,
+    "b": 0.3222,
+    "diff": -0.0051,
+    "lo": -0.0104,
+    "hi": 0.0003,
+    "sd": 0.0028,
+    "p": 0.074,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_tflite_perchannel",
+   "b": "v8n_tflite_perchannel",
+   "question": "YOLO11n vs YOLOv8n (TFLite per-channel)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2226,
+    "b": 0.2143,
+    "diff": 0.0083,
+    "lo": 0.0047,
+    "hi": 0.0122,
+    "sd": 0.0019,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3398,
+    "b": 0.3291,
+    "diff": 0.0107,
+    "lo": 0.006,
+    "hi": 0.0165,
+    "sd": 0.0027,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_split",
+   "b": "y11n_qdq_minmax",
+   "question": "split vs joint output (YOLO11n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2251,
+    "b": 0.2221,
+    "diff": 0.003,
+    "lo": 0.0023,
+    "hi": 0.0037,
+    "sd": 0.0004,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3441,
+    "b": 0.3422,
+    "diff": 0.002,
+    "lo": 0.0009,
+    "hi": 0.003,
+    "sd": 0.0005,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_decodefloat",
+   "b": "y11n_qdq_minmax",
+   "question": "box decoding in float vs all INT8 (YOLO11n)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.236,
+    "b": 0.2221,
+    "diff": 0.0138,
+    "lo": 0.0127,
+    "hi": 0.0151,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3467,
+    "b": 0.3422,
+    "diff": 0.0046,
+    "lo": 0.0032,
+    "hi": 0.006,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "fp32_v8n_256d",
+   "b": "fp32_v8n_256",
+   "question": "decoupled head in FP32 (same maths, check)",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2369,
+    "b": 0.2369,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "sd": 0.0,
+    "p": 1.0,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.348,
+    "b": 0.348,
+    "diff": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "sd": 0.0,
+    "p": 1.0,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_minmax",
+   "b": "v8n_qdq_split",
+   "question": "QAT all layers vs PTQ (MinMax)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.285,
+    "b": 0.2744,
+    "diff": 0.0106,
+    "lo": -0.0028,
+    "hi": 0.0241,
+    "sd": 0.0068,
+    "p": 0.098,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.429,
+    "b": 0.4153,
+    "diff": 0.0137,
+    "lo": -0.0012,
+    "hi": 0.0343,
+    "sd": 0.0089,
+    "p": 0.068,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_percentile",
+   "b": "v8n_split_percentile",
+   "question": "QAT all layers vs PTQ (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2831,
+    "b": 0.2798,
+    "diff": 0.0033,
+    "lo": -0.0062,
+    "hi": 0.0119,
+    "sd": 0.0047,
+    "p": 0.538,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4232,
+    "b": 0.4144,
+    "diff": 0.0089,
+    "lo": -0.0106,
+    "hi": 0.0207,
+    "sd": 0.0079,
+    "p": 0.538,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_percentile_silu6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "QAT all layers vs PTQ (Percentile + SiLU bound)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2844,
+    "b": 0.2895,
+    "diff": -0.0051,
+    "lo": -0.0123,
+    "hi": 0.007,
+    "sd": 0.0049,
+    "p": 0.6,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4253,
+    "b": 0.4362,
+    "diff": -0.0109,
+    "lo": -0.0236,
+    "hi": 0.0104,
+    "sd": 0.009,
+    "p": 0.478,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_minmax",
+   "b": "v8n_qdq_split",
+   "question": "QAT 16 layers vs PTQ (MinMax)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2754,
+    "b": 0.2744,
+    "diff": 0.001,
+    "lo": -0.0108,
+    "hi": 0.0117,
+    "sd": 0.0058,
+    "p": 0.856,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4242,
+    "b": 0.4153,
+    "diff": 0.0089,
+    "lo": -0.0066,
+    "hi": 0.0261,
+    "sd": 0.0085,
+    "p": 0.3,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile",
+   "b": "v8n_split_percentile",
+   "question": "QAT 16 layers vs PTQ (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2846,
+    "b": 0.2798,
+    "diff": 0.0049,
+    "lo": -0.0057,
+    "hi": 0.0168,
+    "sd": 0.0057,
+    "p": 0.332,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.425,
+    "b": 0.4144,
+    "diff": 0.0106,
+    "lo": -0.009,
+    "hi": 0.0261,
+    "sd": 0.009,
+    "p": 0.332,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile_silu6",
+   "b": "v8n_split_percentile_silu6",
+   "question": "QAT 16 layers vs PTQ (Percentile + SiLU bound)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2899,
+    "b": 0.2895,
+    "diff": 0.0004,
+    "lo": -0.0088,
+    "hi": 0.0099,
+    "sd": 0.0046,
+    "p": 0.852,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4356,
+    "b": 0.4362,
+    "diff": -0.0006,
+    "lo": -0.0145,
+    "hi": 0.0123,
+    "sd": 0.0068,
+    "p": 0.922,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_minmax",
+   "b": "v8n_split_qatall_minmax",
+   "question": "QAT 16 layers vs all layers (MinMax)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2754,
+    "b": 0.285,
+    "diff": -0.0096,
+    "lo": -0.0198,
+    "hi": 0.0001,
+    "sd": 0.0051,
+    "p": 0.054,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4242,
+    "b": 0.429,
+    "diff": -0.0048,
+    "lo": -0.0222,
+    "hi": 0.0093,
+    "sd": 0.0079,
+    "p": 0.34,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile",
+   "b": "v8n_split_qatall_percentile",
+   "question": "QAT 16 layers vs all layers (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2846,
+    "b": 0.2831,
+    "diff": 0.0015,
+    "lo": -0.0081,
+    "hi": 0.0126,
+    "sd": 0.0054,
+    "p": 0.534,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.425,
+    "b": 0.4232,
+    "diff": 0.0018,
+    "lo": -0.0105,
+    "hi": 0.0161,
+    "sd": 0.0066,
+    "p": 0.58,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile_silu6",
+   "b": "v8n_split_qatall_percentile_silu6",
+   "question": "QAT 16 layers vs all layers (Percentile + SiLU bound)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2899,
+    "b": 0.2844,
+    "diff": 0.0055,
+    "lo": -0.0076,
+    "hi": 0.0128,
+    "sd": 0.0053,
+    "p": 0.488,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4356,
+    "b": 0.4253,
+    "diff": 0.0103,
+    "lo": -0.0105,
+    "hi": 0.0205,
+    "sd": 0.0084,
+    "p": 0.48,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile_silu6",
+   "b": "v8n_split_brecq_percentile_silu6",
+   "question": "QAT 16 layers vs BRECQ (Percentile + SiLU bound)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2899,
+    "b": 0.2846,
+    "diff": 0.0053,
+    "lo": -0.0066,
+    "hi": 0.0145,
+    "sd": 0.0053,
+    "p": 0.476,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4356,
+    "b": 0.4239,
+    "diff": 0.0116,
+    "lo": -0.0057,
+    "hi": 0.0251,
+    "sd": 0.0082,
+    "p": 0.302,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_fp32",
+   "b": "fp32_v8n_256",
+   "question": "fine-tuned SiLU vs official weights (FP32)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2853,
+    "b": 0.3019,
+    "diff": -0.0166,
+    "lo": -0.0401,
+    "hi": 0.0012,
+    "sd": 0.0107,
+    "p": 0.072,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4153,
+    "b": 0.4383,
+    "diff": -0.0229,
+    "lo": -0.052,
+    "hi": 0.0018,
+    "sd": 0.0138,
+    "p": 0.068,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_fp32",
+   "b": "ft_silu_fp32",
+   "question": "ReLU6 vs SiLU (FP32)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2765,
+    "b": 0.2853,
+    "diff": -0.0087,
+    "lo": -0.0229,
+    "hi": 0.0097,
+    "sd": 0.0086,
+    "p": 0.484,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4155,
+    "b": 0.4153,
+    "diff": 0.0002,
+    "lo": -0.0238,
+    "hi": 0.0235,
+    "sd": 0.0119,
+    "p": 0.97,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_minmax",
+   "b": "ft_silu_split_minmax",
+   "question": "ReLU6 vs SiLU (MinMax)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2622,
+    "b": 0.2541,
+    "diff": 0.0081,
+    "lo": -0.011,
+    "hi": 0.0314,
+    "sd": 0.0108,
+    "p": 0.362,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4031,
+    "b": 0.3806,
+    "diff": 0.0225,
+    "lo": -0.0076,
+    "hi": 0.0524,
+    "sd": 0.0155,
+    "p": 0.132,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_percentile",
+   "b": "ft_silu_split_percentile",
+   "question": "ReLU6 vs SiLU (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2669,
+    "b": 0.2626,
+    "diff": 0.0043,
+    "lo": -0.0125,
+    "hi": 0.0212,
+    "sd": 0.0085,
+    "p": 0.584,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.405,
+    "b": 0.4149,
+    "diff": -0.0098,
+    "lo": -0.0341,
+    "hi": 0.0142,
+    "sd": 0.0124,
+    "p": 0.434,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_percentile",
+   "b": "ft_silu_split_percentile_silu6",
+   "question": "ReLU6 Percentile vs SiLU Percentile + SiLU bound",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2669,
+    "b": 0.2703,
+    "diff": -0.0034,
+    "lo": -0.0185,
+    "hi": 0.0142,
+    "sd": 0.0081,
+    "p": 0.752,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.405,
+    "b": 0.4144,
+    "diff": -0.0094,
+    "lo": -0.0313,
+    "hi": 0.0147,
+    "sd": 0.0116,
+    "p": 0.476,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_minmax",
+   "b": "ft_silu_split_minmax_silu6",
+   "question": "ReLU6 MinMax vs SiLU MinMax + SiLU bound",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2622,
+    "b": 0.2651,
+    "diff": -0.0029,
+    "lo": -0.0203,
+    "hi": 0.0187,
+    "sd": 0.0099,
+    "p": 0.944,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4031,
+    "b": 0.4081,
+    "diff": -0.0049,
+    "lo": -0.0318,
+    "hi": 0.0253,
+    "sd": 0.0139,
+    "p": 0.9,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_minmax_silu6",
+   "b": "ft_silu_split_minmax",
+   "question": "SiLU bound on the fine-tuned SiLU model (MinMax)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2651,
+    "b": 0.2541,
+    "diff": 0.011,
+    "lo": -0.0007,
+    "hi": 0.0225,
+    "sd": 0.0058,
+    "p": 0.072,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4081,
+    "b": 0.3806,
+    "diff": 0.0275,
+    "lo": 0.0069,
+    "hi": 0.044,
+    "sd": 0.0093,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_percentile_silu6",
+   "b": "ft_silu_split_percentile",
+   "question": "SiLU bound on the fine-tuned SiLU model (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2703,
+    "b": 0.2626,
+    "diff": 0.0078,
+    "lo": -0.002,
+    "hi": 0.0155,
+    "sd": 0.0043,
+    "p": 0.11,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4144,
+    "b": 0.4149,
+    "diff": -0.0005,
+    "lo": -0.0147,
+    "hi": 0.0112,
+    "sd": 0.0067,
+    "p": 0.78,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_percentile",
+   "b": "v8n_split_percentile",
+   "question": "fine-tuned SiLU vs official weights (Percentile)",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2626,
+    "b": 0.2798,
+    "diff": -0.0172,
+    "lo": -0.035,
+    "hi": 0.0017,
+    "sd": 0.0095,
+    "p": 0.076,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.4149,
+    "b": 0.4144,
+    "diff": 0.0005,
+    "lo": -0.028,
+    "hi": 0.0236,
+    "sd": 0.0132,
+    "p": 0.838,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_minmax",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2124,
+    "b": 0.2369,
+    "diff": -0.0244,
+    "lo": -0.0268,
+    "hi": -0.0223,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3289,
+    "b": 0.348,
+    "diff": -0.0191,
+    "lo": -0.0225,
+    "hi": -0.0142,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_percentile",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2369,
+    "diff": -0.016,
+    "lo": -0.018,
+    "hi": -0.0143,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3391,
+    "b": 0.348,
+    "diff": -0.0089,
+    "lo": -0.0119,
+    "hi": -0.0055,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_entropy",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2167,
+    "b": 0.2369,
+    "diff": -0.0201,
+    "lo": -0.0224,
+    "hi": -0.0184,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3322,
+    "b": 0.348,
+    "diff": -0.0159,
+    "lo": -0.019,
+    "hi": -0.0131,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_decodefloat",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2256,
+    "b": 0.2369,
+    "diff": -0.0112,
+    "lo": -0.0132,
+    "hi": -0.0091,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3341,
+    "b": 0.348,
+    "diff": -0.0139,
+    "lo": -0.0167,
+    "hi": -0.01,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_headfloat",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2263,
+    "b": 0.2369,
+    "diff": -0.0105,
+    "lo": -0.0124,
+    "hi": -0.0084,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.335,
+    "b": 0.348,
+    "diff": -0.013,
+    "lo": -0.0159,
+    "hi": -0.0092,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_ul_stedgeai",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2369,
+    "diff": -0.0211,
+    "lo": -0.0233,
+    "hi": -0.0188,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3327,
+    "b": 0.348,
+    "diff": -0.0153,
+    "lo": -0.0195,
+    "hi": -0.0094,
+    "sd": 0.0026,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_tflite_pertensor",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2081,
+    "b": 0.2369,
+    "diff": -0.0288,
+    "lo": -0.0315,
+    "hi": -0.0265,
+    "sd": 0.0013,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3222,
+    "b": 0.348,
+    "diff": -0.0258,
+    "lo": -0.0293,
+    "hi": -0.0226,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_tflite_perchannel",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2143,
+    "b": 0.2369,
+    "diff": -0.0226,
+    "lo": -0.0249,
+    "hi": -0.0207,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3291,
+    "b": 0.348,
+    "diff": -0.0189,
+    "lo": -0.0219,
+    "hi": -0.016,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_split",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2148,
+    "b": 0.2369,
+    "diff": -0.0221,
+    "lo": -0.0244,
+    "hi": -0.0199,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3298,
+    "b": 0.348,
+    "diff": -0.0182,
+    "lo": -0.0216,
+    "hi": -0.0134,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2369,
+    "diff": -0.0141,
+    "lo": -0.0159,
+    "hi": -0.0124,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3396,
+    "b": 0.348,
+    "diff": -0.0084,
+    "lo": -0.0111,
+    "hi": -0.0049,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_entropy",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2196,
+    "b": 0.2369,
+    "diff": -0.0173,
+    "lo": -0.0194,
+    "hi": -0.0157,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3336,
+    "b": 0.348,
+    "diff": -0.0144,
+    "lo": -0.0175,
+    "hi": -0.0119,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_taac",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2369,
+    "diff": -0.016,
+    "lo": -0.018,
+    "hi": -0.0133,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.348,
+    "diff": -0.0106,
+    "lo": -0.0136,
+    "hi": -0.0059,
+    "sd": 0.0021,
+    "p": 0.006,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_div96",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2161,
+    "b": 0.2369,
+    "diff": -0.0207,
+    "lo": -0.0231,
+    "hi": -0.0185,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3307,
+    "b": 0.348,
+    "diff": -0.0173,
+    "lo": -0.0205,
+    "hi": -0.0133,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_minmax_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2209,
+    "b": 0.2369,
+    "diff": -0.0159,
+    "lo": -0.0183,
+    "hi": -0.0125,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3377,
+    "b": 0.348,
+    "diff": -0.0104,
+    "lo": -0.0136,
+    "hi": -0.006,
+    "sd": 0.0019,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2252,
+    "b": 0.2369,
+    "diff": -0.0117,
+    "lo": -0.0133,
+    "hi": -0.0102,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3431,
+    "b": 0.348,
+    "diff": -0.0049,
+    "lo": -0.0069,
+    "hi": -0.003,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_w8a32",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2339,
+    "b": 0.2369,
+    "diff": -0.003,
+    "lo": -0.0039,
+    "hi": -0.0022,
+    "sd": 0.0004,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3468,
+    "b": 0.348,
+    "diff": -0.0013,
+    "lo": -0.0023,
+    "hi": -0.0005,
+    "sd": 0.0005,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_minmax",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2155,
+    "b": 0.2369,
+    "diff": -0.0213,
+    "lo": -0.0242,
+    "hi": -0.0187,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3317,
+    "b": 0.348,
+    "diff": -0.0163,
+    "lo": -0.0213,
+    "hi": -0.0111,
+    "sd": 0.0027,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2229,
+    "b": 0.2369,
+    "diff": -0.014,
+    "lo": -0.0158,
+    "hi": -0.0123,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.348,
+    "diff": -0.0081,
+    "lo": -0.0108,
+    "hi": -0.0053,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2247,
+    "b": 0.2369,
+    "diff": -0.0122,
+    "lo": -0.0137,
+    "hi": -0.0107,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3406,
+    "b": 0.348,
+    "diff": -0.0074,
+    "lo": -0.0093,
+    "hi": -0.0054,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_base",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2369,
+    "diff": -0.0211,
+    "lo": -0.0236,
+    "hi": -0.0192,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3321,
+    "b": 0.348,
+    "diff": -0.0159,
+    "lo": -0.0196,
+    "hi": -0.0124,
+    "sd": 0.0019,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_bc",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2159,
+    "b": 0.2369,
+    "diff": -0.021,
+    "lo": -0.0244,
+    "hi": -0.0169,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3345,
+    "b": 0.348,
+    "diff": -0.0135,
+    "lo": -0.0193,
+    "hi": -0.0066,
+    "sd": 0.0033,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaround",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2188,
+    "b": 0.2369,
+    "diff": -0.0181,
+    "lo": -0.0214,
+    "hi": -0.0138,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3372,
+    "b": 0.348,
+    "diff": -0.0108,
+    "lo": -0.0147,
+    "hi": -0.0059,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2213,
+    "b": 0.2369,
+    "diff": -0.0155,
+    "lo": -0.0186,
+    "hi": -0.0119,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.348,
+    "diff": -0.0106,
+    "lo": -0.0144,
+    "hi": -0.0059,
+    "sd": 0.0022,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2369,
+    "diff": -0.014,
+    "lo": -0.0165,
+    "hi": -0.01,
+    "sd": 0.0017,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.348,
+    "diff": -0.0081,
+    "lo": -0.0114,
+    "hi": -0.0031,
+    "sd": 0.0021,
+    "p": 0.006,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_bc_own",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.1932,
+    "b": 0.2369,
+    "diff": -0.0436,
+    "lo": -0.0465,
+    "hi": -0.0397,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3081,
+    "b": 0.348,
+    "diff": -0.0399,
+    "lo": -0.0435,
+    "hi": -0.0353,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_minmax",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.217,
+    "b": 0.2369,
+    "diff": -0.0199,
+    "lo": -0.0222,
+    "hi": -0.0178,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3316,
+    "b": 0.348,
+    "diff": -0.0165,
+    "lo": -0.0193,
+    "hi": -0.0125,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2249,
+    "b": 0.2369,
+    "diff": -0.0119,
+    "lo": -0.0136,
+    "hi": -0.0101,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3427,
+    "b": 0.348,
+    "diff": -0.0053,
+    "lo": -0.0081,
+    "hi": -0.0009,
+    "sd": 0.0018,
+    "p": 0.016,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2273,
+    "b": 0.2369,
+    "diff": -0.0096,
+    "lo": -0.0111,
+    "hi": -0.0082,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3454,
+    "b": 0.348,
+    "diff": -0.0026,
+    "lo": -0.0045,
+    "hi": -0.0009,
+    "sd": 0.0009,
+    "p": 0.006,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig10",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2275,
+    "b": 0.2369,
+    "diff": -0.0094,
+    "lo": -0.011,
+    "hi": -0.0079,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3463,
+    "b": 0.348,
+    "diff": -0.0017,
+    "lo": -0.0042,
+    "hi": 0.0009,
+    "sd": 0.0013,
+    "p": 0.18,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2369,
+    "diff": -0.0094,
+    "lo": -0.0111,
+    "hi": -0.0079,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.348,
+    "diff": -0.0014,
+    "lo": -0.0041,
+    "hi": 0.0013,
+    "sd": 0.0014,
+    "p": 0.28,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "fp32_v8n_256d",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2369,
+    "diff": -0.0042,
+    "lo": -0.0058,
+    "hi": -0.0027,
+    "sd": 0.0008,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.348,
+    "diff": 0.0037,
+    "lo": 0.0017,
+    "hi": 0.0055,
+    "sd": 0.001,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_192_qdq_minmax",
+   "b": "fp32_v8n_192",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.162,
+    "b": 0.1805,
+    "diff": -0.0185,
+    "lo": -0.0233,
+    "hi": -0.0151,
+    "sd": 0.0023,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2518,
+    "b": 0.2693,
+    "diff": -0.0175,
+    "lo": -0.0227,
+    "hi": -0.0135,
+    "sd": 0.0025,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_192_qdq_split",
+   "b": "fp32_v8n_192",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.164,
+    "b": 0.1805,
+    "diff": -0.0165,
+    "lo": -0.0212,
+    "hi": -0.0131,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.2534,
+    "b": 0.2693,
+    "diff": -0.0158,
+    "lo": -0.0209,
+    "hi": -0.0119,
+    "sd": 0.0025,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_qdq_minmax",
+   "b": "fp32_v8n_320",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2586,
+    "b": 0.2849,
+    "diff": -0.0264,
+    "lo": -0.0294,
+    "hi": -0.0242,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.393,
+    "b": 0.4123,
+    "diff": -0.0193,
+    "lo": -0.0235,
+    "hi": -0.0164,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_qdq_split",
+   "b": "fp32_v8n_320",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2612,
+    "b": 0.2849,
+    "diff": -0.0238,
+    "lo": -0.0267,
+    "hi": -0.0216,
+    "sd": 0.0013,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3958,
+    "b": 0.4123,
+    "diff": -0.0166,
+    "lo": -0.0205,
+    "hi": -0.0134,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_split_percentile_silu6",
+   "b": "fp32_v8n_320",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.27,
+    "b": 0.2849,
+    "diff": -0.0149,
+    "lo": -0.0177,
+    "hi": -0.0131,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4039,
+    "b": 0.4123,
+    "diff": -0.0084,
+    "lo": -0.0113,
+    "hi": -0.0063,
+    "sd": 0.0013,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_cut_split_percentile_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2351,
+    "b": 0.2369,
+    "diff": -0.0018,
+    "lo": -0.003,
+    "hi": -0.0005,
+    "sd": 0.0006,
+    "p": 0.006,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3464,
+    "b": 0.348,
+    "diff": -0.0016,
+    "lo": -0.0032,
+    "hi": 0.0,
+    "sd": 0.0008,
+    "p": 0.058,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_minmax",
+   "b": "fp32_v8n_320",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2757,
+    "b": 0.2849,
+    "diff": -0.0092,
+    "lo": -0.0114,
+    "hi": -0.0074,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4027,
+    "b": 0.4123,
+    "diff": -0.0097,
+    "lo": -0.0129,
+    "hi": -0.0071,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_320_cut_split_percentile_silu6",
+   "b": "fp32_v8n_320",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2822,
+    "b": 0.2849,
+    "diff": -0.0027,
+    "lo": -0.0046,
+    "hi": -0.001,
+    "sd": 0.0009,
+    "p": 0.002,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4097,
+    "b": 0.4123,
+    "diff": -0.0027,
+    "lo": -0.0047,
+    "hi": -0.0009,
+    "sd": 0.001,
+    "p": 0.008,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_minmax",
+   "b": "fp32_y11n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2221,
+    "b": 0.2439,
+    "diff": -0.0218,
+    "lo": -0.0239,
+    "hi": -0.0194,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3422,
+    "b": 0.3567,
+    "diff": -0.0145,
+    "lo": -0.0175,
+    "hi": -0.0113,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_split",
+   "b": "fp32_y11n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2251,
+    "b": 0.2439,
+    "diff": -0.0188,
+    "lo": -0.0209,
+    "hi": -0.0165,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3441,
+    "b": 0.3567,
+    "diff": -0.0126,
+    "lo": -0.0154,
+    "hi": -0.0094,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_qdq_decodefloat",
+   "b": "fp32_y11n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.236,
+    "b": 0.2439,
+    "diff": -0.0079,
+    "lo": -0.0098,
+    "hi": -0.006,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3467,
+    "b": 0.3567,
+    "diff": -0.01,
+    "lo": -0.0127,
+    "hi": -0.0071,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_tflite_pertensor",
+   "b": "fp32_y11n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2087,
+    "b": 0.2439,
+    "diff": -0.0352,
+    "lo": -0.0387,
+    "hi": -0.0321,
+    "sd": 0.0017,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3171,
+    "b": 0.3567,
+    "diff": -0.0396,
+    "lo": -0.0445,
+    "hi": -0.0357,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "y11n_tflite_perchannel",
+   "b": "fp32_y11n_256",
+   "question": "variant - its FP32 model",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2226,
+    "b": 0.2439,
+    "diff": -0.0213,
+    "lo": -0.0238,
+    "hi": -0.019,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3398,
+    "b": 0.3567,
+    "diff": -0.0169,
+    "lo": -0.0201,
+    "hi": -0.0139,
+    "sd": 0.0016,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_minmax",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.285,
+    "b": 0.3019,
+    "diff": -0.0169,
+    "lo": -0.0347,
+    "hi": -0.0073,
+    "sd": 0.0072,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.429,
+    "b": 0.4383,
+    "diff": -0.0093,
+    "lo": -0.0314,
+    "hi": 0.007,
+    "sd": 0.0097,
+    "p": 0.21,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_percentile",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2831,
+    "b": 0.3019,
+    "diff": -0.0188,
+    "lo": -0.0304,
+    "hi": -0.0116,
+    "sd": 0.0046,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4232,
+    "b": 0.4383,
+    "diff": -0.015,
+    "lo": -0.029,
+    "hi": -0.0035,
+    "sd": 0.0067,
+    "p": 0.028,
+    "significant": true
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qatall_percentile_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2844,
+    "b": 0.3019,
+    "diff": -0.0175,
+    "lo": -0.0288,
+    "hi": -0.0081,
+    "sd": 0.0052,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4253,
+    "b": 0.4383,
+    "diff": -0.0129,
+    "lo": -0.0295,
+    "hi": 0.0018,
+    "sd": 0.008,
+    "p": 0.096,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_minmax",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2754,
+    "b": 0.3019,
+    "diff": -0.0265,
+    "lo": -0.0454,
+    "hi": -0.0177,
+    "sd": 0.007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4242,
+    "b": 0.4383,
+    "diff": -0.0141,
+    "lo": -0.0404,
+    "hi": 0.0011,
+    "sd": 0.0105,
+    "p": 0.068,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2846,
+    "b": 0.3019,
+    "diff": -0.0173,
+    "lo": -0.0303,
+    "hi": -0.006,
+    "sd": 0.0062,
+    "p": 0.004,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.425,
+    "b": 0.4383,
+    "diff": -0.0133,
+    "lo": -0.0298,
+    "hi": 0.0027,
+    "sd": 0.0084,
+    "p": 0.132,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "v8n_split_qattop16_percentile_silu6",
+   "b": "fp32_v8n_256",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2899,
+    "b": 0.3019,
+    "diff": -0.012,
+    "lo": -0.027,
+    "hi": -0.0031,
+    "sd": 0.0064,
+    "p": 0.01,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4356,
+    "b": 0.4383,
+    "diff": -0.0027,
+    "lo": -0.0244,
+    "hi": 0.011,
+    "sd": 0.0092,
+    "p": 0.474,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_minmax",
+   "b": "ft_silu_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2541,
+    "b": 0.2853,
+    "diff": -0.0312,
+    "lo": -0.0449,
+    "hi": -0.0179,
+    "sd": 0.007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3806,
+    "b": 0.4153,
+    "diff": -0.0348,
+    "lo": -0.0528,
+    "hi": -0.0127,
+    "sd": 0.0105,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_percentile",
+   "b": "ft_silu_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2626,
+    "b": 0.2853,
+    "diff": -0.0227,
+    "lo": -0.0322,
+    "hi": -0.0107,
+    "sd": 0.0054,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4149,
+    "b": 0.4153,
+    "diff": -0.0005,
+    "lo": -0.0142,
+    "hi": 0.0175,
+    "sd": 0.0079,
+    "p": 0.894,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_minmax_silu6",
+   "b": "ft_silu_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2651,
+    "b": 0.2853,
+    "diff": -0.0202,
+    "lo": -0.0333,
+    "hi": -0.0071,
+    "sd": 0.0066,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4081,
+    "b": 0.4153,
+    "diff": -0.0073,
+    "lo": -0.0236,
+    "hi": 0.0101,
+    "sd": 0.0086,
+    "p": 0.398,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_silu_split_percentile_silu6",
+   "b": "ft_silu_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2703,
+    "b": 0.2853,
+    "diff": -0.0149,
+    "lo": -0.0236,
+    "hi": -0.0039,
+    "sd": 0.0051,
+    "p": 0.008,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4144,
+    "b": 0.4153,
+    "diff": -0.0009,
+    "lo": -0.0148,
+    "hi": 0.0138,
+    "sd": 0.0073,
+    "p": 0.9,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_minmax",
+   "b": "ft_relu6_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2622,
+    "b": 0.2765,
+    "diff": -0.0143,
+    "lo": -0.0296,
+    "hi": -0.0004,
+    "sd": 0.0072,
+    "p": 0.044,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.4031,
+    "b": 0.4155,
+    "diff": -0.0124,
+    "lo": -0.029,
+    "hi": 0.0099,
+    "sd": 0.01,
+    "p": 0.35,
+    "significant": false
+   }
+  },
+  {
+   "set": "B",
+   "a": "ft_relu6_split_percentile",
+   "b": "ft_relu6_fp32",
+   "question": "variant - its FP32 model",
+   "n": 200,
+   "mAP50-95": {
+    "a": 0.2669,
+    "b": 0.2765,
+    "diff": -0.0096,
+    "lo": -0.0203,
+    "hi": -0.0006,
+    "sd": 0.0052,
+    "p": 0.046,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.405,
+    "b": 0.4155,
+    "diff": -0.0105,
+    "lo": -0.0233,
+    "hi": 0.0056,
+    "sd": 0.0076,
+    "p": 0.236,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_percentile",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2148,
+    "diff": 0.0061,
+    "lo": 0.0038,
+    "hi": 0.0085,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3391,
+    "b": 0.3298,
+    "diff": 0.0094,
+    "lo": 0.0043,
+    "hi": 0.0134,
+    "sd": 0.0024,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_entropy",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2167,
+    "b": 0.2148,
+    "diff": 0.002,
+    "lo": -0.0005,
+    "hi": 0.0041,
+    "sd": 0.0012,
+    "p": 0.1,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3322,
+    "b": 0.3298,
+    "diff": 0.0024,
+    "lo": -0.0022,
+    "hi": 0.0058,
+    "sd": 0.002,
+    "p": 0.284,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_decodefloat",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2256,
+    "b": 0.2148,
+    "diff": 0.0109,
+    "lo": 0.0098,
+    "hi": 0.0123,
+    "sd": 0.0006,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3341,
+    "b": 0.3298,
+    "diff": 0.0043,
+    "lo": 0.0024,
+    "hi": 0.0061,
+    "sd": 0.001,
+    "p": 0.004,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_qdq_headfloat",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2263,
+    "b": 0.2148,
+    "diff": 0.0116,
+    "lo": 0.0105,
+    "hi": 0.0131,
+    "sd": 0.0007,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.335,
+    "b": 0.3298,
+    "diff": 0.0052,
+    "lo": 0.0031,
+    "hi": 0.0069,
+    "sd": 0.001,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_ul_stedgeai",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2148,
+    "diff": 0.001,
+    "lo": -0.0013,
+    "hi": 0.0037,
+    "sd": 0.0013,
+    "p": 0.342,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3327,
+    "b": 0.3298,
+    "diff": 0.003,
+    "lo": -0.0028,
+    "hi": 0.0089,
+    "sd": 0.003,
+    "p": 0.318,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_tflite_perchannel",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2143,
+    "b": 0.2148,
+    "diff": -0.0005,
+    "lo": -0.0026,
+    "hi": 0.0016,
+    "sd": 0.001,
+    "p": 0.584,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3291,
+    "b": 0.3298,
+    "diff": -0.0007,
+    "lo": -0.0051,
+    "hi": 0.0023,
+    "sd": 0.0019,
+    "p": 0.622,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2124,
+    "diff": 0.0104,
+    "lo": 0.0082,
+    "hi": 0.0128,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3396,
+    "b": 0.3289,
+    "diff": 0.0107,
+    "lo": 0.0051,
+    "hi": 0.015,
+    "sd": 0.0025,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_entropy",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2196,
+    "b": 0.2124,
+    "diff": 0.0072,
+    "lo": 0.0048,
+    "hi": 0.0094,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3336,
+    "b": 0.3289,
+    "diff": 0.0046,
+    "lo": -0.0004,
+    "hi": 0.0082,
+    "sd": 0.0022,
+    "p": 0.074,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_taac",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2208,
+    "b": 0.2124,
+    "diff": 0.0084,
+    "lo": 0.0064,
+    "hi": 0.0118,
+    "sd": 0.0014,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3289,
+    "diff": 0.0085,
+    "lo": 0.0048,
+    "hi": 0.0129,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_div96",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2161,
+    "b": 0.2124,
+    "diff": 0.0037,
+    "lo": 0.002,
+    "hi": 0.0056,
+    "sd": 0.0009,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3307,
+    "b": 0.3289,
+    "diff": 0.0018,
+    "lo": -0.0013,
+    "hi": 0.0045,
+    "sd": 0.0014,
+    "p": 0.268,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_minmax_silu6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2209,
+    "b": 0.2124,
+    "diff": 0.0085,
+    "lo": 0.006,
+    "hi": 0.0127,
+    "sd": 0.0018,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3377,
+    "b": 0.3289,
+    "diff": 0.0087,
+    "lo": 0.0032,
+    "hi": 0.0139,
+    "sd": 0.0027,
+    "p": 0.006,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile_silu6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2252,
+    "b": 0.2124,
+    "diff": 0.0127,
+    "lo": 0.0106,
+    "hi": 0.0152,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3431,
+    "b": 0.3289,
+    "diff": 0.0142,
+    "lo": 0.0094,
+    "hi": 0.0176,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_percentile_silu6",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2252,
+    "b": 0.2148,
+    "diff": 0.0104,
+    "lo": 0.0082,
+    "hi": 0.0128,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3431,
+    "b": 0.3298,
+    "diff": 0.0133,
+    "lo": 0.0089,
+    "hi": 0.0167,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_w8a32",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2339,
+    "b": 0.2124,
+    "diff": 0.0215,
+    "lo": 0.0193,
+    "hi": 0.0239,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3468,
+    "b": 0.3289,
+    "diff": 0.0178,
+    "lo": 0.0129,
+    "hi": 0.0213,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_w8a32",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2339,
+    "b": 0.2148,
+    "diff": 0.0191,
+    "lo": 0.0169,
+    "hi": 0.0214,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3468,
+    "b": 0.3298,
+    "diff": 0.017,
+    "lo": 0.0121,
+    "hi": 0.0203,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_minmax",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2155,
+    "b": 0.2124,
+    "diff": 0.0031,
+    "lo": 0.0007,
+    "hi": 0.0055,
+    "sd": 0.0012,
+    "p": 0.008,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3317,
+    "b": 0.3289,
+    "diff": 0.0028,
+    "lo": -0.0012,
+    "hi": 0.006,
+    "sd": 0.0019,
+    "p": 0.222,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2229,
+    "b": 0.2124,
+    "diff": 0.0105,
+    "lo": 0.0083,
+    "hi": 0.0129,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3289,
+    "diff": 0.011,
+    "lo": 0.0057,
+    "hi": 0.0149,
+    "sd": 0.0025,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2229,
+    "b": 0.2148,
+    "diff": 0.0081,
+    "lo": 0.0059,
+    "hi": 0.0104,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3298,
+    "diff": 0.0102,
+    "lo": 0.0055,
+    "hi": 0.014,
+    "sd": 0.0023,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile_silu6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2247,
+    "b": 0.2124,
+    "diff": 0.0123,
+    "lo": 0.0103,
+    "hi": 0.0147,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3406,
+    "b": 0.3289,
+    "diff": 0.0116,
+    "lo": 0.0069,
+    "hi": 0.0153,
+    "sd": 0.0022,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_brecq_percentile_silu6",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2247,
+    "b": 0.2148,
+    "diff": 0.0099,
+    "lo": 0.0078,
+    "hi": 0.0123,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3406,
+    "b": 0.3298,
+    "diff": 0.0108,
+    "lo": 0.0064,
+    "hi": 0.0144,
+    "sd": 0.002,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_base",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2124,
+    "diff": 0.0034,
+    "lo": 0.001,
+    "hi": 0.0055,
+    "sd": 0.0011,
+    "p": 0.006,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3321,
+    "b": 0.3289,
+    "diff": 0.0032,
+    "lo": -0.0021,
+    "hi": 0.0067,
+    "sd": 0.0024,
+    "p": 0.266,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_base",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2158,
+    "b": 0.2148,
+    "diff": 0.001,
+    "lo": -0.0013,
+    "hi": 0.003,
+    "sd": 0.0011,
+    "p": 0.39,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3321,
+    "b": 0.3298,
+    "diff": 0.0023,
+    "lo": -0.0026,
+    "hi": 0.0058,
+    "sd": 0.0022,
+    "p": 0.378,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_bc",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2159,
+    "b": 0.2124,
+    "diff": 0.0035,
+    "lo": 0.0004,
+    "hi": 0.0079,
+    "sd": 0.002,
+    "p": 0.022,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3345,
+    "b": 0.3289,
+    "diff": 0.0056,
+    "lo": -0.0006,
+    "hi": 0.0125,
+    "sd": 0.0034,
+    "p": 0.082,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_bc",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2159,
+    "b": 0.2148,
+    "diff": 0.0011,
+    "lo": -0.002,
+    "hi": 0.0055,
+    "sd": 0.002,
+    "p": 0.588,
+    "significant": false
+   },
+   "mAP50": {
+    "a": 0.3345,
+    "b": 0.3298,
+    "diff": 0.0047,
+    "lo": -0.0011,
+    "hi": 0.0116,
+    "sd": 0.0034,
+    "p": 0.144,
+    "significant": false
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaround",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2188,
+    "b": 0.2124,
+    "diff": 0.0064,
+    "lo": 0.0028,
+    "hi": 0.0115,
+    "sd": 0.0023,
+    "p": 0.002,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3372,
+    "b": 0.3289,
+    "diff": 0.0083,
+    "lo": 0.0023,
+    "hi": 0.0138,
+    "sd": 0.003,
+    "p": 0.008,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaround",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2188,
+    "b": 0.2148,
+    "diff": 0.004,
+    "lo": 0.0004,
+    "hi": 0.0091,
+    "sd": 0.0023,
+    "p": 0.024,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3372,
+    "b": 0.3298,
+    "diff": 0.0075,
+    "lo": 0.0017,
+    "hi": 0.0129,
+    "sd": 0.0029,
+    "p": 0.012,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2213,
+    "b": 0.2124,
+    "diff": 0.0089,
+    "lo": 0.0056,
+    "hi": 0.0134,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3289,
+    "diff": 0.0085,
+    "lo": 0.0021,
+    "hi": 0.014,
+    "sd": 0.003,
+    "p": 0.008,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2213,
+    "b": 0.2148,
+    "diff": 0.0065,
+    "lo": 0.0033,
+    "hi": 0.0111,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3374,
+    "b": 0.3298,
+    "diff": 0.0077,
+    "lo": 0.0019,
+    "hi": 0.0133,
+    "sd": 0.0029,
+    "p": 0.016,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant_silu6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2124,
+    "diff": 0.0104,
+    "lo": 0.0074,
+    "hi": 0.0155,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3289,
+    "diff": 0.011,
+    "lo": 0.0051,
+    "hi": 0.0171,
+    "sd": 0.0031,
+    "p": 0.002,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_quark_adaquant_silu6",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2228,
+    "b": 0.2148,
+    "diff": 0.008,
+    "lo": 0.0051,
+    "hi": 0.013,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3399,
+    "b": 0.3298,
+    "diff": 0.0101,
+    "lo": 0.0046,
+    "hi": 0.0162,
+    "sd": 0.0029,
+    "p": 0.008,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_split_bc_own",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.1932,
+    "b": 0.2124,
+    "diff": -0.0192,
+    "lo": -0.0215,
+    "hi": -0.0156,
+    "sd": 0.0015,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3081,
+    "b": 0.3289,
+    "diff": -0.0208,
+    "lo": -0.0263,
+    "hi": -0.0159,
+    "sd": 0.0027,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_minmax",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.217,
+    "b": 0.2124,
+    "diff": 0.0045,
+    "lo": 0.0036,
+    "hi": 0.0055,
+    "sd": 0.0005,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3316,
+    "b": 0.3289,
+    "diff": 0.0026,
+    "lo": 0.0002,
+    "hi": 0.0041,
+    "sd": 0.001,
+    "p": 0.038,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2249,
+    "b": 0.2124,
+    "diff": 0.0125,
+    "lo": 0.0106,
+    "hi": 0.0149,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3427,
+    "b": 0.3289,
+    "diff": 0.0138,
+    "lo": 0.0098,
+    "hi": 0.0176,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2249,
+    "b": 0.2148,
+    "diff": 0.0102,
+    "lo": 0.0083,
+    "hi": 0.0125,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3427,
+    "b": 0.3298,
+    "diff": 0.0129,
+    "lo": 0.0092,
+    "hi": 0.0168,
+    "sd": 0.002,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2273,
+    "b": 0.2124,
+    "diff": 0.0149,
+    "lo": 0.0128,
+    "hi": 0.0173,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3454,
+    "b": 0.3289,
+    "diff": 0.0165,
+    "lo": 0.0116,
+    "hi": 0.0202,
+    "sd": 0.0022,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2273,
+    "b": 0.2148,
+    "diff": 0.0125,
+    "lo": 0.0104,
+    "hi": 0.0149,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3454,
+    "b": 0.3298,
+    "diff": 0.0156,
+    "lo": 0.0112,
+    "hi": 0.0191,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig10",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2275,
+    "b": 0.2124,
+    "diff": 0.015,
+    "lo": 0.0128,
+    "hi": 0.0175,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3463,
+    "b": 0.3289,
+    "diff": 0.0174,
+    "lo": 0.0119,
+    "hi": 0.0213,
+    "sd": 0.0025,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig10",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2275,
+    "b": 0.2148,
+    "diff": 0.0127,
+    "lo": 0.0105,
+    "hi": 0.0151,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3463,
+    "b": 0.3298,
+    "diff": 0.0165,
+    "lo": 0.0116,
+    "hi": 0.0204,
+    "sd": 0.0023,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2124,
+    "diff": 0.015,
+    "lo": 0.0127,
+    "hi": 0.0175,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.3289,
+    "diff": 0.0177,
+    "lo": 0.0121,
+    "hi": 0.0217,
+    "sd": 0.0026,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig8",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2274,
+    "b": 0.2148,
+    "diff": 0.0127,
+    "lo": 0.0103,
+    "hi": 0.0151,
+    "sd": 0.0012,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3466,
+    "b": 0.3298,
+    "diff": 0.0168,
+    "lo": 0.0117,
+    "hi": 0.0207,
+    "sd": 0.0024,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "v8n_qdq_minmax",
+   "question": "against joint MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2124,
+    "diff": 0.0203,
+    "lo": 0.0181,
+    "hi": 0.0225,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.3289,
+    "diff": 0.0228,
+    "lo": 0.0177,
+    "hi": 0.0263,
+    "sd": 0.0023,
+    "p": 0.0,
+    "significant": true
+   }
+  },
+  {
+   "set": "A",
+   "a": "v8n_dsplit_percentile_silu6_sig6",
+   "b": "v8n_qdq_split",
+   "question": "against split MinMax",
+   "n": 4436,
+   "mAP50-95": {
+    "a": 0.2327,
+    "b": 0.2148,
+    "diff": 0.0179,
+    "lo": 0.0156,
+    "hi": 0.0201,
+    "sd": 0.0011,
+    "p": 0.0,
+    "significant": true
+   },
+   "mAP50": {
+    "a": 0.3517,
+    "b": 0.3298,
+    "diff": 0.022,
+    "lo": 0.0176,
+    "hi": 0.0253,
+    "sd": 0.0021,
+    "p": 0.0,
+    "significant": true
+   }
+  }
+ ]
+}

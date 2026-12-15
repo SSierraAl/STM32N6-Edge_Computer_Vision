@@ -1,0 +1,1 @@
+v8n_320_cut_split_percentile_silu6 work/yolov8n_320_cut_split_Percentile_silu6_qdq.onnx 320

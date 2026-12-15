@@ -142,13 +142,19 @@ if "bootstrap" in todo:
                  # architectures trained with the same optimizer settings (AdamW, lr0 0.001), against YOLOv8n; then the learning rate for YOLOv8n
                  ("mnv2_ip102_split_ip102_minmax", "v8n_ip102_split_ip102_minmax"), ("y11n_ip102_split_ip102_minmax", "v8n_ip102_split_ip102_minmax"),
                  ("mnv2_ip102_split_ip102_percentile", "v8n_ip102_split_ip102_percentile"), ("y11n_ip102_split_ip102_percentile", "v8n_ip102_split_ip102_percentile"),
-                 ("v8n_ip102_split_ip102_minmax", "ip102_split_ip102_minmax"), ("v8n_ip102_split_ip102_percentile", "ip102_split_ip102_percentile")]:
-        pa, pb = W/f"variants/{a}/board.npz", W/f"variants/{b}/board.npz"
-        if not (pa.exists() and pb.exists()):
+                 ("v8n_ip102_split_ip102_minmax", "ip102_split_ip102_minmax"), ("v8n_ip102_split_ip102_percentile", "ip102_split_ip102_percentile"),
+                 # cut head (network ends after the last head convolutions, decoding in float) against the same recipe without the cut
+                 ("v8n_cut_split_percentile_silu6", "v8n_split_percentile_silu6"), ("v8n_320_cut_split_minmax", "v8n_320_qdq_split"),
+                 ("ip102_cut_ip102_percentile_silu6", "ip102_split_ip102_percentile"),
+                 # 320 px with the cut head: recommended recipe (Percentile + SiLU bound) against MinMax, and against 320 px without the cut
+                 ("v8n_320_cut_split_percentile_silu6", "v8n_320_cut_split_minmax"), ("v8n_320_cut_split_percentile_silu6", "v8n_320_qdq_split")]:
+        # cut-head runs are scored from the decoded outputs (tools/decode_cut.py), like in run_variant.sh
+        pa, pb = [next((q for q in (W/f"variants/{v}/board_decoded.npz", W/f"variants/{v}/board.npz") if q.exists()), None) for v in (a, b)]
+        if pa is None or pb is None:
             continue
         # Insect models are scored against the labels of the insect test images (bootstrap.py reads EVAL like score.py).
         os.environ["EVAL"] = "ip102eval" if a.startswith(("ip102_", "mnv2_ip102", "y11n_ip102", "v8n_ip102")) else "eval"
-        r = B.compare(str(pa), str(pb), 256, 400)  # 400 resamples, as in the figures (make_figures.board_bootstrap)
+        r = B.compare(str(pa), str(pb), 320 if "_320_" in a else 256, 400)  # 400 resamples, as in the figures (make_figures.board_bootstrap)
         out.append({"a": a, "b": b, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()}})
         print(a, "vs", b, out[-1]["diff"], out[-1]["lo"], out[-1]["hi"], flush=True)
         json.dump(out, open(R/"bootstrap.json", "w"), indent=1)

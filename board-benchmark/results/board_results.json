@@ -288,6 +288,111 @@
   ]
  },
  {
+  "name": "ip102_cut_ip102_percentile_silu6",
+  "opts": "",
+  "ms": 21.568396224975587,
+  "mAP50-95": 0.41652608089200094,
+  "mAP50": 0.6134783305357,
+  "P@0.25": 0.5868263473053892,
+  "R@0.25": 0.725925925925926,
+  "P_maxF1": 0.5699501203778943,
+  "R_maxF1": 0.5934218085687007,
+  "flash_weights": 3383345,
+  "ram_activations": 655360,
+  "epochs": 92,
+  "sw_epochs": 0,
+  "hybrid_epochs": 2,
+  "sw_ops": [],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Quantize_492_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "scale": 0.09636040776968002,
+    "zp": -6
+   },
+   {
+    "name": "Quantize_456_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     16,
+     16
+    ],
+    "scale": 0.0975349023938179,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_420_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     8,
+     8
+    ],
+    "scale": 0.07550297677516937,
+    "zp": -37
+   },
+   {
+    "name": "Quantize_510_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     32,
+     32
+    ],
+    "scale": 0.11364620178937912,
+    "zp": 110
+   },
+   {
+    "name": "Quantize_474_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     16,
+     16
+    ],
+    "scale": 0.12040827423334122,
+    "zp": 99
+   },
+   {
+    "name": "Quantize_438_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     8,
+     8
+    ],
+    "scale": 0.11689718067646027,
+    "zp": 91
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
   "name": "ip102_split_coco_minmax",
   "opts": "",
   "ms": 29.656978759765625,
@@ -576,6 +681,150 @@
   ]
  },
  {
+  "name": "mnv2_ip102_split_ip102_minmax",
+  "opts": "",
+  "ms": 41.77706439971924,
+  "mAP50-95": 0.4728208265951702,
+  "mAP50": 0.724791797698145,
+  "P@0.25": 0.5903614457831325,
+  "R@0.25": 0.725925925925926,
+  "P_maxF1": 0.716949862759529,
+  "R_maxF1": 0.6056789725539713,
+  "flash_weights": 4613793,
+  "ram_activations": 2412544,
+  "epochs": 132,
+  "sw_epochs": 8,
+  "hybrid_epochs": 8,
+  "sw_ops": [
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_528_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_524_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_505_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.003831341629847884,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "mnv2_ip102_split_ip102_percentile",
+  "opts": "",
+  "ms": 40.75616054534912,
+  "mAP50-95": 0.47674858101992584,
+  "mAP50": 0.7234153096851205,
+  "P@0.25": 0.5914634146341463,
+  "R@0.25": 0.7185185185185186,
+  "P_maxF1": 0.5438055607517145,
+  "R_maxF1": 0.6786963084495501,
+  "flash_weights": 4613425,
+  "ram_activations": 2420736,
+  "epochs": 126,
+  "sw_epochs": 8,
+  "hybrid_epochs": 5,
+  "sw_ops": [
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_532_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_528_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_509_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.003184531582519412,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
   "name": "v8n_192_qdq_minmax",
   "opts": "",
   "ms": 19.333006420135497,
@@ -697,6 +946,216 @@
   ]
  },
  {
+  "name": "v8n_320_cut_split_minmax",
+  "opts": "",
+  "ms": 23.957681427001955,
+  "mAP50-95": 0.3402911009901043,
+  "mAP50": 0.5060850565352024,
+  "P@0.25": 0.735202492211838,
+  "R@0.25": 0.3268698060941828,
+  "P_maxF1": 0.6295230899281896,
+  "R_maxF1": 0.45392514803139533,
+  "flash_weights": 3196081,
+  "ram_activations": 860800,
+  "epochs": 95,
+  "sw_epochs": 0,
+  "hybrid_epochs": 4,
+  "sw_ops": [],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Quantize_488_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     40,
+     40
+    ],
+    "scale": 0.15199287235736847,
+    "zp": -55
+   },
+   {
+    "name": "Quantize_452_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     20,
+     20
+    ],
+    "scale": 0.10900215804576874,
+    "zp": -51
+   },
+   {
+    "name": "Quantize_416_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     10,
+     10
+    ],
+    "scale": 0.08425761014223099,
+    "zp": -42
+   },
+   {
+    "name": "Quantize_506_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     40,
+     40
+    ],
+    "scale": 0.16900703310966492,
+    "zp": 106
+   },
+   {
+    "name": "Quantize_470_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     20,
+     20
+    ],
+    "scale": 0.24934938549995422,
+    "zp": 114
+   },
+   {
+    "name": "Quantize_434_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     10,
+     10
+    ],
+    "scale": 0.22876335680484772,
+    "zp": 114
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     320,
+     320,
+     3
+    ],
+    "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "v8n_320_cut_split_percentile_silu6",
+  "opts": "",
+  "ms": 22.86009826660156,
+  "mAP50-95": 0.33772004292398894,
+  "mAP50": 0.5045409211606027,
+  "P@0.25": 0.7439024390243902,
+  "R@0.25": 0.3379501385041551,
+  "P_maxF1": 0.6965424541335717,
+  "R_maxF1": 0.43425515378404894,
+  "flash_weights": 3194913,
+  "ram_activations": 979200,
+  "epochs": 93,
+  "sw_epochs": 0,
+  "hybrid_epochs": 2,
+  "sw_ops": [],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Quantize_492_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     40,
+     40
+    ],
+    "scale": 0.12349338084459305,
+    "zp": -38
+   },
+   {
+    "name": "Quantize_456_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     20,
+     20
+    ],
+    "scale": 0.09342586249113083,
+    "zp": -38
+   },
+   {
+    "name": "Quantize_420_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     10,
+     10
+    ],
+    "scale": 0.07882202416658401,
+    "zp": -39
+   },
+   {
+    "name": "Quantize_510_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     40,
+     40
+    ],
+    "scale": 0.12911413609981537,
+    "zp": 100
+   },
+   {
+    "name": "Quantize_474_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     20,
+     20
+    ],
+    "scale": 0.17462892830371857,
+    "zp": 110
+   },
+   {
+    "name": "Quantize_438_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     10,
+     10
+    ],
+    "scale": 0.19366905093193054,
+    "zp": 111
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     320,
+     320,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
   "name": "v8n_320_qdq_minmax",
   "opts": "",
   "ms": 34.03558815002442,
@@ -813,6 +1272,216 @@
      3
     ],
     "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "v8n_cut_split_percentile_silu6",
+  "opts": "",
+  "ms": 20.190120277404784,
+  "mAP50-95": 0.28297598308674776,
+  "mAP50": 0.42889053405507493,
+  "P@0.25": 0.7127659574468085,
+  "R@0.25": 0.278393351800554,
+  "P_maxF1": 0.5737929601131535,
+  "R_maxF1": 0.3735161820560318,
+  "flash_weights": 3194321,
+  "ram_activations": 647168,
+  "epochs": 92,
+  "sw_epochs": 0,
+  "hybrid_epochs": 2,
+  "sw_ops": [],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Quantize_492_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "scale": 0.11982715129852295,
+    "zp": -43
+   },
+   {
+    "name": "Quantize_456_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     16,
+     16
+    ],
+    "scale": 0.10145509243011475,
+    "zp": -23
+   },
+   {
+    "name": "Quantize_420_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     8,
+     8
+    ],
+    "scale": 0.07327057421207428,
+    "zp": -60
+   },
+   {
+    "name": "Quantize_510_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     32,
+     32
+    ],
+    "scale": 0.12855596840381622,
+    "zp": 112
+   },
+   {
+    "name": "Quantize_474_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     16,
+     16
+    ],
+    "scale": 0.17413972318172455,
+    "zp": 110
+   },
+   {
+    "name": "Quantize_438_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     8,
+     8
+    ],
+    "scale": 0.1893734633922577,
+    "zp": 111
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "v8n_cut_split_percentile_silu6_ec",
+  "opts": "",
+  "ms": 17.905579204559327,
+  "mAP50-95": 0.28297598308674776,
+  "mAP50": 0.42889053405507493,
+  "P@0.25": 0.7127659574468085,
+  "R@0.25": 0.278393351800554,
+  "P_maxF1": 0.5737929601131535,
+  "R_maxF1": 0.3735161820560318,
+  "flash_weights": 3146544,
+  "ram_activations": 647168,
+  "epochs": 92,
+  "sw_epochs": 0,
+  "hybrid_epochs": 2,
+  "sw_ops": [],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Quantize_492_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "scale": 0.11982715129852295,
+    "zp": -43
+   },
+   {
+    "name": "Quantize_456_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     16,
+     16
+    ],
+    "scale": 0.10145509243011475,
+    "zp": -23
+   },
+   {
+    "name": "Quantize_420_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     64,
+     8,
+     8
+    ],
+    "scale": 0.07327057421207428,
+    "zp": -60
+   },
+   {
+    "name": "Quantize_510_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     32,
+     32
+    ],
+    "scale": 0.12855596840381622,
+    "zp": 112
+   },
+   {
+    "name": "Quantize_474_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     16,
+     16
+    ],
+    "scale": 0.17413972318172455,
+    "zp": 110
+   },
+   {
+    "name": "Quantize_438_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     8,
+     8
+    ],
+    "scale": 0.1893734633922577,
+    "zp": 111
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
     "zp": 0
    }
   ]
@@ -1013,6 +1682,150 @@
      1344
     ],
     "scale": 0.003508250694721937,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "v8n_ip102_split_ip102_minmax",
+  "opts": "",
+  "ms": 30.00360736846924,
+  "mAP50-95": 0.412893439455022,
+  "mAP50": 0.633084713040451,
+  "P@0.25": 0.7264957264957265,
+  "R@0.25": 0.6296296296296297,
+  "P_maxF1": 0.4736000303976526,
+  "R_maxF1": 0.6378469369653715,
+  "flash_weights": 3405313,
+  "ram_activations": 643072,
+  "epochs": 117,
+  "sw_epochs": 8,
+  "hybrid_epochs": 6,
+  "sw_ops": [
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_548_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_544_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_525_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.003921134397387505,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "v8n_ip102_split_ip102_percentile",
+  "opts": "",
+  "ms": 28.877968425750733,
+  "mAP50-95": 0.4256641122834809,
+  "mAP50": 0.6496113893060818,
+  "P@0.25": 0.6339869281045751,
+  "R@0.25": 0.7185185185185186,
+  "P_maxF1": 0.6690260806936641,
+  "R_maxF1": 0.5456922041121632,
+  "flash_weights": 3404497,
+  "ram_activations": 651264,
+  "epochs": 109,
+  "sw_epochs": 8,
+  "hybrid_epochs": 4,
+  "sw_ops": [
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_552_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_548_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_529_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.0029765984509140253,
     "zp": -128
    }
   ],
@@ -2028,6 +2841,78 @@
   ]
  },
  {
+  "name": "v8n_split_percentile_silu6_ec",
+  "opts": "",
+  "ms": 25.106525287628173,
+  "mAP50-95": 0.2750986934889475,
+  "mAP50": 0.4326621471624481,
+  "P@0.25": 0.6931034482758621,
+  "R@0.25": 0.278393351800554,
+  "P_maxF1": 0.5641062938515407,
+  "R_maxF1": 0.38873156578725154,
+  "flash_weights": 3165569,
+  "ram_activations": 647168,
+  "epochs": 107,
+  "sw_epochs": 8,
+  "hybrid_epochs": 4,
+  "sw_ops": [
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_552_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_548_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_529_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     80,
+     1344
+    ],
+    "scale": 0.003508250694721937,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
+    "zp": 0
+   }
+  ]
+ },
+ {
   "name": "v8n_split_qattop16_percentile",
   "opts": "",
   "ms": 27.275791568756105,
@@ -2380,6 +3265,152 @@
      3
     ],
     "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "y11n_ip102_split_ip102_minmax",
+  "opts": "",
+  "ms": 31.83740514755249,
+  "mAP50-95": 0.4155060273173297,
+  "mAP50": 0.6563172133765096,
+  "P@0.25": 0.717948717948718,
+  "R@0.25": 0.6222222222222222,
+  "P_maxF1": 0.4662194565853443,
+  "R_maxF1": 0.6282635193027845,
+  "flash_weights": 2744577,
+  "ram_activations": 743424,
+  "epochs": 158,
+  "sw_epochs": 13,
+  "hybrid_epochs": 11,
+  "sw_ops": [
+   "Conv",
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_748_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_744_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_725_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.003918305970728397,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003921568859368563,
+    "zp": 0
+   }
+  ]
+ },
+ {
+  "name": "y11n_ip102_split_ip102_percentile",
+  "opts": "",
+  "ms": 31.286550483703614,
+  "mAP50-95": 0.4312615479929625,
+  "mAP50": 0.6729145036234075,
+  "P@0.25": 0.6716417910447762,
+  "R@0.25": 0.6666666666666666,
+  "P_maxF1": 0.5530459501700462,
+  "R_maxF1": 0.6024344375477967,
+  "flash_weights": 2742529,
+  "ram_activations": 653312,
+  "epochs": 152,
+  "sw_epochs": 13,
+  "hybrid_epochs": 10,
+  "sw_ops": [
+   "Conv",
+   "DequantizeLinear",
+   "Div(float)",
+   "QuantizeLinear",
+   "Softmax",
+   "Sub(float)"
+  ],
+  "n": 100,
+  "outputs": [
+   {
+    "name": "Div_752_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Sub_748_out_0",
+    "type": "float32",
+    "shape": [
+     1,
+     2,
+     1344
+    ],
+    "scale": 0.0,
+    "zp": 0
+   },
+   {
+    "name": "Quantize_729_out_0",
+    "type": "int8",
+    "shape": [
+     1,
+     102,
+     1344
+    ],
+    "scale": 0.00279390555806458,
+    "zp": -128
+   }
+  ],
+  "inputs": [
+   {
+    "type": "uint8",
+    "shape": [
+     1,
+     256,
+     256,
+     3
+    ],
+    "scale": 0.003919653594493866,
     "zp": 0
    }
   ]

@@ -92,6 +92,11 @@ VARIANTS = [
  ("v8n_192_qdq_split", "yolov8n_192_split_MinMax_qdq.onnx", 192, "A", "fp32_v8n_192", "input size", "192 px, split outputs, MinMax"),
  ("v8n_320_qdq_minmax", "yolov8n_320_full_MinMax_qdq.onnx", 320, "A", "fp32_v8n_320", "input size", "320 px, joint output, MinMax"),
  ("v8n_320_qdq_split", "yolov8n_320_split_MinMax_qdq.onnx", 320, "A", "fp32_v8n_320", "input size", "320 px, split outputs, MinMax"),
+ ("v8n_320_split_percentile_silu6", "yolov8n_320_split_Percentile_silu6_qdq.onnx", 320, "A", "fp32_v8n_320", "input size", "320 px, split outputs, Percentile + SiLU bound"),
+ # cut head: the network ends after the last convolution of each head branch, the decoding runs in float (decode_cut.py)
+ ("v8n_cut_split_percentile_silu6", "yolov8n_256_cut_split_Percentile_silu6_qdq.onnx", 256, "A", "fp32_v8n_256", "cut head", "Cut head, Percentile + SiLU bound, decoding in float"),
+ ("v8n_320_cut_split_minmax", "yolov8n_320_cut_split_MinMax_qdq.onnx", 320, "A", "fp32_v8n_320", "cut head", "320 px, cut head, MinMax, decoding in float"),
+ ("v8n_320_cut_split_percentile_silu6", "yolov8n_320_cut_split_Percentile_silu6_qdq.onnx", 320, "A", "fp32_v8n_320", "cut head", "320 px, cut head, Percentile + SiLU bound, decoding in float"),
  ("y11n_qdq_minmax", "yolo11n_256_full_MinMax_qdq.onnx", 256, "A", "fp32_y11n_256", "YOLO11n", "YOLO11n, joint output, MinMax"),
  ("y11n_qdq_split", "yolo11n_256_split_MinMax_qdq.onnx", 256, "A", "fp32_y11n_256", "YOLO11n", "YOLO11n, split outputs, MinMax"),
  ("y11n_qdq_decodefloat", "yolo11n_256_full_MinMax_df_qdq.onnx", 256, "A", "fp32_y11n_256", "YOLO11n", "YOLO11n, joint output, MinMax, box decoding in float"),
@@ -143,6 +148,13 @@ def pairs():
         ("v8n_dsplit_percentile_silu6_sig6", "v8n_dsplit_percentile_silu6_sig8", "Sigmoid bound -6 vs -8"),
         ("v8n_dsplit_percentile_silu6_sig8", "v8n_split_percentile", "decoupled + both bounds vs split Percentile"),
         ("v8n_dsplit_percentile_silu6_sig6", "v8n_split_percentile_silu6", "decoupled + both bounds vs split Percentile + SiLU bound"),
+        ("v8n_cut_split_percentile_silu6", "v8n_split_percentile_silu6", "cut head vs whole head in INT8 (Percentile + SiLU bound)"),
+        ("v8n_cut_split_percentile_silu6", "v8n_dsplit_percentile_silu6_sig8", "cut head vs decoupled head with both bounds"),
+        ("v8n_320_cut_split_minmax", "v8n_320_qdq_split", "320 px: cut head vs whole head in INT8 (MinMax)"),
+        ("v8n_320_cut_split_percentile_silu6", "v8n_320_split_percentile_silu6", "320 px: cut head vs whole head in INT8 (Percentile + SiLU bound)"),
+        ("v8n_320_cut_split_percentile_silu6", "v8n_320_cut_split_minmax", "320 px, cut head: Percentile + SiLU bound vs MinMax"),
+        ("v8n_320_split_percentile_silu6", "v8n_320_qdq_split", "320 px, whole head: Percentile + SiLU bound vs MinMax"),
+        ("v8n_320_cut_split_percentile_silu6", "v8n_cut_split_percentile_silu6", "320 vs 256 px (cut head, Percentile + SiLU bound)"),
         ("v8n_qdq_decodefloat", "v8n_qdq_minmax", "box decoding in float vs all INT8 (joint, MinMax)"),
         ("v8n_qdq_headfloat", "v8n_qdq_minmax", "whole head in float vs all INT8 (joint, MinMax)"),
         ("v8n_ul_stedgeai", "v8n_qdq_minmax", "Ultralytics stedgeai export vs own joint MinMax"),
@@ -320,7 +332,14 @@ def runner(path):
     so.add_session_config_entry("session.intra_op.allow_spinning", "0")  # idle threads sleep instead of spinning
     s = ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
     name = s.get_inputs()[0].name
-    return (lambda u8: s.run(None, {name: u8[None].transpose(0, 3, 1, 2).astype(np.float32) / 255})), "ONNX Runtime " + ort.__version__
+    f = lambda u8: s.run(None, {name: u8[None].transpose(0, 3, 1, 2).astype(np.float32) / 255})
+    if len(s.get_outputs()) == 6:
+        # cut-head model: DFL, box rule and Sigmoid in float32 like on the board path (run_variant.sh -> decode_cut.py);
+        # the result has the joint layout of the exported head, so assemble/NMS/matching stay the same
+        import decode_cut as DC
+        S = s.get_inputs()[0].shape[2]
+        return (lambda u8: [DC.decode(f(u8), S)]), "ONNX Runtime " + ort.__version__
+    return f, "ONNX Runtime " + ort.__version__
 
 IOUV = torch.linspace(0.5, 0.95, 10)
 def match(p, g):
@@ -415,27 +434,27 @@ class Boot:
     matter (repeated true positives share one envelope value; false positives between two true positives only lower the
     precision at one recall). check tests this against ap_per_class.
     """
-    def __init__(s, d, G, n):
+    def __init__(s, d, G, n, nc=80):
         k = d["img"] < n
         img, tp, conf, cls = d["img"][k], d["tp"][k], d["conf"][k], d["cls"][k].astype(int)
         s.hi = np.zeros((n, 2))                            # per image: true and all detections at confidence >= 0.25
         h = conf >= 0.25
         np.add.at(s.hi, img[h], np.stack([tp[h, 0], np.ones(h.sum())], 1))
-        s.G = np.zeros((n, 80), np.int64)                  # labels per image and class
+        s.G = np.zeros((n, nc), np.int64)                  # labels per image and class (nc classes, 80 for COCO)
         for i, g in enumerate(G[:n]):
             np.add.at(s.G[i], g[:, 0].astype(int), 1)
         o = np.argsort(-conf)                              # the sort of ap_per_class, so equal confidences keep its order
         o = o[np.argsort(cls[o], kind="stable")]           # grouped by class
         s.img, tp = img[o], tp[o]
-        s.b = np.searchsorted(cls[o], np.arange(81))       # detections of class c: b[c]:b[c+1]
+        s.b = np.searchsorted(cls[o], np.arange(nc + 1))   # detections of class c: b[c]:b[c+1]
         # One segment per (class, IoU threshold) with the positions of its true positives. Each segment gets the points
         # start (0, 1), three per true positive (just before it, after its first copy, after its last copy), the last
         # detection, end (1, 0): the arrays that compute_ap of Ultralytics builds, without the points that do not matter.
-        P = np.concatenate([s.b[c] + np.flatnonzero(tp[s.b[c]:s.b[c+1], j]) for c in range(80) for j in range(10)])
-        s.L = np.array([tp[s.b[c]:s.b[c+1], j].sum() for c in range(80) for j in range(10)])
-        s.segc = np.repeat(np.arange(80), 10)              # class of each segment
+        P = np.concatenate([s.b[c] + np.flatnonzero(tp[s.b[c]:s.b[c+1], j]) for c in range(nc) for j in range(10)])
+        s.L = np.array([tp[s.b[c]:s.b[c+1], j].sum() for c in range(nc) for j in range(10)])
+        s.segc = np.repeat(np.arange(nc), 10)              # class of each segment
         s.start = np.concatenate(([0], np.cumsum(s.L)))[:-1]
-        tseg = np.repeat(np.arange(800), s.L)              # segment of each true positive
+        tseg = np.repeat(np.arange(nc * 10), s.L)          # segment of each true positive
         s.P, s.Pimg, s.Pcls0, s.Pseg0 = P, s.img[P], s.b[s.segc[tseg]], s.start[tseg]
         s.off = np.concatenate(([0], np.cumsum(3 * s.L + 3)))
         s.p0 = s.off[tseg] + 1 + 3 * (np.arange(len(P)) - s.start[tseg])
@@ -463,9 +482,9 @@ class Boot:
         for r, g in enumerate(act):
             u, v = s.off[g], s.off[g + 1]
             Y[r] = np.interp(X101, rec[u:v], np.maximum.accumulate(pr[u:v][::-1])[::-1])   # precision envelope
-        AP = np.zeros(800)
+        AP = np.zeros(len(s.segc))
         AP[act] = np.trapz(Y, X101, axis=1)
-        return AP.reshape(80, 10)[nl > 0]
+        return AP.reshape(-1, 10)[nl > 0]
     def vectors(s, W):
         """mAP50-95, mAP50, P@0.25 and R@0.25 for every row of the weight matrix W."""
         A = [s.ap(w) for w in W]

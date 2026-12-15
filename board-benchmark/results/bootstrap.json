@@ -3,17 +3,17 @@
   "a": "v8n_qdq_split",
   "b": "v8n_tflite_pertensor",
   "diff": 0.0091,
-  "lo": -0.0018,
-  "hi": 0.031,
-  "sd": 0.0086,
+  "lo": -0.002,
+  "hi": 0.0308,
+  "sd": 0.0085,
   "n": 100
  },
  {
   "a": "v8n_tflite_perchannel",
   "b": "v8n_tflite_pertensor",
   "diff": 0.004,
-  "lo": -0.0069,
-  "hi": 0.021,
+  "lo": -0.0066,
+  "hi": 0.0209,
   "sd": 0.0067,
   "n": 100
  },
@@ -22,8 +22,8 @@
   "b": "v8n_qdq_minmax",
   "diff": 0.0122,
   "lo": 0.0046,
-  "hi": 0.0238,
-  "sd": 0.0047,
+  "hi": 0.0236,
+  "sd": 0.0046,
   "n": 100
  },
  {
@@ -31,89 +31,188 @@
   "b": "v8n_qdq_split",
   "diff": 0.0036,
   "lo": -0.0109,
-  "hi": 0.0179,
-  "sd": 0.008,
+  "hi": 0.0176,
+  "sd": 0.0079,
   "n": 100
  },
  {
   "a": "v8n_split_taac",
   "b": "v8n_qdq_split",
   "diff": 0.0075,
-  "lo": -0.0082,
-  "hi": 0.0206,
-  "sd": 0.0077,
+  "lo": -0.0078,
+  "hi": 0.0203,
+  "sd": 0.0075,
   "n": 100
  },
  {
   "a": "v8n_split_taac",
   "b": "v8n_tflite_pertensor",
   "diff": 0.0166,
-  "lo": 0.0067,
-  "hi": 0.0367,
-  "sd": 0.0075,
+  "lo": 0.0066,
+  "hi": 0.0365,
+  "sd": 0.0074,
   "n": 100
  },
  {
   "a": "v8n_split_percentile_silu6",
   "b": "v8n_split_percentile",
   "diff": 0.0043,
-  "lo": -0.0056,
+  "lo": -0.0052,
   "hi": 0.0137,
-  "sd": 0.0052,
+  "sd": 0.0051,
   "n": 100
  },
  {
   "a": "v8n_dsplit_percentile_silu6_sig8",
   "b": "v8n_split_percentile",
   "diff": 0.0049,
-  "lo": -0.0038,
-  "hi": 0.0172,
-  "sd": 0.0051,
+  "lo": -0.0026,
+  "hi": 0.0166,
+  "sd": 0.0049,
   "n": 100
  },
  {
   "a": "v8n_dsplit_percentile_silu6_sig8",
   "b": "v8n_tflite_pertensor",
   "diff": 0.0176,
-  "lo": 0.0099,
+  "lo": 0.0102,
   "hi": 0.0397,
-  "sd": 0.008,
+  "sd": 0.0077,
   "n": 100
  },
  {
   "a": "v8n_qdq_split_expsoftmax",
   "b": "v8n_qdq_split",
   "diff": -0.0076,
-  "lo": -0.0137,
-  "hi": -0.0007,
-  "sd": 0.0033,
+  "lo": -0.014,
+  "hi": -0.0006,
+  "sd": 0.0034,
   "n": 100
  },
  {
   "a": "ip102_split_ip102_minmax",
   "b": "ip102_split_coco_minmax",
   "diff": 0.0583,
-  "lo": 0.0019,
-  "hi": 0.0924,
-  "sd": 0.0241,
+  "lo": 0.003,
+  "hi": 0.0941,
+  "sd": 0.0237,
   "n": 100
  },
  {
   "a": "ip102_split_ip102_percentile",
   "b": "ip102_split_coco_percentile",
   "diff": 0.0233,
-  "lo": -0.014,
+  "lo": -0.0138,
   "hi": 0.0539,
-  "sd": 0.0176,
+  "sd": 0.0173,
   "n": 100
  },
  {
   "a": "ip102_split_ip102_percentile",
   "b": "ip102_split_ip102_minmax",
   "diff": -0.0184,
-  "lo": -0.0552,
-  "hi": 0.0121,
-  "sd": 0.0179,
+  "lo": -0.0571,
+  "hi": 0.0125,
+  "sd": 0.0182,
+  "n": 100
+ },
+ {
+  "a": "mnv2_ip102_split_ip102_minmax",
+  "b": "v8n_ip102_split_ip102_minmax",
+  "diff": 0.0599,
+  "lo": 0.0027,
+  "hi": 0.109,
+  "sd": 0.0266,
+  "n": 100
+ },
+ {
+  "a": "y11n_ip102_split_ip102_minmax",
+  "b": "v8n_ip102_split_ip102_minmax",
+  "diff": 0.0026,
+  "lo": -0.0547,
+  "hi": 0.0409,
+  "sd": 0.0241,
+  "n": 100
+ },
+ {
+  "a": "mnv2_ip102_split_ip102_percentile",
+  "b": "v8n_ip102_split_ip102_percentile",
+  "diff": 0.0511,
+  "lo": -0.0039,
+  "hi": 0.0972,
+  "sd": 0.0257,
+  "n": 100
+ },
+ {
+  "a": "y11n_ip102_split_ip102_percentile",
+  "b": "v8n_ip102_split_ip102_percentile",
+  "diff": 0.0056,
+  "lo": -0.0345,
+  "hi": 0.0562,
+  "sd": 0.0232,
+  "n": 100
+ },
+ {
+  "a": "v8n_ip102_split_ip102_minmax",
+  "b": "ip102_split_ip102_minmax",
+  "diff": -0.02,
+  "lo": -0.0762,
+  "hi": 0.024,
+  "sd": 0.0258,
+  "n": 100
+ },
+ {
+  "a": "v8n_ip102_split_ip102_percentile",
+  "b": "ip102_split_ip102_percentile",
+  "diff": 0.0112,
+  "lo": -0.0418,
+  "hi": 0.0529,
+  "sd": 0.0242,
+  "n": 100
+ },
+ {
+  "a": "v8n_cut_split_percentile_silu6",
+  "b": "v8n_split_percentile_silu6",
+  "diff": 0.0079,
+  "lo": 0.0023,
+  "hi": 0.0151,
+  "sd": 0.0033,
+  "n": 100
+ },
+ {
+  "a": "v8n_320_cut_split_minmax",
+  "b": "v8n_320_qdq_split",
+  "diff": 0.0128,
+  "lo": 0.0019,
+  "hi": 0.0221,
+  "sd": 0.0052,
+  "n": 100
+ },
+ {
+  "a": "ip102_cut_ip102_percentile_silu6",
+  "b": "ip102_split_ip102_percentile",
+  "diff": 0.0021,
+  "lo": -0.0294,
+  "hi": 0.0455,
+  "sd": 0.0183,
+  "n": 100
+ },
+ {
+  "a": "v8n_320_cut_split_percentile_silu6",
+  "b": "v8n_320_cut_split_minmax",
+  "diff": -0.0026,
+  "lo": -0.0165,
+  "hi": 0.0142,
+  "sd": 0.0077,
+  "n": 100
+ },
+ {
+  "a": "v8n_320_cut_split_percentile_silu6",
+  "b": "v8n_320_qdq_split",
+  "diff": 0.0102,
+  "lo": -0.0051,
+  "hi": 0.0282,
+  "sd": 0.0091,
   "n": 100
  }
 ]
