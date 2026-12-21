@@ -10,3 +10,4 @@ logs/
 ai_runner.log
 quantized_info.csv
 *.npy
+variants_n500/
