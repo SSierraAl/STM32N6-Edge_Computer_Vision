@@ -49,4 +49,14 @@ void app_timing_frame_end(uint32_t nb_detect);
 
 #endif /* APP_TIMING_LOG */
 
+/* Decode benchmark of the cut head (build switch APP_DECODE_BENCH, Src/app_decode_bench.c). It is declared here because
+ * main.c already includes this header: a new include line would shift the line numbers of the asserts in main.c and
+ * change the default firmware. Without the switch the macro is empty. */
+#if defined(APP_DECODE_BENCH) && (APP_DECODE_BENCH != 0)
+void app_decode_bench_run(void);
+#define APP_DECODE_BENCH_RUN()    app_decode_bench_run()
+#else
+#define APP_DECODE_BENCH_RUN()    ((void)0)
+#endif
+
 #endif /* APP_TIMING_H */

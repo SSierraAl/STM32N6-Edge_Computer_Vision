@@ -70,7 +70,15 @@ nice ../.venv/bin/python tools/pceval_large.py stats   # results/large_eval.json
 
 A cut-head model ends after the last convolution of each head branch and returns six INT8 tensors. `tools/cut_head.py <source_qdq.onnx> <cut_qdq.onnx>` builds it from a split-output QDQ model and keeps its quantization parameters; the measured variants are listed in `cfg/chainCut*.txt`. `run_variant.sh` decodes them on the PC with `tools/decode_cut.py` before scoring, so the board latency of these variants is the network alone.
 
-`cut_decode/yolo_cut_decode.c` is the same decoding in plain C99 for the Cortex-M55: the score threshold is applied to the INT8 class values, sigmoid and exp come from two 256-entry tables, and the box is computed only for anchors that pass. `tools/decode_cut_c_check.py <variant> [size]` builds it for the PC and compares it with `decode_cut.py` on the stored board outputs (`results/decode_cut_c_check_<variant>.json`). The boxes of both paths differ by float rounding only (below 0.0001 px); with 100 images this can still flip one NMS decision and move mAP50-95 by a few tenths of a point, which the check reports. The time of this code on the board is not measured yet.
+`cut_decode/yolo_cut_decode.c` is the same decoding in plain C99 for the Cortex-M55: the score threshold is applied to the INT8 class values, sigmoid and exp come from two 256-entry tables, and the box is computed only for anchors that pass. `tools/decode_cut_c_check.py <variant> [size]` builds it for the PC and compares it with `decode_cut.py` on the stored board outputs (`results/decode_cut_c_check_<variant>.json`). The boxes of both paths differ by float rounding only (below 0.0001 px); with 100 images this can still flip one NMS decision and move mAP50-95 by a few tenths of a point, which the check reports. To time this code on the board, build the decode benchmark of the camera application and run it (development mode, no camera needed):
+
+```bash
+../.venv/bin/python tools/decode_bench_data.py variants/decode_bench/decode_bench_data.bin v8n_cut_split_percentile_silu6:256 v8n_320_cut_split_percentile_silu6:320
+make -C ../Application/NUCLEO-N657X0-Q -j2 SCR_LIB_SCREEN_ITF=UVCL APP_DECODE_BENCH=1     # goes to build_decodebench/
+.bbvenv/bin/python tools/decode_bench_run.py                                             # results/decode_bench.json
+```
+
+`decode_bench_data.py` takes the stored INT8 board outputs of two images per variant (median and largest number of anchors above 0.25). `decode_bench_run.py` loads the firmware into SRAM, stops it at the start of the benchmark, writes the test data into the RAM of the NPU with the debugger and reads the result lines. The firmware decodes each image for both tensor layouts, built with `-Os` (like the application) and `-O3`, at three thresholds, and counts CPU cycles; every run is checked against the PC run of the same C code. Measured at 800 MHz and threshold 0.25: 1.1 to 2.3 ms per image at 256 px and 1.8 to 3.2 ms at 320 px for the decoding, below 0.04 ms for the NMS. This is the decoding alone on stored outputs; the camera application does not run a cut-head model yet.
 
 ## Figures
 

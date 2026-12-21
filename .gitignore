@@ -17,3 +17,4 @@ __pycache__/
 # Makefile build output of the application (default and timing build)
 /Application/NUCLEO-N657X0-Q/build/
 /Application/NUCLEO-N657X0-Q/build_timing/
+/Application/NUCLEO-N657X0-Q/build_decodebench/

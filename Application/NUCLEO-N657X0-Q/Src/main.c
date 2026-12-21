@@ -176,7 +176,7 @@ int main(void)
   printf("HAL: %lu.%lu.%lu\n", __STM32N6xx_HAL_VERSION_MAIN, __STM32N6xx_HAL_VERSION_SUB1, __STM32N6xx_HAL_VERSION_SUB2);
   printf("STEdgeAI Tools: %d.%d.%d\n", STAI_TOOLS_VERSION_MAJOR, STAI_TOOLS_VERSION_MINOR, STAI_TOOLS_VERSION_MICRO);
   printf("NN model: %s\n", STAI_NETWORK_ORIGIN_MODEL_NAME);
-  printf("========================================\n");
+  printf("========================================\n"); APP_DECODE_BENCH_RUN();  /* empty unless built with APP_DECODE_BENCH=1 */
 
   /*** NN Init ****************************************************************/
   uint32_t pitch_nn = 0;

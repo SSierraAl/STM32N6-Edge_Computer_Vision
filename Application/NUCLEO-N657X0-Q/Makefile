@@ -37,6 +37,9 @@ endif
 # End-to-end timing log on the console UART (Src/app_timing.c, see board-benchmark/README.md).
 # Off by default, so the default build is unchanged. `make timing` is short for `make APP_TIMING_LOG=1`.
 APP_TIMING_LOG ?= 0
+# Decode benchmark of the cut head (Src/app_decode_bench.c, see board-benchmark/README.md): times
+# board-benchmark/cut_decode/yolo_cut_decode.c on stored network outputs and stops. Off by default.
+APP_DECODE_BENCH ?= 0
 
 ######################################
 # building variables
@@ -51,6 +54,9 @@ BUILD_TOP = build
 # The timing build gets its own folder: make does not notice changed defines, so the objects must not mix.
 ifeq ($(APP_TIMING_LOG), 1)
 BUILD_TOP = build_timing
+endif
+ifeq ($(APP_DECODE_BENCH), 1)
+BUILD_TOP = build_decodebench
 endif
 BUILD_DIR = $(BUILD_TOP)/Application/NUCLEO-N657X0-Q
 
@@ -137,6 +143,13 @@ C_SOURCES += ../../Middlewares/stedgeai-lib/Npu/ll_aton/ll_aton_lib_sw_operators
 ifeq ($(APP_TIMING_LOG), 1)
 C_SOURCES += Src/app_timing.c
 C_DEFS += -DAPP_TIMING_LOG=1
+endif
+ifeq ($(APP_DECODE_BENCH), 1)
+C_SOURCES += Src/app_decode_bench.c
+C_SOURCES += Src/app_decode_bench_o3.c
+C_SOURCES += ../../board-benchmark/cut_decode/yolo_cut_decode.c
+C_DEFS += -DAPP_DECODE_BENCH=1
+C_INCLUDES += -I../../board-benchmark/cut_decode
 endif
 
 
