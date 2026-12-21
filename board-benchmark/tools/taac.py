@@ -40,6 +40,7 @@ opt = np.stack([letterbox(p) for p in allimg[500:564]])  # optimisation images: 
 class R(CalibrationDataReader):
     """Calibration reader: the first n images of work/calib_u8_<S>.npy, one at a time."""
     def __init__(s, n):
+        """n: number of calibration images to feed."""
         s.i, s.n = 0, n
     def get_next(s):
         """Return the next image as a float NCHW input (0..1), or None when all images are used."""

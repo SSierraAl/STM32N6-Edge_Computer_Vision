@@ -33,6 +33,7 @@ def setup(variant, data_dir, st_root=None, repo=None):
 
 def clean(s):
     """replace local absolute paths (repository, data folder, ST installation, home) by placeholders"""
+    # longest path first, so that a folder below the home folder gets its own placeholder and not '~/...'
     for p in sorted(_PATHS, key=len, reverse=True): s = s.replace(p, _PATHS[p])
     return s
 
@@ -40,6 +41,7 @@ def clean(s):
 def _get(key, fn, *need):
     """fn() when every file in need exists, else the stored copy from an earlier run of the notebook"""
     if all(Path(p).exists() for p in need):
+        # round trip through JSON: clean() reaches every string of the nested result, and the value is what save() stores
         v = json.loads(clean(json.dumps(fn()))); SNAP[key] = v; _SRC[key] = "run files"; return v
     if key in _OLD:
         SNAP[key] = _OLD[key]; _SRC[key] = f"stored copy ({clean(str(SNAP_FILE))})"; return _OLD[key]
@@ -65,6 +67,7 @@ def _lines(path):
 
 _UNIT = {"B": 1, "kB": 1024, "KB": 1024, "MB": 1024 ** 2}
 def _bytes(s):
+    """size text of the ST reports such as '1.5 MB' -> bytes (kB and MB as multiples of 1024)"""
     v, u = s.split(); return round(float(v) * _UNIT[u])
 
 
@@ -73,6 +76,7 @@ def _bytes(s):
 def onnx_summary(key, path):
     """opset, inputs, outputs, operator counts and weight types of an ONNX file"""
     def f():
+        """reads the ONNX file and counts operators, initializer types and quantizer nodes"""
         import onnx, collections
         m = onnx.load(str(path)); g = m.graph; inits = {i.name for i in g.initializer}
         dims = lambda v: [d.dim_value or d.dim_param for d in v.type.tensor_type.shape.dim]
@@ -93,9 +97,11 @@ def onnx_summary(key, path):
 def silu_bound(q_path, q_silu_path):
     """value ranges that silu_clip.py changed: lower bound, upper bound and step of each activation tensor before and after"""
     def f():
+        """compares the activation ranges of both models and keeps the tensors whose step changed"""
         import onnx
         from onnx import numpy_helper as nh
         def ranges(p):
+            """per activation tensor with a single scale: (lower bound, upper bound, step) of its int8 range, from scale and zero point"""
             g = onnx.load(str(p)).graph; I = {i.name: i for i in g.initializer}; out = {}
             for n in g.node:
                 if n.op_type == "QuantizeLinear" and n.input[1] in I and nh.to_array(I[n.input[1]]).size == 1:
@@ -127,6 +133,7 @@ FILE_ROLE = {
 def generated_files(run):
     """the files in st_ai_output with size and purpose"""
     def f():
+        """lists the files of st_ai_output (size in bytes) and adds a row for network_ecblobs.h if it was not generated"""
         out = run / "st_ai_output"; rows = [{"file": p.name, "bytes": p.stat().st_size, "purpose": FILE_ROLE.get(p.name, "")} for p in sorted(out.iterdir()) if p.is_file()]
         if not (out / "network_ecblobs.h").exists():
             rows.append({"file": "network_ecblobs.h", "bytes": 0, "purpose": "Not generated: written only with --enable-epoch-controller (command stream of the epoch controller), which this profile does not use"})
@@ -137,6 +144,7 @@ def generated_files(run):
 def compiler_summary(run):
     """the 'Exec/report summary' block that stedgeai generate prints"""
     def f():
+        """tool line and the 'key : value' lines after 'Exec/report summary', up to the line 'ram (total)'"""
         L = _lines(run / "gen.log"); d = {"tool": L[0].strip()}
         i = next(k for k, l in enumerate(L) if "Exec/report summary" in l)
         for l in L[i + 1:]:
@@ -151,6 +159,7 @@ POOL = re.compile(r"^\s*(\w+)\s+\[(0x[0-9A-Fa-f]+) - (0x[0-9A-Fa-f]+)\]:\s+([\d.
 def memory_pools(run):
     """per memory pool of the report: address range, size, bytes used by weights and by activations"""
     def f():
+        """pool lines of the report with sizes converted to bytes; the totals come from network_c_info.json"""
         rows = []
         for l in _lines(run / "st_ai_output/network_generate_report.txt"):
             m = POOL.match(l)
@@ -164,6 +173,7 @@ def memory_pools(run):
 def epochs(run):
     """epoch counts and every epoch that is not pure hardware"""
     def f():
+        """epoch counters and the epoch table of the report"""
         t = "\n".join(_lines(run / "st_ai_output/network_generate_report.txt"))
         g = lambda p: int(re.search(p, t).group(1))
         rows = re.findall(r"\|\s*(epoch_\d+)\s*\|\s*(\w+)\s*\|\s*([^|]*?)\s*\|", t)
@@ -178,13 +188,16 @@ def epochs(run):
 def loader(run):
     """steps of n6_loader.py with time stamps, flashing details and the size of the validation firmware"""
     def f():
+        """parses n6_loader.log; the firmware size is added from compile.log if that file exists"""
         txt = (run / "n6_loader.log").read_text(encoding="utf-8", errors="replace"); steps = []
         for l in txt.splitlines():
             m = re.match(r"\d+/\d+/\d+ (\d\d):(\d\d):(\d\d) (AM|PM)\s+__main__ -- (.*)", l)
             if not m: continue
+            # 12-hour clock of the log -> 24 hours (12 AM = 0, 12 PM = 12)
             h = int(m.group(1)) % 12 + (12 if m.group(4) == "PM" else 0); msg = m.group(5).strip()
             cmd = re.match(r"(.*?command:)\s*(\S+)", msg)
             if cmd: msg = f"{cmd.group(1)} {Path(cmd.group(2)).name} ..."
+            # separator lines and lines with ' in ?? ()' (debugger output without symbols) are not steps
             if not msg.startswith("---") and " in ?? ()" not in msg: steps.append({"time": f"{h:02d}:{m.group(2)}:{m.group(3)}", "step": msg})
         s = lambda p: (re.search(p, txt) or [None, None])[1]
         sections = [{"section": a, "bytes": int(b, 16), "address": c} for a, b, c in re.findall(r"Loading section (\S+), size (0x[0-9a-f]+) lma (0x[0-9a-f]+)", txt)]
@@ -217,6 +230,7 @@ def _pb_block(block):
 def serial(run):
     """what the board sent over the serial link: clocks, model description and, per inference, time and CPU cycles"""
     def f():
+        """parses ai_runner.log (time in ms and CPU cycles per inference); host time in s and image count come from run.log if it exists"""
         t = (run / "ai_runner.log").read_text(encoding="utf-8", errors="replace")
         t1 = re.sub(r"^\[\w:AiRunner\] ?", "", t, flags=re.M)
         cfg = dict(re.findall(r"s:config:(\w+):(\S+)", t))
@@ -226,7 +240,9 @@ def serial(run):
         io = {"inputs": [_pb_block(b) for k, b in blocks if k == "inputs"], "outputs": [_pb_block(b) for k, b in blocks if k == "outputs"]}
         fmt = {}
         for name, tag, addr, desc, nb, q in re.findall(r"IOTensor: (\S+), (\w+), , (0x[0-9a-f]+) (\w+\[[\d,]+\]), (\d+) Bytes(?:, (QLinear\([^)]*\)))?", t):
+            # setdefault: keep the first entry per tensor name
             fmt.setdefault(name, {"tag": tag, "address": addr, "tensor": desc, "bytes": int(nb), "quantization": q})
+        # the cycle counter of one inference is a list of values; they are added up
         runs = [{"ms": float(ms), "cycles": sum(int(c) for c in cyc.split(","))} for cyc, ms in re.findall(r'counters="CPU cycles"\[([\d, ]+)\] dur=([\d.]+)ms', t)]
         host = re.findall(r"(\d+)/(\d+) (\d+)s", (run / "run.log").read_text(errors="replace")) if (run / "run.log").exists() else []
         return {"config": cfg, "device": (re.search(r"DEV_DECODER: (.*)", t) or [None, ""])[1], "runtime": (re.search(r"RT_DECODER: (.*)", t) or [None, ""])[1],
@@ -240,6 +256,7 @@ XC = re.compile(r"X-cross #(\d+)\s+(\S+)\s+" + r"([-\d.e+]+)\s+" * 8 + r"'([^']+
 def validate(log):
     """stedgeai validate --mode target: time and CPU cycles per epoch on the board, and how close the board outputs are to the PC outputs"""
     def f():
+        """parses validate.log: rows per epoch (ms, share in %, CPU cycles), duration statistics, HW/SW share and the X-cross lines"""
         L = _lines(log); t = "\n".join(L)
         rows = []
         for l in L:
@@ -259,6 +276,7 @@ def validate(log):
 # ---------------------------------------------------------------- predictions and accuracy (sections 6 and 7)
 
 def coco_names():
+    """COCO class names (index -> name) from the data set file that ships with Ultralytics"""
     from ultralytics.utils import ROOT, yaml_load
     return yaml_load(ROOT / "cfg/datasets/coco.yaml")["names"]
 
@@ -275,6 +293,7 @@ def decode(npz, size=256, conf=0.25, iou=0.7):
 def predictions(npz, show, size=256):
     """decoded boxes of the images in show, rounded, for the table and the stored copy"""
     def f():
+        """decodes all images and keeps the boxes of the images in show"""
         P = decode(npz, size)
         return {"n_images": len(P), "detections_total": int(sum(len(p) for p in P)),
                 "images": {str(i): [[round(float(v), 1) for v in r[:4]] + [round(float(r[4]), 3), int(r[5])] for r in P[i]] for i in show}}
@@ -284,6 +303,7 @@ def predictions(npz, show, size=256):
 def accuracy(npz, gt, size=256):
     """COCO-style mAP, precision and recall of the board outputs, computed with score.py"""
     def f():
+        """assembles the board outputs and scores them against the ground truth of the same number of images"""
         import sys
         sys.path.insert(0, str(CODE / "tools")); import score as SC
         z = np.load(npz); y = SC.assemble(z, size); g = np.load(gt, allow_pickle=True)[:len(y)]
@@ -294,7 +314,9 @@ def accuracy(npz, gt, size=256):
 def results(keys_and_files):
     """result.json of earlier board runs, for the model choice table. keys_and_files: dict name -> path"""
     def f():
+        """loads every result.json that exists; missing ones are left out"""
         return {k: json.loads(Path(p).read_text()) for k, p in keys_and_files.items() if Path(p).exists()}
+    # only the first file decides between run files and stored copy; f() skips the others if they are missing
     return _get("candidates", f, *list(keys_and_files.values())[:1])
 
 
@@ -307,10 +329,12 @@ def draw(images, boxes, gts, names, titles, cols=2):
     rows = (len(images) + cols - 1) // cols; fig, axs = plt.subplots(rows, cols, figsize=(4.3 * cols, 4.5 * rows)); axs = np.atleast_1d(axs).ravel()
     for ax, im, b, g, ti in zip(axs, images, boxes, gts, titles):
         ax.imshow(im); ax.set_xticks([]); ax.set_yticks([])
+        # ground truth rows: class, x1, y1, x2, y2
         for c, x1, y1, x2, y2 in np.asarray(g, np.float32).reshape(-1, 5):
             ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, ec=MUTED, lw=1.2, ls=(0, (3, 2))))
         for x1, y1, x2, y2, s, c in b:
             ax.add_patch(Rectangle((x1, y1), x2 - x1, y2 - y1, fill=False, ec=BLUE, lw=2))
+            # the label sits above the box; max(..., 8) keeps it inside the image for boxes at the top edge
             ax.text(x1 + 1, max(y1 - 2, 8), f"{names[int(c)]} {s:.2f}", color="#ffffff", fontsize=7.5, va="bottom", bbox=dict(fc=BLUE, ec="none", pad=1.2))
         ax.set_title(ti, loc="left", fontsize=9, color=INK)
         for s in ax.spines.values(): s.set_visible(False)

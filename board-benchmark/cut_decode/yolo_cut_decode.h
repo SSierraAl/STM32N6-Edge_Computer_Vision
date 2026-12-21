@@ -24,6 +24,7 @@ extern "C" {
 
 #define YCD_REG_MAX 16                 /* DFL bins per box side */
 
+/** Memory layout of a tensor. HWC: all channels of a cell lie together. CHW: one plane of h x w cells per channel. */
 typedef enum { YCD_LAYOUT_HWC = 0, YCD_LAYOUT_CHW = 1 } ycd_layout_t;
 
 /** One scale of the head: the two INT8 output tensors of the network and their quantization. */
@@ -37,6 +38,7 @@ typedef struct
   int32_t stride;                      /* 8, 16 or 32 */
 } ycd_level_t;
 
+/** Settings of the decoder, fixed for one model and one threshold (ycd_init copies them into the context). */
 typedef struct
 {
   int32_t nc;                          /* number of classes */
@@ -44,6 +46,7 @@ typedef struct
   float conf;                          /* keep anchors whose best class score is greater than conf */
 } ycd_cfg_t;
 
+/* Limits of the fixed-size tables in ycd_ctx_t; ycd_init returns -1 for a model that exceeds them. */
 #define YCD_MAX_LEVELS 3
 #define YCD_MAX_CELLS  6400            /* largest grid: 80 x 80 (640 px at stride 8) */
 

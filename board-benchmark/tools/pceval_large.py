@@ -435,6 +435,11 @@ class Boot:
     precision at one recall). check tests this against ap_per_class.
     """
     def __init__(s, d, G, n, nc=80):
+        """d: detections of one variant (arrays img, tp, conf, cls), G: labels per image, n: number of images, nc: classes.
+
+        Everything that does not depend on the image weights is done here once: the sort of the detections and the
+        positions of the true positives. A resample then only needs sums over these arrays.
+        """
         k = d["img"] < n
         img, tp, conf, cls = d["img"][k], d["tp"][k], d["conf"][k], d["cls"][k].astype(int)
         s.hi = np.zeros((n, 2))                            # per image: true and all detections at confidence >= 0.25

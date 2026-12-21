@@ -17,6 +17,7 @@ S = S[0] if S else "256"
 class R(CalibrationDataReader):
     """Calibration reader: the first n images of the calibration set, one at a time."""
     def __init__(s, n):
+        """Load the first n calibration images (uint8, NHWC) of the chosen input size."""
         import os
         s.x = np.load(W/f"work/{os.environ.get('CALIB', 'calib')}_u8_{S}.npy")[:n]  # CALIB=<prefix> selects another calibration set
         s.i = 0

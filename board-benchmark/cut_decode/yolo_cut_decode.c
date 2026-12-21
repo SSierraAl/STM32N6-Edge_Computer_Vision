@@ -6,8 +6,10 @@
 #include <math.h>
 #include <stdlib.h>
 
+/* Build the tables in ctx for the scales lv and the settings cfg. Returns 0, or -1 if the model exceeds the limits. */
 int32_t ycd_init(ycd_ctx_t *ctx, const ycd_level_t *lv, int32_t n_levels, const ycd_cfg_t *cfg)
 {
+  /* the class index is stored as int16 (best_c) */
   if (n_levels > YCD_MAX_LEVELS || cfg->nc > 32767) { return -1; }
   ctx->cfg = *cfg;
   ctx->n_levels = n_levels;
@@ -19,10 +21,12 @@ int32_t ycd_init(ycd_ctx_t *ctx, const ycd_level_t *lv, int32_t n_levels, const 
     /* first INT8 value that can pass; one step of margin, the exact test on the float score follows in ycd_decode */
     int32_t q_thr = (int32_t) floorf(logit_thr / lv[l].cls_scale) + lv[l].cls_zp;
     ctx->q_thr[l] = (q_thr < -128) ? -128 : q_thr;
+    /* sigmoid of every possible INT8 class value, index q + 128 */
     for (int32_t q = -128; q < 128; q++)
     {
       ctx->sig[l][q + 128] = 1.0f / (1.0f + expf(-lv[l].cls_scale * (float) (q - lv[l].cls_zp)));
     }
+    /* exp of every possible distance between two INT8 bin values (0..255), see the softmax in ycd_decode */
     for (int32_t k = 0; k < 256; k++)
     {
       ctx->ex[l][k] = expf(-lv[l].box_scale * (float) k);
@@ -62,6 +66,8 @@ static void best_class(ycd_ctx_t *ctx, const ycd_level_t *L, int32_t cells)
   }
 }
 
+/* Decode one image: score filter on the INT8 class values, then DFL and box only for the anchors that pass.
+   Returns the number of detections written to out; boxes are in input pixels. */
 int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_t max_out, int32_t *n_pass)
 {
   int32_t n = 0, passed = 0, anchor0 = 0;
@@ -78,10 +84,12 @@ int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_
     for (int32_t i = 0; i < cells; i++)
     {
       const int32_t best = ctx->best[i];
+      /* integer test first: anchors clearly below the threshold need no table lookup and no float operation */
       if (best < q_thr) { continue; }
       const float score = sig[best + 128];
       if (!(score > conf)) { continue; }
       passed++;
+      /* out is full: the anchor is still counted in n_pass, but not decoded */
       if (n >= max_out) { continue; }
 
       /* DFL: expectation of the bin index under the softmax of the 16 bins, for left, top, right, bottom */
@@ -98,12 +106,14 @@ int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_
         float sum = 0.0f, acc = 0.0f;
         for (int32_t b = 0; b < YCD_REG_MAX; b++)
         {
+          /* softmax relative to the largest bin: exp(x_b - x_max) from the table, so the largest term is 1 */
           const float e = ex[qmax - q[b]];
           sum += e;
           acc += e * (float) b;
         }
         dist[s] = acc / sum;           /* in grid cells */
       }
+      /* anchor point = centre of cell i (row-major), in grid cells; the stride turns grid cells into pixels */
       const float ax = (float) (i % L->w) + 0.5f, ay = (float) (i / L->w) + 0.5f;
       const float x1 = ax - dist[0], y1 = ay - dist[1], x2 = ax + dist[2], y2 = ay + dist[3];
       ycd_det_t *d = &out[n++];
@@ -121,6 +131,7 @@ int32_t ycd_decode(ycd_ctx_t *ctx, const ycd_level_t *lv, ycd_det_t *out, int32_
   return n;
 }
 
+/* Order for qsort in ycd_nms: higher score first, equal scores by anchor index. */
 static int by_score_desc(const void *a, const void *b)
 {
   const ycd_det_t *x = (const ycd_det_t *) a, *y = (const ycd_det_t *) b;
@@ -129,6 +140,7 @@ static int by_score_desc(const void *a, const void *b)
   return (x->anchor > y->anchor) - (x->anchor < y->anchor);   /* fixed order for equal scores */
 }
 
+/* Intersection over union of two boxes given as centre, width and height; 0 if they do not overlap. */
 static float iou(const ycd_det_t *a, const ycd_det_t *b)
 {
   const float ax1 = a->cx - 0.5f * a->w, ay1 = a->cy - 0.5f * a->h, ax2 = a->cx + 0.5f * a->w, ay2 = a->cy + 0.5f * a->h;
@@ -139,6 +151,7 @@ static float iou(const ycd_det_t *a, const ycd_det_t *b)
   return inter / (a->w * a->h + b->w * b->h - inter);
 }
 
+/* Greedy NMS per class, in place. Returns the number of kept detections, which then stand at the start of d. */
 int32_t ycd_nms(ycd_det_t *d, int32_t n, float iou_thr, int32_t max_keep)
 {
   int32_t kept = 0;
@@ -150,6 +163,7 @@ int32_t ycd_nms(ycd_det_t *d, int32_t n, float iou_thr, int32_t max_keep)
     {
       if (d[k].cls == d[i].cls && iou(&d[k], &d[i]) > iou_thr) { keep = 0; break; }
     }
+    /* kept <= i, so this never overwrites a detection that is still to be visited */
     if (keep) { d[kept++] = d[i]; }
   }
   return kept;

@@ -69,6 +69,7 @@ def evaluate(path):
 class R(CalibrationDataReader):
     """Calibration reader that feeds the pool images with the given indices, one at a time."""
     def __init__(s, idx):
+        """idx: indices of the pool images to feed, in this order."""
         s.idx, s.i = list(idx), 0
     def get_next(s):
         """Return the next image as a float NCHW input (0..1), or None when all images are used."""

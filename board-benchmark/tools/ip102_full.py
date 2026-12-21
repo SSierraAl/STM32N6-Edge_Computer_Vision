@@ -243,6 +243,7 @@ def stats(R=1000):
 
 
 def show():
+    """List the variants: "done" if the detections are stored, MISSING if the model file is not in the work folder."""
     for name, (f, desc) in VARIANTS.items():
         print(f"{name:24s} {'done' if (OUT/f'{name}.npz').exists() else '    '} {'' if (WORK/f).exists() else 'MISSING '}{f}")
 

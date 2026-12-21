@@ -54,6 +54,7 @@ def rel(p):
 
 
 def show(cmd):
+    """Print one command the way it would be typed in a shell."""
     print("+", " ".join(shlex.quote(str(c)) for c in cmd), flush=True)
 
 
@@ -72,17 +73,23 @@ def run(cmd, log, dry, check=True):
 
 
 def prog(*args):
+    """CubeProgrammer command (as a list) for the external flash: SWD hotplug connection, flash loader, then args."""
     # ap=1 is the access port of the Cortex-M55 (n6_loader uses the same)
     return [PROG, "-q", "-c", "port=SWD", "mode=hotplug", "ap=1", "--extload", LOADER, *args]
 
 
 def gdb_script(elf):
+    """GDB commands that load the program into SRAM and start it. The ELF itself is given on the gdb command line."""
     # Same steps as ST's gdb_n6_template.gdb: load the ELF into SRAM, run to main, then detach so the program runs on.
     return "\n".join(["set pagination off", "set confirm off", f"target remote 127.0.0.1:{GDB_PORT}", "load",
                       "tbreak main", "commands", "  detach", "  quit", "end", "continue", ""])
 
 
 def ram_load(elf, out, dry):
+    """Start ST's GDB server, load the ELF into SRAM with gdb and let it run. Returns 0, or 1 if the start failed.
+
+    The logs gdbserver.log and gdb.log go to the folder out.
+    """
     script = out / "load.gdb"
     srv = [GDBSERVER, "-d", "--frequency", "2000", "--apid", "1", "-v", "--port-number", str(GDB_PORT),
            "-cp", PROG.parent]
@@ -128,6 +135,7 @@ class Reader(threading.Thread):
     """Reads the serial port line by line into serial.log and keeps the arrival time of every summary end."""
 
     def __init__(self, port, log, fresh=False):
+        """Open the port at BAUD. fresh=True first drops what was sent before this call (see below)."""
         super().__init__(daemon=True)
         import serial
         self.ser = serial.Serial(port, BAUD, timeout=0.5)
@@ -143,6 +151,7 @@ class Reader(threading.Thread):
         self.log, self.lines, self.stop = open(log, "w"), [], False
 
     def run(self):
+        """Thread body: store (arrival time in s, text) for every line until stop is set, then close the port."""
         buf = b""
         while not self.stop:
             buf += self.ser.read(4096)
@@ -189,12 +198,15 @@ def pool(parts):
     if n == 0:
         return {"n": 0}
     mean = sum(p["n"] * p["mean"] for p in parts) / n
+    # Sum of squares around the common mean: the spread inside every window plus the spread of the window means.
     ss = sum((p["n"] - 1) * p["sd"] ** 2 + p["n"] * (p["mean"] - mean) ** 2 for p in parts)
     return {"n": n, "min": min(p["min"] for p in parts), "mean": mean, "max": max(p["max"] for p in parts),
             "sd": math.sqrt(ss / (n - 1)) if n > 1 else 0.0}
 
 
 def summarize(wins, used, init, model, a, elf):
+    """Build the result from the used windows: pooled stage and span times in us, frames per second, detections
+    per frame and the two clock checks (in ms)."""
     st = {k: pool([w["stats"][k] for w in used if k in w["stats"]]) for k in STAGES + SPANS}
     dets = [w["dets"] for w in used if "dets" in w]
     nd = sum(d["n"] for d in dets)
@@ -239,6 +251,7 @@ def summarize(wins, used, init, model, a, elf):
 
 
 def main():
+    """Parse the arguments, write and start the firmware (unless --capture-only), read the summaries, write the JSON."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--name", default="yolov8n_256_seg_coco", help="result name: results/app_e2e_<name>.json")
     ap.add_argument("--windows", type=int, default=5, help="summaries to keep (100 frames each)")

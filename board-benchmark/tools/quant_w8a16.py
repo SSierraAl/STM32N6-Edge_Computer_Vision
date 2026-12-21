@@ -40,6 +40,7 @@ onnx.save(m21, dst+".op21.onnx")
 class R(CalibrationDataReader):
     """Calibration reader: the first 300 calibration images, one at a time."""
     def __init__(s):
+        """Start at the first calibration image."""
         s.i = 0
     def get_next(s):
         """Return the next image as a float NCHW input (0..1), or None when all images are used."""

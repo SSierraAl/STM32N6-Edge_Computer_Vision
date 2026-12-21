@@ -21,6 +21,7 @@ idx = json.load(open(W/f"work/{M}_{S}_calib_select_report.json"))["diverse_idx"]
 class R(CalibrationDataReader):
     """Calibration reader over the selected calibration images."""
     def __init__(s):
+        """Start at the first selected image."""
         s.i = 0
     def get_next(s):
         """Return the next image as a float NCHW input (0..1), or None when all images are used."""

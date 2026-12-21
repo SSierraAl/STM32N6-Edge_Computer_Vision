@@ -18,17 +18,21 @@ import decode_cut as DC, score as SC
 from ultralytics.utils import ops
 
 class Level(ctypes.Structure):
+    """ycd_level_t of yolo_cut_decode.h: one scale of the head. The fields must keep the order of the C struct."""
     _fields_ = [("box", ctypes.POINTER(ctypes.c_int8)), ("cls", ctypes.POINTER(ctypes.c_int8)), ("box_scale", ctypes.c_float),
                 ("box_zp", ctypes.c_int32), ("cls_scale", ctypes.c_float), ("cls_zp", ctypes.c_int32), ("h", ctypes.c_int32),
                 ("w", ctypes.c_int32), ("stride", ctypes.c_int32)]
 class Cfg(ctypes.Structure):
+    """ycd_cfg_t: number of classes, memory layout (0 = HWC, 1 = CHW) and confidence threshold."""
     _fields_ = [("nc", ctypes.c_int32), ("layout", ctypes.c_int), ("conf", ctypes.c_float)]
 class Det(ctypes.Structure):
+    """ycd_det_t: one detection in input pixels. DET below is the same record as a numpy dtype."""
     _fields_ = [("cx", ctypes.c_float), ("cy", ctypes.c_float), ("w", ctypes.c_float), ("h", ctypes.c_float), ("score", ctypes.c_float),
                 ("cls", ctypes.c_int32), ("anchor", ctypes.c_int32)]
 DET = np.dtype([("cx", "f4"), ("cy", "f4"), ("w", "f4"), ("h", "f4"), ("score", "f4"), ("cls", "i4"), ("anchor", "i4")])
 
 def build():
+    """Compile yolo_cut_decode.c into a shared library in a temporary folder and load it with ctypes."""
     lib = Path(tempfile.mkdtemp()) / "libycd.so"
     subprocess.check_call(["cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-fPIC", "-shared", "-o", str(lib), str(W / "cut_decode/yolo_cut_decode.c"), "-lm"])
     L = ctypes.CDLL(str(lib))
@@ -37,17 +41,20 @@ def build():
     return L
 
 def main():
+    """Run the three checks of the module text on one variant, print the result as JSON and write it if a file is given."""
     name, S = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 256
     z = np.load(W / "variants" / name / "board.npz", allow_pickle=True)
     meta = json.loads(str(z["meta"]))["outputs"]
     keys = sorted(k for k in z.files if k.startswith("out"))
     assert len(keys) == 6, "not a cut-head run"
     f = [z[k] for k in keys]                                   # float, (N, C, H, W)
+    # back to the INT8 values of the board; the two asserts make sure that this step loses nothing
     q = [np.round(a / m["scale"]).astype(np.int32) + m["zp"] for a, m in zip(f, meta)]
     assert all(x.min() >= -128 and x.max() <= 127 for x in q)
     assert all(np.array_equal(((x - m["zp"]) * np.float32(m["scale"])).astype(np.float32), a) for x, a, m in zip(q, f, meta)), "INT8 values not recovered exactly"
     q = [x.astype(np.int8) for x in q]
     N = len(q[0]); nc = next(x.shape[1] for x in q if x.shape[1] != 64)
+    # box tensors have 64 channels, class tensors nc; largest grid first, that is stride 8, 16, 32
     box = sorted([i for i in range(6) if q[i].shape[1] == 64], key=lambda i: -q[i].shape[2])
     cls = sorted([i for i in range(6) if q[i].shape[1] != 64], key=lambda i: -q[i].shape[2])
     ref = DC.decode(f, S); ref[:, :4] *= S                     # Python decoding: (N, 4 + nc, A), boxes in pixels
@@ -56,11 +63,13 @@ def main():
     buf = (Det * A)()
     ctx = ctypes.create_string_buffer(64 * 1024)               # ycd_ctx_t, about 32 KiB
     def run(img, conf, layout):
+        """C decoding of image img at threshold conf (layout 1 = CHW, 0 = HWC). Returns the detections as a DET array."""
         lv = (Level * 3)(); keep = []
         for j, (b, c) in enumerate(zip(box, cls)):
             tb, tc = q[b][img], q[c][img]
             if layout == 0:
                 tb, tc = tb.transpose(1, 2, 0), tc.transpose(1, 2, 0)
+            # keep holds the arrays, so that they stay alive while the C code reads them through the pointers
             tb, tc = np.ascontiguousarray(tb), np.ascontiguousarray(tc); keep += [tb, tc]
             h = q[b].shape[2]
             lv[j] = Level(tb.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)), tc.ctypes.data_as(ctypes.POINTER(ctypes.c_int8)),

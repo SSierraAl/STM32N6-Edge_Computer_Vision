@@ -29,7 +29,7 @@ import json, re, os, argparse
 from pathlib import Path
 import numpy as np
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use("Agg")   # file output only, no window needed
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 from matplotlib.colors import LinearSegmentedColormap
@@ -44,7 +44,7 @@ RUNS = Path(os.environ.get("STM32N6_RUNS", REPO / "detection-runs")).expanduser(
 WEIGHTS = Path(os.environ.get("STM32N6_WEIGHTS", REPO)).expanduser()                   # yolov8n.pt, yolo11n.pt (not in git)
 OUT = REPO / "docs/figures"; CACHE = OUT / "cache"         # replaced by the command-line options in main()
 
-# ---------------------------------------------------------------- Style (dataviz skill, light variant for print)
+# ---------------------------------------------------------------- Style (light variant for print)
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#898781"        # text: primary, secondary, muted
 GRID, AXIS = "#e1e0d9", "#c3c2b7"                         # grid lines, axes
 C1, C2, C3 = "#2a78d6", "#eb6834", "#1baf7a"              # categories 1-3 (blue, orange, aqua), all pairs checked for colour-vision deficiency
@@ -65,7 +65,7 @@ GAPS = []          # data gaps, written to captions.md and to the console
 
 
 def style(ax, grid="y"):
-    """Axes as in the skill: left and bottom spines only, thin lines, fine solid grid"""
+    """Plain axes: left and bottom spines only, thin lines, fine solid grid"""
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     ax.tick_params(colors=INK2, color=AXIS)
@@ -75,6 +75,7 @@ def style(ax, grid="y"):
 
 
 def save(fig, name):
+    """writes the figure as <name>.pdf (vector) and <name>.png (150 dpi) into OUT and closes it"""
     fig.savefig(OUT / f"{name}.pdf")
     fig.savefig(OUT / f"{name}.png", dpi=150)
     plt.close(fig)
@@ -88,6 +89,7 @@ def rj(name):
 
 
 def fmt_params(p):
+    """parameter count as text: plain below 1000, in thousands (k) below one million, else in millions (M)"""
     return f"{p} params" if p < 1000 else f"{p / 1e3:.0f} k params" if p < 1e6 else f"{p / 1e6:.2f} M params"
 
 
@@ -105,6 +107,7 @@ def _wrap(t, n=33):
 
 
 def fmt_ms(v):
+    """time in ms as text: one decimal below 1000 ms, whole number with thousands separator from 1000 ms"""
     return f"{v:,.0f}" if v >= 1000 else f"{v:.1f}"
 
 
@@ -182,10 +185,12 @@ _EPOCH = re.compile(r"\|\s*epoch_\d+\s*\|\s*(SW|Hybrid)\s*\|\s*([^|]+?)\s*\|")
 
 
 def fam(name):
+    """family key of a variant from INFO; 'other' for a variant without an entry"""
     return INFO.get(name, ("other", name))[0]
 
 
 def label(name):
+    """readable label of a variant from INFO; the folder name for a variant without an entry"""
     return INFO.get(name, ("other", name))[1]
 
 
@@ -221,6 +226,7 @@ def load_variants():
 
 
 def fp32_ref():
+    """FP32 reference results computed on the PC (results/fp32_reference.json); empty dict if the file is missing"""
     return (rj("fp32_reference.json") or {}).get("results", {})
 
 
@@ -243,11 +249,14 @@ def box(ax, x, y, w, h, title=None, lines=(), fc=TINT0, ec=AXIS, size=6.4, tsize
 
 
 def arrow(ax, p, q, color=INK2, lw=0.8, style="-|>", rad=0.0):
+    """arrow from point p to point q in data coordinates (inches in the diagrams); rad bends the line"""
     ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle=style, lw=lw, color=color, shrinkA=0, shrinkB=0,
                                                     mutation_scale=7, connectionstyle=f"arc3,rad={rad}"))
 
 
 def fig_pipeline(V):
+    """workflow diagram with two lanes: the steps on the host PC at the top, the steps on the board at the bottom.
+    The memory note takes its flash (MB) and RAM (KiB) values from the measurement v8n_qdq_minmax, if it exists."""
     W, H = FULL, 3.05
     fig = plt.figure(figsize=(W, H)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
     # two lanes: PC at the top, board at the bottom
@@ -306,12 +315,15 @@ def _conv_macs_hooks(model):
     for name, mod in model.named_modules():
         if isinstance(mod, torch.nn.Conv2d):
             def h(m, i, o, name=name):
+                """forward hook: adds the MACs of this call (output elements x input channels per group x kernel area)"""
                 macs[name] = macs.get(name, 0) + o.numel() * (m.in_channels // m.groups) * m.kernel_size[0] * m.kernel_size[1]
             hs.append(mod.register_forward_hook(h))
     return macs, hs
 
 
 def _sum_prefix(d, prefix):
+    """sum of the values whose key is prefix itself or lies below it. The '.' is part of the test so that
+    'model.1' does not also collect 'model.10'."""
     return sum(v for k, v in d.items() if k == prefix or k.startswith(prefix + "."))
 
 
@@ -381,6 +393,7 @@ def yolo_struct(pt):
     rows = {2: 0, 4: 1, 8: 2, 16: 3, 32: 4}
     groups = {}
     for e in info:
+        # column: backbone before the first Upsample, top-down neck up to the layer that feeds P3, bottom-up neck after it
         col = 0 if e["i"] < up else (1 if e["i"] <= p3 else 2)
         groups.setdefault((col, rows[e["stride"]]), []).append(e)
     G = {}
@@ -430,6 +443,7 @@ def _block_lines(bs, prefix="", width=5):
     """text lines for consecutive feature blocks; identical neighbours are merged into one line with 'xN'"""
     lines, run = [], []
     def flush():
+        """writes the collected run of identical blocks as one line"""
         if not run:
             return
         a, z = run[0], run[-1]
@@ -454,7 +468,7 @@ def mnv3_struct():
     from ultralytics.nn.tasks import DetectionModel
     torch.set_num_threads(1)
     cfg = yaml.safe_load((REPO / "Notebooks/detection/mobilenetv3-large.yaml").read_text())
-    cfg["backbone"][0][3][2] = None
+    cfg["backbone"][0][3][2] = None   # weights argument of the TorchVision module: build the backbone without pretrained weights
     model = DetectionModel(cfg, ch=3, nc=cfg["nc"], verbose=False).eval()
     feats = model.model[0].m
     taps = [l.index for l in model.model[1:4]]            # Index layers: output i belongs to features[i-1]
@@ -469,7 +483,7 @@ def mnv3_struct():
     for h in hs:
         h.remove()
     blocks = _feature_blocks(feats, shapes, macs)
-    used = max(taps) - 1
+    used = max(taps) - 1   # last features block that the head reads; later blocks are computed but not used
     rows = {2: 0, 4: 1, 8: 2, 16: 3, 32: 4}
     G = {}
     for b in blocks[:used + 1]:
@@ -500,7 +514,7 @@ def mnv2_yolo_struct():
     from ultralytics.nn.tasks import DetectionModel
     torch.set_num_threads(1)
     cfg = yaml.safe_load((REPO / "Notebooks/detection/mobilenetv2-yolo.yaml").read_text())
-    cfg["backbone"][0][3][2] = None
+    cfg["backbone"][0][3][2] = None   # weights argument of the TorchVision module, as in mnv3_struct
     model = DetectionModel(cfg, ch=3, nc=cfg["nc"], verbose=False).eval()
     layers = model.model
     feats = layers[0].m
@@ -545,6 +559,7 @@ def mnv2_yolo_struct():
             d = f"Concat + {', '.join(src_name(s) for s in l.f if s != -1)} → {C}"
         else:
             d = f"{t} → {C}"
+        # same column rule as in yolo_struct; the row follows from the stride of the output
         key = (0 if k < up else (1 if k <= p3 else 2), rows[256 // Hh])
         e = {"i": k, "f": l.f, "desc": d, "C": C, "H": Hh, "params": sum(q.numel() for q in l.parameters()), "macs": _sum_prefix(macs, f"model.{k}")}
         items.setdefault(key, []).append(("layer", e)); where[k] = key; layer_entries.append(e)
@@ -582,10 +597,12 @@ def draw_arch(S, name, title, neck=True, backbone_title="Backbone"):
     LH, PAD = 0.104, 0.06
     cols_x = [0.62, 2.16, 3.37, 4.6]; cols_w = [1.46, 1.13, 1.13, 1.68]
     def nlines(g):
+        """text lines reserved for a group box: its layer lines plus two (feature map and cost)"""
         return len(g["lines"]) + 2
     rowh = {}
     for (c, r), g in list(S["groups"].items()) + [((3, r), h) for r, h in zip((2, 3, 4), S["heads"])]:
         rowh[r] = max(rowh.get(r, 0), nlines(g) * LH + 2 * PAD)
+    # rows 0 and 1 are at least 0.4 in high: the head explanation box is drawn in the free columns beside them
     rowh[0] = max(rowh.get(0, 0.4), 0.4); rowh[1] = max(rowh.get(1, 0.4), 0.4)
     gapr = 0.2
     top_in = 0.36; dec_h = 0.56
@@ -621,6 +638,7 @@ def draw_arch(S, name, title, neck=True, backbone_title="Backbone"):
         ax.text(0.04, yy + hh / 2, f"stride {s}{tag}\n{256 // s} × {256 // s}", fontsize=6.2, color=INK2, va="center", linespacing=1.3)
     rect = {}
     def place(c, r, g, fc):
+        """draws the box of group g in column c and row r, centred vertically in the row, and stores its rectangle for the arrows"""
         yy, hh = rowy[r]
         h = nlines(g) * LH + 2 * PAD
         y0 = yy + (hh - h) / 2
@@ -635,6 +653,7 @@ def draw_arch(S, name, title, neck=True, backbone_title="Backbone"):
     x0, y0, w0, h0 = rect[(0, 0)]
     arrow(ax, (x0 + w0 / 2, inp_bottom), (x0 + w0 / 2, y0 + h0))
     def anchor(k, side, frac=0.5):
+        """point on the edge of box k: side r/l/t/b; frac is the position along that edge (0 to 1, from the bottom or from the left)"""
         x, y_, w, h = rect[k]
         return {"r": (x + w, y_ + h * frac), "l": (x, y_ + h * frac), "t": (x + w * frac, y_ + h), "b": (x + w * frac, y_)}[side]
     for a, b in S["arrows"]:
@@ -682,12 +701,14 @@ def draw_arch(S, name, title, neck=True, backbone_title="Backbone"):
 
 
 def fig_arch():
+    """block diagrams of the four detectors (YOLOv8n, YOLO11n, MobileNetV3-Large, MobileNetV2 + YOLOv8n neck) and their captions"""
     s8 = yolo_struct("yolov8n.pt"); draw_arch(s8, "fig_arch_yolov8n", "YOLOv8n at 256 × 256 input")
     s11 = yolo_struct("yolo11n.pt"); draw_arch(s11, "fig_arch_yolo11n", "YOLO11n at 256 × 256 input")
     sm = mnv3_struct(); draw_arch(sm, "fig_arch_mobilenetv3", "MobileNetV3-Large backbone + Ultralytics Detect head at 256 × 256 input", neck=False)
     s2 = mnv2_yolo_struct(); draw_arch(s2, "fig_arch_mobilenetv2_yolo", "MobileNetV2 backbone + YOLOv8n neck and Detect head at 256 × 256 input",
                                        backbone_title="Backbone (MobileNetV2)")
     def cap(S, model, extra):
+        """caption of a YOLO diagram with the totals of structure S; extra is the model-specific last sentence"""
         return (f"Block diagram of {model} at 256 x 256 input, derived by instantiating the model on the CPU (ultralytics 8.3.88). "
                 f"Rows are resolution levels (stride 2 to 32); each box lists the layer index, block type, number of repeated sub-blocks (n) "
                 f"and output channels, followed by the output feature map (channels x height x width) and the parameters and multiply-accumulate "
@@ -734,11 +755,15 @@ def fig_arch():
 
 
 def S_taps(S):
+    """positions of the Index layer taps of structure S as comma-separated text"""
     return ", ".join(str(t) for t in S["taps"])
 
 
 # ================================================================ 3 Quantization schemes
 def fig_quant_schemes():
+    """four panels with real YOLOv8n tensors: (a) int8 codes reached by the asymmetric and the symmetric scheme,
+    (b) histogram of one activation tensor, (c) weight range per output channel, (d) rounding error with one scale
+    per tensor against one scale per channel. Needs yolov8n.pt and the calibration images in WORK."""
     import torch
     from ultralytics import YOLO
     torch.set_num_threads(1)
@@ -805,6 +830,7 @@ def fig_quant_schemes():
     # (d) relative rounding error per channel: one scale for the tensor against one per channel
     s_t = np.abs(w).max() / 127; s_c = absmax / 127
     def relerr(sc):
+        """relative RMS rounding error in % per output channel when the weights are rounded to int8 with scale sc"""
         wq = np.clip(np.round(w / sc), -127, 127) * sc
         return np.sqrt(((w - wq) ** 2).reshape(w.shape[0], -1).mean(1)) / np.sqrt((w ** 2).reshape(w.shape[0], -1).mean(1)) * 100
     e_t = relerr(s_t); e_c = relerr(s_c[:, None, None, None])
@@ -832,8 +858,11 @@ def fig_quant_schemes():
 
 # ================================================================ 4 NPU/CPU split
 def fig_neuralart_split(V):
+    """one row per variant, grouped by family: bar with the NPU, hybrid and CPU epochs, matrix with the operator
+    counts of the CPU and hybrid epochs, and latency (ms) and mAP50-95 as a table"""
     rows = []
     for f in FAM_ORDER:
+        # inside a family the variants above 60 ms come last, then alphabetically by label
         names = sorted([n for n in V if fam(n) == f], key=lambda n: (V[n]["ms"] > 60, label(n)))
         if names:
             rows.append(("h", f)); rows += [("v", n) for n in names]
@@ -882,6 +911,7 @@ def fig_neuralart_split(V):
             c = (r["sw_count"] if x < len(sw_ops) else r["hy_count"]).get(op, 0)
             if c:
                 cmap = cm_sw if x < len(sw_ops) else cm_hy
+                # colour level on a log scale of the count (floor 0.15, full colour from a count of 130)
                 lvl = min(1.0, 0.15 + 0.85 * np.log1p(c) / np.log1p(130))
                 col = cmap(lvl)
                 axh.add_patch(Rectangle((x - 0.46, y - 0.4), 0.92, 0.8, fc=col, ec="none"))
@@ -927,9 +957,11 @@ def fig_neuralart_split(V):
 
 # ================================================================ 5 Accuracy against time
 def fig_acc_latency(V):
+    """board latency (ms) against mAP50-95: (a) all COCO variants on a logarithmic time axis, (b-j) one zoom panel
+    per family with the other variants in grey. IP102 variants are left out because they use another test set."""
     F = fp32_ref()
     coco = {k: v for k, v in V.items() if fam(k) != "ip102"}
-    X0, X1, Y0, Y1 = 17.5, 36.5, 0.175, 0.352
+    X0, X1, Y0, Y1 = 17.5, 36.5, 0.175, 0.352   # zoom window of panels b-j: latency in ms, mAP50-95
     inr = lambda r: X0 <= r["ms"] <= X1 and Y0 <= r["mAP50-95"] <= Y1
     fig = plt.figure(figsize=(FULL, 8.4))
     gs = fig.add_gridspec(4, 3, height_ratios=[1.15, 1, 1, 1], hspace=0.42, wspace=0.1)
@@ -1036,6 +1068,7 @@ def fig_acc_latency(V):
 
 # ================================================================ 6 Input size
 def fig_resolution(V):
+    """mAP50-95 (FP32 on the PC, INT8 on the board) and board latency in ms of YOLOv8n at 192, 256 and 320 px input"""
     F = fp32_ref()
     S = [192, 256, 320]
     vm = {192: "v8n_192_qdq_minmax", 256: "v8n_qdq_minmax", 320: "v8n_320_qdq_minmax"}
@@ -1081,10 +1114,11 @@ def fig_resolution(V):
 
 
 def fig_memory_resolution(V):
+    """weights in flash (MB = 10^6 bytes) and activation buffer in RAM (KiB) of YOLOv8n per input size and of YOLO11n at 256 px"""
     cats = [("v8n_192_qdq_minmax", "YOLOv8n\n192 px"), ("v8n_qdq_minmax", "YOLOv8n\n256 px"), ("v8n_320_qdq_minmax", "YOLOv8n\n320 px"),
             ("y11n_qdq_minmax", "YOLO11n\n256 px")]
     cats = [(k, t) for k, t in cats if k in V]
-    xs = [0, 1, 2, 3.4][:len(cats)]
+    xs = [0, 1, 2, 3.4][:len(cats)]   # wider gap before YOLO11n: it is another model, not a fourth input size
     fig, axs = plt.subplots(1, 2, figsize=(FULL, 2.45), gridspec_kw={"wspace": 0.34})
     for ax, key, scale, unit, col, title in (
             (axs[0], "flash_weights", 1e6, "weights in flash (MB)", C1, "(a) Model size: weights and constants"),
@@ -1131,11 +1165,15 @@ def _kind(t):
 
 
 def _stage(t):
+    """network part of an activation tensor from its YOLOv8n layer index: stem, backbone, neck or head.
+    Tensors without a layer index in their name (the input image) count as stem."""
     m = re.match(r"/model\.(\d+)", t); i = int(m.group(1)) if m else -1
     return "stem (layers 0-2)" if i <= 2 else "backbone (3-9)" if i <= 9 else "neck (10-21)" if i <= 21 else "head (22)"
 
 
 def fig_error_decomposition():
+    """(a) mAP50-95 loss when only the weights, only the activations or both are quantized; (b, c) share of the output
+    error by tensor type and by network part. Both for MinMax and for Percentile + SiLU bound, from results/*decompose*.json."""
     D = {t: rj(f"yolov8n_256_split_decompose_{t}.json") for t in ("MinMax", "PercentileSilu6")}
     D = {k: v for k, v in D.items() if v}
     names = {"MinMax": "MinMax", "PercentileSilu6": "Percentile + SiLU bound"}
@@ -1172,6 +1210,7 @@ def fig_error_decomposition():
             tot = sum(c.values()); shares[t] = {kk: v / tot * 100 for kk, v in c.items()}
         for t in shares:
             sh.setdefault(t, {})[by] = shares[t]
+        # categories sorted by their share for Percentile + SiLU bound (the first calibration if that file is missing), largest first
         cats = sorted({c for s in shares.values() for c in s}, key=lambda c: -shares.get("PercentileSilu6", shares[list(shares)[0]]).get(c, 0))
         if by == "stage":
             cats = [c for c in ["stem (layers 0-2)", "backbone (3-9)", "neck (10-21)", "head (22)"] if c in cats]
@@ -1219,7 +1258,7 @@ def board_bootstrap(names, base, R=400, seed=0):
     each draw. Returns per variant the 95 % interval of mAP50-95 and of the paired difference to the baseline. Cached in CACHE."""
     CACHE.mkdir(parents=True, exist_ok=True)
     cf = CACHE / "bootstrap_board.json"
-    key = {n: os.path.getmtime(VAR / n / "board.npz") for n in names}
+    key = {n: os.path.getmtime(VAR / n / "board.npz") for n in names}   # cache key: a new board measurement changes the file time and triggers a recomputation
     if cf.exists():
         c = json.loads(cf.read_text())
         if c.get("key") == key and c.get("R") == R and c.get("base") == base:
@@ -1251,6 +1290,8 @@ def board_bootstrap(names, base, R=400, seed=0):
 
 
 def fig_calibration(V):
+    """calibration variants on the board: (a) mAP50-95 with 95 % bootstrap interval, (b) difference to the MinMax
+    baseline on the board (paired bootstrap) and on the PC"""
     F = fp32_ref()
     rows = [n for n in CALIB_ROWS if n in V]
     base = "v8n_qdq_split"
@@ -1289,7 +1330,7 @@ def fig_calibration(V):
             ax.plot([m["lo"] * 100, m["hi"] * 100], [y - 0.16, y - 0.16], color=C2, lw=1.2, alpha=0.6, solid_capstyle="butt")
             ax.plot(m["diff"] * 100, y - 0.16, "D", color=C2 if m["significant"] else "white", ms=3.6, mec=C2 if not m["significant"] else "white",
                     mew=0.6, zorder=3)
-        elif k in pc and n != base and not large:
+        elif k in pc and n != base and not large:   # without large_eval.json: single PC value from pc_results.json, no interval
             d = (pc[k]["mAP50-95"] - pc["minmax"]["mAP50-95"]) * 100
             ax.plot(d, y - 0.16, "D", color=C2, ms=3.6, mec="white", mew=0.6, zorder=3)
     ax.set_xlabel("difference to MinMax baseline (points mAP50-95)")
@@ -1329,6 +1370,8 @@ def fig_calibration(V):
 
 # ================================================================ 9 Weight methods after quantization
 def fig_finetune_after_quant(V):
+    """dumbbell chart: mAP50-95 of the PTQ baseline and after a weight method, (a) on the PC with 200 images,
+    (b) on the board with 100 images. Rows whose results are missing are left out."""
     F = fp32_ref()
     R = (rj("pc_results.json") or {}).get("results", {})
     pcrows = [("Own bias correction", "minmax", "bc_own", "MinMax"),
@@ -1349,9 +1392,12 @@ def fig_finetune_after_quant(V):
              ("QAT, 16 layers", "v8n_split_percentile", "v8n_split_qattop16_percentile", "Percentile"),
              ("BRECQ", "v8n_split_percentile_silu6", "v8n_split_brecq_percentile_silu6", "Percentile + SiLU bound")]
     brows = [r for r in brows if r[1] in V and r[2] in V]
+    # figure height follows the number of rows (0.19 in per row), so the row spacing stays the same when rows are missing
     fig, axs = plt.subplots(2, 1, figsize=(FULL, 0.19 * (len(pcrows) + len(brows)) + 1.75), sharex=True,
                             gridspec_kw={"hspace": 0.32, "height_ratios": [len(pcrows) + 0.8, len(brows) + 0.8], "left": 0.36, "right": 0.9})
     def dumbbell(ax, rows, get, ref, reflab, title):
+        """one panel: per row the baseline (open circle) and the method (blue) joined by a line, the change in points
+        at the right. get(key) returns the mAP50-95 of a result; ref is drawn as dashed line with the label reflab."""
         style(ax, grid="x")
         ys = np.arange(len(rows))[::-1]
         for y, (nm, b, m, grp) in zip(ys, rows):
@@ -1392,6 +1438,7 @@ def fig_finetune_after_quant(V):
 
 # ================================================================ 10 SiLU against ReLU6
 def fig_silu_relu6(V):
+    """mAP50-95 of the fine-tuned SiLU and ReLU6 models in FP32 and after INT8 quantization, (a) on the PC, (b) on the board"""
     A = rj("act_compare_pc.json") or {}
     cats = ["FP32", "INT8\nMinMax", "INT8\nPercentile", "INT8\nMinMax\n+ SiLU\nbound", "INT8\nPercentile\n+ SiLU\nbound"]   # four lines: the two right labels overlapped on three
     pc_keys = {"silu": ["ft_silu_256_full", "ft_silu_256_split_MinMax_qdq", "ft_silu_256_split_Percentile_qdq", "ft_silu_256_split_MinMax_silu6_qdq",
@@ -1429,6 +1476,7 @@ def fig_silu_relu6(V):
             axs[1].text(i, 0.252, "not measured\non the board", fontsize=6, color=MUTED, ha="center", va="center")
     save(fig, "fig_silu_relu6")
     note = A.get("_note", "")
+    # the bootstrap interval exists only as text in the _note field of act_compare_pc.json
     m = re.search(r"Bootstrap ReLU6 Perc - SiLU Perc: ([+-][\d.]+) \[([+-]?[\d.]+), ([+-][\d.]+)\]", note)
     bs_txt = f" On the PC, the INT8 Percentile difference ReLU6 minus SiLU is {m.group(1)} [{m.group(2)}, {m.group(3)}] (bootstrap, 95 %), i.e. not confirmed." if m else ""
     sp, rp = V.get("ft_silu_split_percentile"), V.get("ft_relu6_split_percentile")
@@ -1453,6 +1501,8 @@ LEARNING_RUNS = [("ip102-compare-lr1e3", "yolov8n", False), ("ip102-compare-lr1e
 
 
 def fig_learning_curves():
+    """training and validation losses and validation mAP per epoch for the IP102 runs in LEARNING_RUNS.
+    Runs without results.csv are skipped and named in the caption."""
     import csv
     files, runs, missing = [], [], []
     for run, model, reference in LEARNING_RUNS:
@@ -1491,6 +1541,7 @@ def fig_learning_curves():
         a = f.parent / "args.yaml"
         txt = a.read_text() if a.exists() else ""
         opt = (re.search(r"^optimizer:\s*(\S+)", txt, re.M) or [None, "?"])[1]
+        # with optimizer=auto Ultralytics ignores lr0 from args.yaml, so the learning rate of that run is written out here
         lr[(f.parts[-4], f.parts[-3])] = "optimizer=auto, lr0 9.4e-5" if opt == "auto" else \
             f"{opt}, lr0 {(re.search(r'^lr0:\s*(\S+)', txt, re.M) or [None, '?'])[1]}"
     hd = [Line2D([], [], color=MODEL_COLORS.get(m, MUTED), alpha=0.4 if ref else 1.0, label=f"{MODEL_NAMES.get(m, m)} ({lr.get((r, m), r)})")
@@ -1526,12 +1577,14 @@ def fig_learning_curves():
 
 # ================================================================ 12 Examples
 def fig_examples(V):
+    """four test images in three rows: ground truth, FP32 detections on the PC, INT8 detections decoded from the board outputs"""
     import torch
     from ultralytics import YOLO
     from ultralytics.utils import ops
     torch.set_num_threads(2)
     sys.path.insert(0, str(TOOLS))
     import score as SC
+    # preferred example variant; the plain split variant is the fallback if it was not measured
     bv = "v8n_dsplit_percentile_silu6_sig8" if "v8n_dsplit_percentile_silu6_sig8" in V else "v8n_qdq_split"
     z = np.load(VAR / bv / "board.npz")
     yb = SC.assemble(z, 256)
@@ -1635,6 +1688,7 @@ def collect_gaps(V, pending):
 
 
 def main(argv):
+    """command line entry: draws the requested figures (default: all), then writes captions.md with the data gaps"""
     global OUT, CACHE
     ap = argparse.ArgumentParser(description="Generates the thesis figures (PDF + PNG) and captions.md. Data folders: see the module docstring.")
     ap.add_argument("figures", nargs="*", help="figure names to generate (default: all), e.g. fig_resolution or fig_arch_yolov8n")
@@ -1657,6 +1711,7 @@ def main(argv):
             ("fig_learning_curves", fig_learning_curves), ("fig_examples", lambda: fig_examples(V))]
     arch = {"fig_arch_yolov8n", "fig_arch_yolo11n", "fig_arch_mobilenetv2_yolo", "fig_arch_mobilenetv3"}
     for name, fn in jobs:
+        # the four architecture diagrams are drawn by the single job fig_arch
         if want and name not in want and not (name == "fig_arch" and want & arch):
             continue
         print(name)

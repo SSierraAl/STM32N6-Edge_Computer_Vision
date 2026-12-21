@@ -25,7 +25,9 @@ def to_nchw(a, S):
     return a
 
 def decode(outs, S):
+    """Decode the six head outputs of image size S into (N, 4 + nc, A) float32: boxes (cx, cy, w, h) in 0..1, then the class scores."""
     outs = [to_nchw(o, S) for o in outs]
+    # box tensors have 64 channels, class tensors nc; largest grid first, that is stride 8, 16, 32
     box = sorted([o for o in outs if o.shape[1] == 64], key=lambda o: -o.shape[2])
     cls = sorted([o for o in outs if o.shape[1] != 64], key=lambda o: -o.shape[2])
     assert len(box) == 3 and len(cls) == 3, [o.shape for o in outs]
@@ -34,8 +36,10 @@ def decode(outs, S):
         n, _, h, w = b.shape
         st = S // h
         z = b.reshape(n, 4, 16, h * w)
+        # softmax over the 16 bins; the largest value is subtracted first, so exp never overflows
         z = np.exp(z - z.max(2, keepdims=True)); z /= z.sum(2, keepdims=True)
         dist = (z * np.arange(16, dtype=np.float32)[None, None, :, None]).sum(2)      # l, t, r, b in grid cells
+        # anchor points are the cell centres, in grid cells
         sy, sx = np.meshgrid(np.arange(h) + 0.5, np.arange(w) + 0.5, indexing="ij")
         ax, ay = sx.reshape(-1), sy.reshape(-1)
         x1, y1, x2, y2 = ax - dist[:, 0], ay - dist[:, 1], ax + dist[:, 2], ay + dist[:, 3]

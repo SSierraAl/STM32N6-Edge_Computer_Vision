@@ -36,6 +36,7 @@ def map_tie(tp, conf, cls, tc):
 
 
 def map_std(tp, conf, cls, tc):
+    """mAP50-95 of Ultralytics' ap_per_class, where every detection is one point of the PR curve (element 5 is the AP array)."""
     return float(ap_per_class(tp, conf, cls, tc)[5].mean())
 
 

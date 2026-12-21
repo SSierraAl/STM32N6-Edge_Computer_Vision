@@ -145,6 +145,7 @@ def curve(ds, sizes, K, pairs, load, G, nc):
 
 
 def main(argv):
+    """Command line: with "curve" the difference by subset size, otherwise the coverage of the intervals at m images."""
     ds = argv[0] if argv else "ip102"
     load, G, nc = source(ds)
     if len(argv) > 1 and argv[1] == "curve":
