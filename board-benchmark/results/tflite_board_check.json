@@ -1,0 +1,51 @@
+{
+ "description": "TFLite board runs against the same TFLite file on the PC (tools/tflite_board_check.py), 100 board test images.",
+ "rows": [
+  {
+   "variant": "y11n_tflite_pertensor",
+   "board_mAP50-95": 0.001,
+   "pc_tflite_mAP50-95": 0.2516,
+   "cosine_boxes": 0.9615,
+   "cosine_classes": 0.0189,
+   "sw_epochs": {
+    "Conv": 130,
+    "Softmax": 2
+   },
+   "sw_conv_from_matrix_product": 130
+  },
+  {
+   "variant": "y11n_tflite_perchannel",
+   "board_mAP50-95": 0.0003,
+   "pc_tflite_mAP50-95": 0.2793,
+   "cosine_boxes": 0.9582,
+   "cosine_classes": 0.0619,
+   "sw_epochs": {
+    "Conv": 130,
+    "Softmax": 2
+   },
+   "sw_conv_from_matrix_product": 130
+  },
+  {
+   "variant": "v8n_tflite_pertensor",
+   "board_mAP50-95": 0.2581,
+   "pc_tflite_mAP50-95": 0.2574,
+   "cosine_boxes": 0.9993,
+   "cosine_classes": 0.9825,
+   "sw_epochs": {
+    "Softmax": 1
+   },
+   "sw_conv_from_matrix_product": 0
+  },
+  {
+   "variant": "v8n_tflite_perchannel",
+   "board_mAP50-95": 0.2621,
+   "pc_tflite_mAP50-95": 0.2657,
+   "cosine_boxes": 0.9992,
+   "cosine_classes": 0.9836,
+   "sw_epochs": {
+    "Softmax": 1
+   },
+   "sw_conv_from_matrix_product": 0
+  }
+ ]
+}

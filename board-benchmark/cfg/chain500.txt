@@ -1,0 +1,2 @@
+n500_v8n_cut_split_percentile_silu6 work/yolov8n_256_cut_split_Percentile_silu6_qdq.onnx 256
+n500_v8n_split_percentile_silu6 work/yolov8n_256_split_Percentile_silu6_qdq.onnx 256

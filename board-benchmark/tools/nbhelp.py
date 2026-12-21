@@ -244,6 +244,43 @@ def decode_budget(rows, conf=0.25):
                     "without the cut, network ms": round(R[whole]["ms"], 2) if whole in R else "", "images per second": f"{1000 / (n + max(t)):.0f} to {1000 / (n + min(t)):.0f}"})
     return pd.DataFrame(out, dtype=object).set_index("configuration")
 
+def ram_320():
+    """activation memory of the 320 px model for different quantization steps, in KiB (results/ram_320.json, tools/ram_320.py);
+    the third pool is only used when the buffers no longer fit into the first two"""
+    d = _j("ram_320.json")
+    if not d:
+        return "results/ram_320.json not found; run tools/ram_320.py"
+    out = [{"model at 320 px": r["label"], "activations KiB": round(r["activations"] / 1024, 1), "pool npuRAM4 KiB": round(r["npuRAM4"] / 1024, 1),
+            "pool npuRAM5 KiB": round(r["npuRAM5"] / 1024, 1), "third pool npuRAM3 KiB": round(r["npuRAM3"] / 1024, 1)} for r in d["rows"]]
+    return pd.DataFrame(out).set_index("model at 320 px")
+
+def threshold_f1():
+    """F1 differences (IoU 0.5) of the head variants at fixed score thresholds on the 4436 PC images, in points with the 95 % interval,
+    and the mAP50-95 difference when only detections above a minimum score count (results/threshold_check.json, tools/threshold_check.py)"""
+    d = _j("threshold_check.json")
+    if not d:
+        return "results/threshold_check.json not found; run tools/threshold_check.py"
+    f = lambda r: f'{100 * r["diff"]:+.2f} [{100 * r["ci"][0]:+.2f}, {100 * r["ci"][1]:+.2f}]'
+    rows = {}
+    for t, e in d["map_min_score"].items():
+        for r in e["pairs"]:
+            rows.setdefault(r["question"], {})[f"mAP50-95, scores from {t}"] = f(r)
+    for t, e in d["f1"].items():
+        for r in e["pairs"]:
+            rows.setdefault(r["question"], {})[f"F1 at {t}"] = f(r)
+    return pd.DataFrame(rows).T
+
+def tflite_check():
+    """TFLite board runs against the same TFLite file on the PC (results/tflite_board_check.json, tools/tflite_board_check.py):
+    mAP50-95 on both sides, cosine similarity of the board and PC outputs, and the software epochs of the compiled network"""
+    d = _j("tflite_board_check.json")
+    if not d:
+        return "results/tflite_board_check.json not found; run tools/tflite_board_check.py"
+    out = [{"variant": r["variant"], "board mAP50-95": r["board_mAP50-95"], "same file on the PC": r["pc_tflite_mAP50-95"], "cosine boxes": r["cosine_boxes"],
+            "cosine classes": r["cosine_classes"], "software Conv epochs": r["sw_epochs"].get("Conv", 0), "of these from a matrix product": r["sw_conv_from_matrix_product"]}
+           for r in d["rows"]]
+    return pd.DataFrame(out).set_index("variant")
+
 def figure(name):
     """Show the thesis figure docs/figures/<name>.png. A missing file is first generated with tools/make_figures.py, which needs the
     board data (variants/ and work/, see DATA) and the training runs; without them a short note is printed instead of the figure."""

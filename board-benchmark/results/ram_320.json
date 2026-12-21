@@ -1,0 +1,84 @@
+{
+ "description": "Activation memory of the 320 px model for different quantization steps, from stedgeai generate (ST Edge AI Core 4.0.1, profile nucleo-O3). Not measured on the board. The accuracy of the counter-test is not measured.",
+ "size": 320,
+ "unit": "bytes",
+ "rows": [
+  {
+   "label": "MinMax",
+   "calibration": "MinMax",
+   "silu_bound": false,
+   "cut_head": false,
+   "model": "yolov8n_320_split_MinMax_qdq.onnx",
+   "activations": 859200,
+   "npuRAM5": 436800,
+   "npuRAM4": 422400,
+   "npuRAM3": 0
+  },
+  {
+   "label": "MinMax + SiLU bound",
+   "calibration": "MinMax",
+   "silu_bound": true,
+   "cut_head": false,
+   "model": "minmax_silu6.onnx",
+   "activations": 859200,
+   "npuRAM5": 436800,
+   "npuRAM4": 422400,
+   "npuRAM3": 0
+  },
+  {
+   "label": "MinMax + SiLU bound + cut head",
+   "calibration": "MinMax",
+   "silu_bound": true,
+   "cut_head": true,
+   "model": "minmax_silu6_cut.onnx",
+   "activations": 860800,
+   "npuRAM5": 438400,
+   "npuRAM4": 422400,
+   "npuRAM3": 0
+  },
+  {
+   "label": "Percentile",
+   "calibration": "Percentile",
+   "silu_bound": false,
+   "cut_head": false,
+   "model": "yolov8n_320_split_Percentile_qdq.onnx",
+   "activations": 972800,
+   "npuRAM5": 448000,
+   "npuRAM4": 448000,
+   "npuRAM3": 76800
+  },
+  {
+   "label": "Percentile + SiLU bound",
+   "calibration": "Percentile",
+   "silu_bound": true,
+   "cut_head": false,
+   "model": "yolov8n_320_split_Percentile_silu6_qdq.onnx",
+   "activations": 972800,
+   "npuRAM5": 448000,
+   "npuRAM4": 448000,
+   "npuRAM3": 76800
+  },
+  {
+   "label": "Percentile + cut head",
+   "calibration": "Percentile",
+   "silu_bound": false,
+   "cut_head": true,
+   "model": "percentile_cut.onnx",
+   "activations": 979200,
+   "npuRAM5": 454400,
+   "npuRAM4": 448000,
+   "npuRAM3": 76800
+  },
+  {
+   "label": "Percentile, Concat outputs aligned (counter-test)",
+   "calibration": "Percentile",
+   "silu_bound": false,
+   "cut_head": false,
+   "model": "percentile_aligned.onnx",
+   "activations": 859200,
+   "npuRAM5": 436800,
+   "npuRAM4": 422400,
+   "npuRAM3": 0
+  }
+ ]
+}

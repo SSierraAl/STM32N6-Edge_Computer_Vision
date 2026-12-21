@@ -265,7 +265,7 @@ nb.board([('v8n_split_percentile', 'Standard head, Percentile'),
           ('v8n_dsplit_percentile_silu6_sig6', 'Decoupled head + SiLU bound + Sigmoid bound −6')])
 """)
 md("""
-**Finding.** Best PC result so far: the loss to FP32 shrinks to about one point. Use −8 as the bound. With −6 the cut-off score (0.0025) lies above the score threshold of the evaluation (0.001), so part of that extra gain may come from very low scores that do not matter in practice. Precision and recall at confidence 0.25 are almost the same for all rows.
+**Finding.** Best PC result so far: the loss to FP32 shrinks to about one point. With −6 the cut-off score (0.0025) lies above the score threshold of the evaluation (0.001), so the extra gain could come from very low scores that do not matter in practice. Section 18 checks this on 4436 images: it does. Precision and recall at confidence 0.25 are almost the same for all rows.
 """)
 fig("fig_examples", "On four test images picked by a fixed rule (the first with 3 to 8 objects), the INT8 model of this section on the board (Sigmoid bound −8, mAP50-95 0.276) finds the same persons, skis, toilet and laptop as the FP32 model with similar confidences; the differences are weak boxes near the 0.25 threshold, such as an extra bottle and a tv label on a second laptop.")
 
@@ -362,10 +362,19 @@ nb.board([('y11n_tflite_pertensor', 'TFLite, per-tensor'), ('y11n_tflite_perchan
           ('y11n_qdq_decodefloat', 'ONNX QDQ, decode in FP32')])
 """)
 md("""
-**Finding.** Through TFLite, YOLO11n returns practically nothing on the board (mAP 0.001). Through ONNX QDQ it works. The cause of the TFLite failure is not investigated yet. For YOLO11n the QDQ path is therefore required, not optional. At the same size it is slower and less accurate on the board than YOLOv8n, and it loses more through INT8: compare the rows above with the FP32 value printed below.
+**Finding.** Through TFLite, YOLO11n returns practically nothing on the board (mAP 0.001). Through ONNX QDQ it works. For YOLO11n the QDQ path is therefore required, not optional. At the same size it is slower and less accurate on the board than YOLOv8n, and it loses more through INT8: compare the rows above with the FP32 value printed below.
 """)
 
 code("print('YOLO11n in FP32 on the same 100 images (PC):', nb.fp32_ref('yolo11n_256'))")
+
+md("""
+**Where the TFLite failure comes from.** `tools/tflite_board_check.py` runs the same TFLite file with the TFLite interpreter on the PC, on the same 100 images, and compares the outputs with the board.
+""")
+code("nb.tflite_check()")
+md("""
+**Finding.** The TFLite file is fine: on the PC it reaches 0.25 to 0.28, like YOLOv8n. On the board the boxes still resemble the PC output, but the class scores do not (cosine 0.02 to 0.06). The error therefore arises in the compiled network, not in the export. The compiled YOLO11n network contains 130 software convolutions that YOLOv8n does not have. They are not real convolutions: the compiler splits the matrix product of the attention block (C2PSA) into them. This block is the likely place of the error, but that is not proven, because the intermediate results on the board were not read. Through ONNX QDQ the same block runs correctly.
+""")
+
 fig("fig_arch_yolo11n", "YOLO11n has fewer parameters and MACs than YOLOv8n (2.62 M against 3.16 M, 0.52 against 0.70 GMAC per image), mainly because of its smaller head, yet on the board it needs more activation memory (704 against 624 KiB, right-hand bars of the memory figure in section 12) and is slower (29.7 against 27.7 ms with ONNX QDQ and MinMax).")
 md("""
 ## 14. Softmax on the NPU
@@ -464,6 +473,12 @@ nb.large([
 md("""
 **Finding.** Every step of the recipe is confirmed on 4436 images: split outputs +0.24 points, Percentile instead of MinMax +0.80, the SiLU bound +0.24 and the decoupled head +0.21. The Sigmoid bound −8 adds nothing (+0.01, not confirmed). The bound −6 adds 0.54 points, but Sigmoid(−6) = 0.0025 lies above the scoring threshold 0.001, so this gain may come from scores that no application would use. The loss against FP32 falls from 2.88 points (TFLite export) to 1.17 (split outputs, Percentile, SiLU bound) and 0.94 (decoupled head with both bounds). The intervals are 4 to 7 times narrower than on the board, and every board interval contains the value measured here.
 
+**Do the gains survive at practical thresholds?** mAP50-95 counts every detection down to a score of 0.001. `tools/threshold_check.py` repeats the comparison of the head variants on the same 4436 images in two ways: mAP50-95 when only detections from a minimum score count, and F1 (IoU 0.5) at the thresholds 0.1, 0.25 and 0.5. Values are differences in points with the 95 % interval.
+""")
+code("nb.threshold_f1()")
+md("""
+**Finding.** The 0.54 points of the Sigmoid bound −6 come entirely from detections with a score below 0.01: as soon as only scores from 0.01 count, nothing is left (−0.02). In F1 neither Sigmoid bound helps reliably; the sign changes with the threshold. The decoupled head shows no gain in F1 either. Only the cut head of section 19 is at least as good as every other INT8 variant at every threshold. mAP is not shown for higher minimum scores, because the AP of Ultralytics extends a truncated precision-recall curve linearly to recall 1, which inflates the value.
+
 ## 19. Cutting the head: decoding on the processor
 
 **Why.** In all models so far the last steps of the head (the DFL box decoding and the Sigmoid of the class scores) run as 8 software steps on the Cortex-M55, about a quarter of the inference time, and they compute in 8 bit, which costs accuracy. Section 4 showed that moving them to float inside the network makes the model 3 to 176 times slower.
@@ -499,7 +514,13 @@ nb.large([
 ])
 """)
 md("""
-**Finding.** The cut removes all software steps and shortens the network from 27.26 ms to 20.19 ms at 256 px (17.91 ms with the epoch controller) and from 34.71 ms to 22.86 ms at 320 px. Flash and RAM stay the same, except for 320 px with Percentile, which needs 115 KiB more RAM than with MinMax; the cause is not investigated. The accuracy rises: +0.99 points on 4436 images at 256 px, and only 0.18 points are left against FP32. On the board with 100 images the gain is confirmed for the COCO model at 256 px (+0.79, interval +0.23 to +1.51) and at 320 px (+1.28, interval +0.19 to +2.21), but not for the IP102 model (+0.21, interval −2.94 to +4.55). The cut head is better than the decoupled head with both bounds, which it replaces in the recommendation (section 22).
+**Finding.** The cut removes all software steps and shortens the network from 27.26 ms to 20.19 ms at 256 px (17.91 ms with the epoch controller) and from 34.71 ms to 22.86 ms at 320 px. Flash and RAM stay the same, except for 320 px with Percentile, which needs 115 KiB more RAM than with MinMax. That comes from Percentile, not from the cut (see the end of this section). The accuracy rises: +0.99 points on 4436 images at 256 px, and only 0.18 points are left against FP32. On the board with 100 images the gain is confirmed for the COCO model at 256 px (+0.79, interval +0.23 to +1.51) and at 320 px (+1.28, interval +0.19 to +2.21), but not for the IP102 model (+0.21, interval −2.94 to +4.55). The cut head is better than the decoupled head with both bounds, which it replaces in the recommendation (section 22).
+
+**Why 320 px needs more RAM with Percentile.** `tools/ram_320.py` compiles seven versions of the 320 px model (no board needed) to separate the calibration method, the SiLU bound and the cut.
+""")
+code("nb.ram_320()")
+md("""
+**Finding.** The extra RAM comes from Percentile alone; the SiLU bound and the cut change nothing. With MinMax the output range of a Concat is the union of its inputs, so it equals the range of one input, and the compiler writes that input straight into the output buffer. Percentile clips every tensor on its own, the output then matches none of its inputs (at all 13 Concat nodes of backbone and neck), and every input needs a buffer of its own for the conversion. At 256 px these buffers still fit into two memory pools. At 320 px both pools are full and one buffer of 75 KiB moves to a third pool. The counter-test confirms it: with the range of the widest input copied to every Concat output (`tools/concat_align.py`), the Percentile model needs 839 KiB again. The accuracy of this counter-test is not measured.
 
 ## 20. Time of the decoding on the Cortex-M55
 
@@ -547,7 +568,7 @@ md("""
 
 Every step is confirmed on 4436 images (sections 18 and 19). Flash and RAM stay the same, the network time falls by about a quarter, and 0.18 points are left against FP32 at 256 px.
 
-**If the head has to stay inside the network** (for example to keep an existing post-processor): split outputs, Percentile and the SiLU bound, optionally the decoupled head (+0.21 points, confirmed). The Sigmoid bound −8 brings nothing on 4436 images and is no longer part of the recommendation.
+**If the head has to stay inside the network** (for example to keep an existing post-processor): split outputs, Percentile and the SiLU bound, optionally the decoupled head (+0.21 points of mAP, confirmed, but no gain in F1 at the thresholds 0.1 to 0.5). The Sigmoid bound brings nothing at practical thresholds, neither with −8 nor with −6 (section 18), and is no longer part of the recommendation.
 
 **Open points**
 
@@ -555,8 +576,9 @@ Every step is confirmed on 4436 images (sections 18 and 19). Flash and RAM stay 
 |---|---|
 | Significance of sections 8 and 9 | Decided on 4436 PC images (section 18) |
 | Cut head inside the camera application | Open. Network and decoding are measured separately (sections 19 and 20), not yet together with camera and display |
-| 115 KiB more RAM at 320 px with Percentile and cut head | Cause not investigated |
-| 500 test images instead of 100 on the board | Prepared, about 40 minutes per variant; largely replaced by the PC evaluation of section 18 |
+| 115 KiB more RAM at 320 px with Percentile | Explained (section 19): Percentile gives every Concat output a range of its own, the inputs need extra buffers. A counter-test removes the extra RAM; its accuracy is not measured |
+| YOLO11n through TFLite | Narrowed down (section 13): the file is correct on the PC, the error arises in the compiled network, probably in the attention block |
+| 500 test images instead of 100 on the board | Started: the cut-head model reaches 0.272 at 20.19 ms on 500 images; the run without the cut is still missing, so there is no paired comparison yet. Largely replaced by the PC evaluation of section 18 |
 | SiLU against ReLU6 | Measured on PC and board (section 17); the order differs, no conclusion with 100 images |
 | Insect model on the board | Measured (section 11); the three architectures on IP102 are in Notebook 03 |
 | `stedgeai validate --mode target` | Done: board and PC outputs agree (cosine similarity 0.994 to 0.9999) |
