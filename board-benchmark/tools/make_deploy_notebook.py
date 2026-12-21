@@ -5,6 +5,7 @@ usage: make_deploy_notebook.py   (then run the notebook, or: jupyter nbconvert -
 import json, uuid
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; OUT = ROOT / "Notebooks/05_Deploy_Detector_on_NUCLEO_N6.ipynb"; cells = []
+# md(t) appends a markdown cell with the text t, code(t) a code cell without outputs (they appear when the notebook is run).
 def md(t): cells.append({"cell_type": "markdown", "metadata": {}, "source": t.strip("\n").splitlines(keepends=True)})
 def code(t): cells.append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": t.strip("\n").splitlines(keepends=True)})
 
@@ -585,7 +586,8 @@ md(r"""
 **Limits of this example.**
 
 - The model runs inside ST's validation firmware, not inside the camera application. The camera application of this repository contains a post-processor for YOLOv8 segmentation outputs; a detector with three separate output tensors needs its own post-processor and the profile of `Model/user_neuralart_NUCLEO-N657X0-Q.json`. Time and memory of the network itself do not change with the application, but the camera pipeline and the display add their own time.
-- 100 test images give a scatter of about ±1 to 2 points mAP50-95.
+- 100 test images give a scatter of about ±1 to 2 points mAP50-95. On 4436 PC images this model loses 1.17 points against FP32 (Notebook 04, section 18).
+- The example keeps the whole head inside the network, so the validation firmware and `score.py` need no extra decoder. A faster variant cuts the head and decodes on the processor: 20.19 ms for the network plus at most 2.29 ms for decoding and NMS instead of 27.26 ms, at mAP50-95 0.283 (Notebook 04, sections 19 and 20). It is deployed with the same steps; `run_variant.sh` detects the six output tensors and decodes them with `tools/decode_cut.py`.
 - The model uses the official COCO weights. A model trained on application data is deployed with the same steps; only the weights file, the calibration images (`CALIB=<prefix>`), the test set (`EVAL=<prefix>`) and the class names change.
 - Energy per inference was not measured; this needs a power measurement on the board.
 """)

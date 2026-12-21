@@ -198,6 +198,52 @@ def act_compare():
         out.append(row)
     return pd.DataFrame(out).set_index("activation") if out else pd.DataFrame()
 
+def large(pairs):
+    """paired differences on the 4436 PC images of set A (results/large_eval.json, tools/pceval_large.py).
+    pairs: list of (variant a, variant b, readable label); the difference is a minus b in points mAP50-95"""
+    d = _j("large_eval.json")
+    if not d:
+        return "results/large_eval.json not found; run tools/pceval_large.py"
+    C = {(c["a"], c["b"]): c for c in d["comparisons"] if c["set"] == "A"}
+    out = []
+    for a, b, label in pairs:
+        c = C.get((a, b))
+        if c is None:
+            out.append({"comparison": label, "verdict": "not evaluated"})
+            continue
+        m = c["mAP50-95"]
+        out.append({"comparison": label, "mAP50-95 a": round(m["a"], 4), "mAP50-95 b": round(m["b"], 4), "difference (points)": round(100 * m["diff"], 2),
+                    "95 % interval": f'{100 * m["lo"]:+.2f} to {100 * m["hi"]:+.2f}', "verdict": "confirmed" if m["significant"] else "not confirmed", "images": c["n"]})
+    return pd.DataFrame(out, dtype=object).set_index("comparison").fillna("")
+
+def decode_time(conf=0.25):
+    """time of the cut-head decoding and the NMS on the Cortex-M55 in milliseconds (results/decode_bench.json, tools/decode_bench_run.py):
+    mean of the repetitions, decoding measured with the tensors removed from the data cache, as after an inference"""
+    d = _j("decode_bench.json")
+    if not d:
+        return "results/decode_bench.json not found; run tools/decode_bench_run.py with the board connected"
+    out = [{"input": f'{r["size"]} px', "image": r["image"], "anchors above the threshold": r["anchors_passing"], "detections after NMS": r["detections_after_nms"],
+            "layout": r["layout"].upper(), "compiler": "-" + r["opt"], "decoding ms": round(r["decode_cold_us"]["mean"] / 1000, 2), "NMS ms": round(r["nms_us"]["mean"] / 1000, 3),
+            "same detections as the PC": "yes" if r["same_as_pc"] else "NO"} for r in d["runs"] if r["conf"] == conf]
+    return pd.DataFrame(out).set_index(["input", "image", "layout", "compiler"]).sort_index()
+
+def decode_budget(rows, conf=0.25):
+    """network time from the board benchmark plus the fastest and slowest measured decoding and NMS at this threshold.
+    rows: list of (cut variant, the same recipe without the cut, input size, readable label)"""
+    d, R = _j("decode_bench.json"), {r["name"]: r for r in (_j("board_results.json") or [])}
+    if not d:
+        return "results/decode_bench.json not found"
+    out = []
+    for cut, whole, size, label in rows:
+        t = [(r["decode_cold_us"]["mean"] + r["nms_us"]["mean"]) / 1000 for r in d["runs"] if r["size"] == size and r["conf"] == conf]
+        if cut not in R or not t:
+            out.append({"configuration": label, "sum ms": "not measured yet"})
+            continue
+        n = R[cut]["ms"]
+        out.append({"configuration": label, "network ms": round(n, 2), "decoding and NMS ms": f"{min(t):.2f} to {max(t):.2f}", "sum ms": f"{n + min(t):.1f} to {n + max(t):.1f}",
+                    "without the cut, network ms": round(R[whole]["ms"], 2) if whole in R else "", "images per second": f"{1000 / (n + max(t)):.0f} to {1000 / (n + min(t)):.0f}"})
+    return pd.DataFrame(out, dtype=object).set_index("configuration")
+
 def figure(name):
     """Show the thesis figure docs/figures/<name>.png. A missing file is first generated with tools/make_figures.py, which needs the
     board data (variants/ and work/, see DATA) and the training runs; without them a short note is printed instead of the figure."""

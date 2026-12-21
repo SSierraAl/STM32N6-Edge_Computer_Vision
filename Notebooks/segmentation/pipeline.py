@@ -18,7 +18,13 @@ from detection.pipeline import IMAGE_SUFFIXES, SPLITS, export_tflite, tensor_int
 
 
 def load_masks(root, names):
+    """Read and check all splits of a YOLO segmentation data set below root.
+
+    Returns, per split, one record per image: path, SHA-256 of image and label file, and the mask polygons with
+    coordinates relative to the image size. Raises ValueError for broken or duplicate images and invalid polygons.
+    """
     splits = {}
+    # seen spans all splits: the same picture must not appear twice, also not in two different splits
     seen = {}
     for split in SPLITS:
         image_dir = root / "images" / split
@@ -28,6 +34,8 @@ def load_masks(root, names):
             if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
                 continue
             relative = path.relative_to(image_dir)
+            # Ultralytics finds the label file by replacing the last images folder in the path, and main writes the
+            # image lists with one path per line. A subfolder named images or a line break in a path breaks that.
             if "images" in relative.parts[:-1] or "\n" in str(path) or "\r" in str(path):
                 raise ValueError(f"Unsupported Ultralytics image path: {path}")
             label = root / "labels" / split / relative.with_suffix(".txt")
@@ -59,6 +67,7 @@ def load_masks(root, names):
                         or len(points) % 2 or any(not 0 <= value <= 1 for value in points)):
                     raise ValueError(f"{label}: expected class and at least three normalized polygon points")
                 vertices = list(zip(points[::2], points[1::2]))
+                # Shoelace formula: twice the signed area of the polygon. Zero means that it encloses no area.
                 area = sum(x * v - y * u for (x, y), (u, v)
                            in zip(vertices, vertices[1:] + vertices[:1]))
                 if math.isclose(area, 0, abs_tol=1e-12):
@@ -75,6 +84,8 @@ def load_masks(root, names):
 
 
 def preview_masks(splits, names, output):
+    """Save preview-<split>.jpg per split: its first four annotated images in a 2 x 2 grid of 640 x 640 pixels,
+    with the mask polygons and class names drawn in."""
     for split, records in splits.items():
         paths = [record for record in records if record["polygons"]][:4]
         canvas = Image.new("RGB", (640, 640), (30, 30, 30))
@@ -92,11 +103,16 @@ def preview_masks(splits, names, output):
 
 
 def evaluate(artifact, data, directory, size, test_count):
+    """Validate one exported model on the test split on the CPU, one image at a time.
+
+    Returns mask and box metrics, the size of the model file in bytes and the inference time in ms per image.
+    """
     from ultralytics import YOLO
 
     model = YOLO(str(artifact), task="segment")
 
     def check_test_count(validator):
+        """Raise if the validator has seen another number of images than the test split holds."""
         if validator.seen != test_count:
             raise ValueError(f"Evaluated {validator.seen} images, expected {test_count}")
 
@@ -115,6 +131,9 @@ def evaluate(artifact, data, directory, size, test_count):
 
 
 def board_tensor_contract(interface, size, classes):
+    """True if the model has the tensor shapes checked below: size 256, at most 255 classes, one int8 input of
+    1 x 256 x 256 x 3 and two int8 outputs, one with 4 + classes + 32 rows for 1344 anchors and one of
+    1 x 64 x 64 x 32."""
     # Check the shapes here. Notebook 02 checks output order and camera quantization.
     return (
         size == 256 and len(classes) <= 255 and len(interface["inputs"]) == 1
@@ -128,6 +147,11 @@ def board_tensor_contract(interface, size, classes):
 
 
 def train_compare(checkpoint, args, dataset, calibration, names, output, test_count):
+    """Train one checkpoint, export its best weights as FP32 and INT8 TFLite and evaluate both on the test split.
+
+    Writes the tensor description of both models and, if the INT8 model passes board_tensor_contract, insect_model.json.
+    Returns the metrics per precision and the difference INT8 minus FP32 in mask mAP50-95.
+    """
     from ultralytics import YOLO
 
     model = YOLO(str(checkpoint))
@@ -169,6 +193,8 @@ def train_compare(checkpoint, args, dataset, calibration, names, output, test_co
 
 
 def main(argv=None):
+    """Check the arguments and the data set, write manifest, run settings and previews, then train and compare
+    every checkpoint (not with --prepare-only)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--classes", type=Path, required=True, help="Ordered JSON string array")
@@ -227,6 +253,7 @@ def main(argv=None):
     selected = random.Random(args.seed).sample(images, min(300, len(images)))
     calibration_list = output / "calibration.txt"
     calibration_list.write_text("\n".join(selected) + "\n", encoding="utf-8")
+    # calibration.yaml is dataset.yaml with the selected training images in place of the whole training list
     config["train"] = str(calibration_list)
     calibration.write_text(yaml.safe_dump(config), encoding="utf-8")
     results = {}

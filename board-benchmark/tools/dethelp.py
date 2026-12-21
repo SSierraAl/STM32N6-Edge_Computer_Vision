@@ -15,7 +15,8 @@ RES = ROOT / "board-benchmark" / "results"
 DET = ROOT / "Notebooks" / "detection"
 DATA = RUNS / "ip102-data"
 # One pipeline run per model, all with the settings in SETTINGS.
-MODELS = {"yolov8n": "ip102-20epochs", "yolo11n": "ip102-compare", "mobilenetv2-yolo": "ip102-compare-mnv2"}
+# all three runs use AdamW with lr0 0.001 (pipeline.py --same-optimizer), so only the model differs
+MODELS = {"yolov8n": "ip102-compare-lr1e3", "yolo11n": "ip102-compare-lr1e3", "mobilenetv2-yolo": "ip102-compare-mnv2"}
 NAMES = {"yolov8n": "YOLOv8n", "yolo11n": "YOLO11n", "mobilenetv2-yolo": "MobileNetV2 + YOLOv8n neck",
          "mobilenetv3-large": "MobileNetV3-Large"}
 SETTINGS = {"size": 256, "epochs": 20, "batch": 8, "seed": 42, "calibration-images": 300, "min-test-images": 600, "device": "cpu"}
@@ -25,6 +26,7 @@ INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e1e0d9"
 
 
 def _json(path):
+    """content of a JSON file, or None if the file is missing"""
     return json.loads(Path(path).read_text()) if Path(path).exists() else None
 
 
@@ -37,11 +39,13 @@ def _csv(path):
 
 
 def _yaml(path):
+    """content of a YAML file, or {} if the file is missing"""
     import yaml
     return yaml.safe_load(Path(path).read_text()) if Path(path).exists() else {}
 
 
 def _train_dir(model):
+    """Ultralytics training folder of one model inside its pipeline run"""
     return RUNS / MODELS[model] / model / "training"
 
 
@@ -93,7 +97,7 @@ def models_table():
         src, init, train = P[m]
         rows.append({"model": NAMES[m] + (" (reference only)" if m not in MODELS else ""), "definition": Path(src).name,
                      "starting weights": init,
-                     "optimizer setting": ", ".join(f"{k}={v}" for k, v in train.items()) or "Ultralytics default (optimizer=auto)"})
+                     "optimizer setting": ", ".join(f"{k}={v}" for k, v in train.items()) or "optimizer=AdamW, lr0=0.001 (--same-optimizer)"})
     return pd.DataFrame(rows).set_index("model")
 
 
@@ -260,6 +264,7 @@ def training_settings():
 
 # ---------------------------------------------------------------- learning curves
 def _curves():
+    """rows of results.csv per model, only for the models that have a training log"""
     out = {}
     for m in MODELS:
         rows = _csv(_train_dir(m) / "results.csv")
@@ -367,7 +372,8 @@ def parameters():
     return pd.DataFrame(rows).set_index("model")
 
 
-BOARD = {"yolov8n": "ip102_"}  # board variants of the insect models (board-benchmark, Notebook 04 section 11)
+# board variants of the three models of this comparison (board-benchmark, measured 9 December 2026)
+BOARD = {"yolov8n": "v8n_ip102_", "yolo11n": "y11n_ip102_", "mobilenetv2-yolo": "mnv2_ip102_"}
 
 
 def board_table():
@@ -383,6 +389,35 @@ def board_table():
                          "flash MB": round(r["flash_weights"] / 1e6, 2), "RAM KiB": round(r["ram_activations"] / 1024),
                          "CPU steps": r["sw_epochs"], "mAP50-95 (100 IP102 test images)": round(r["mAP50-95"], 3)})
     return pd.DataFrame(rows, dtype=object).set_index(["model", "board variant"]).fillna("")
+
+
+FULL = {"v8n_lr3": "yolov8n", "y11n_lr3": "yolo11n", "mnv2": "mobilenetv2-yolo"}
+
+
+def _full_name(key):
+    """display name for a variant key of ip102_full_pc.json, e.g. v8n_lr3_fp32 -> "YOLOv8n, FP32"; None for any other key"""
+    for k, m in FULL.items():
+        if key.startswith(k + "_"):
+            kind = {"fp32": "FP32", "minmax": "INT8 MinMax", "percentile": "INT8 Percentile"}.get(key[len(k) + 1:])
+            return f"{NAMES[m]}, {kind}" if kind else None
+    return None
+
+
+def full_test_table(questions=("architecture", "quantization")):
+    """paired differences on the whole IP102 test split with the board protocol (board-benchmark/tools/ip102_full.py,
+    results/ip102_full_pc.json): ONNX QDQ models as on the board, paired bootstrap over the images, 95 % intervals"""
+    d = _json(RES / "ip102_full_pc.json")
+    if not d:
+        return "results/ip102_full_pc.json not found; run board-benchmark/tools/ip102_full.py"
+    rows = []
+    for c in d["comparisons"]:
+        a, b, m = _full_name(c["a"]), _full_name(c["b"]), c["mAP50-95"]
+        if c["question"] not in questions or not a or not b:
+            continue
+        rows.append({"question": c["question"], "A": a, "B": b, "mAP50-95 A": round(m["a"], 3), "mAP50-95 B": round(m["b"], 3),
+                     "A − B (points)": round(100 * m["diff"], 1), "95 % interval": f"{100 * m['lo']:+.1f} to {100 * m['hi']:+.1f}",
+                     "confirmed": "yes" if m["significant"] else "no", "test images": c["n"]})
+    return pd.DataFrame(rows).set_index(["question", "A", "B"])
 
 
 # ---------------------------------------------------------------- examples
@@ -443,7 +478,7 @@ def command(model, runs="detection-runs"):
     return ["python", "Notebooks/detection/pipeline.py", "--dataset", f"{runs}/ip102-data", "--classes", f"{runs}/ip102-data/classes.json",
             "--out", f"{runs}/{MODELS[model]}", "--models", model, "--size", str(s["size"]), "--epochs", str(s["epochs"]),
             "--batch", str(s["batch"]), "--seed", str(s["seed"]), "--calibration-images", str(s["calibration-images"]),
-            "--min-test-images", str(s["min-test-images"]), "--device", s["device"]]
+            "--min-test-images", str(s["min-test-images"]), "--device", s["device"], "--same-optimizer"]
 
 
 def train_missing():

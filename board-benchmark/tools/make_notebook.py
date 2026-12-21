@@ -59,8 +59,10 @@ md("""
 5. **Application data.** With insect images for calibration, the insect model loses almost nothing (section 11).
 6. **Side questions.** Input size, YOLO11n, Softmax on the NPU, 16 bit, Ultralytics' own ST export, SiLU against ReLU6 (sections 12 to 17).
 7. **Board confirmation.** The PC winners are measured on the board.
+8. **Many test images.** 100 board images cannot confirm gains below about one point, so all variants were scored again on 4436 PC images (section 18).
+9. **Cut head.** The last steps of the head are taken out of the network and computed in C on the processor. The network then runs on the NPU alone, faster and with less loss (section 19). The time of the decoding on the Cortex-M55 is measured (section 20).
 
-The decisions and their reasons are listed in section 20, the dead ends in section 21.
+The decisions and their reasons are listed in section 23, the dead ends in section 24.
 """)
 
 md("""
@@ -192,7 +194,7 @@ md("""
 """)
 code("nb.intervals()")
 md("""
-**Finding.** Only large effects are confirmed with 100 images. Repeating MinMax calibration with five different sets of 96 images gave 0.284 to 0.295 on the PC, a standard deviation of 0.4 points. Any claim below about one point needs more test images; a run with 500 images is prepared (`work/eval500_*`).
+**Finding.** Only large effects are confirmed with 100 images. Repeating MinMax calibration with five different sets of 96 images gave 0.284 to 0.295 on the PC, a standard deviation of 0.4 points. Any claim below about one point needs more test images; section 18 repeats the comparisons on 4436 PC images.
 """)
 fig("fig_calibration", "On the board no calibration method or range bound beats MinMax with a 95 % interval that excludes zero (largest gain +1.5 points, interval −0.2 to +3.1, for the Sigmoid bound −6), while the same models gain up to 2.6 points on the PC, and time and memory stay at 27.3–28.1 ms, 3.21–3.22 MB and 624–632 KiB.")
 
@@ -437,7 +439,91 @@ md("**Finding on the board.** With Percentile calibration the board ranks SiLU s
 fig("fig_silu_relu6", "On the PC ReLU6 loses less through INT8 than SiLU, but on the board the order of the Percentile pair reverses (SiLU 0.262, ReLU6 0.258), so after this short fine-tuning neither activation is confirmed to be better.")
 
 md("""
-## 18. All board results in one table
+## 18. Many test images: 4436 images on the PC
+
+**Why.** With 100 board images, gains below about one point cannot be confirmed (section 6). Measuring thousands of images on the board is not practical: the serial transfer takes about 5 seconds per image. The board computes like the PC (`stedgeai validate --mode target`, cosine similarity 0.994 to 0.9999), so the accuracy question can be answered on the PC with the same model files.
+
+**What we built.** `tools/pceval_large.py` scores every variant on 4436 COCO val2017 images that were never used for calibration or for choosing a bound, with the scorer of the board study. For every pair it draws the images again 1000 times (paired bootstrap) and reports the 95 % interval of the difference. Models that were trained further on COCO (QAT, SiLU/ReLU6 fine-tuning) are scored on the 200 board test images only.
+
+**How to repeat it.** `python tools/pceval_large.py run` and then `python tools/pceval_large.py stats` (several hours on a laptop). Results: `results/large_eval.json`.
+""")
+code("""
+nb.large([
+    ('v8n_qdq_split', 'v8n_qdq_minmax', 'split outputs minus joint output (MinMax)'),
+    ('v8n_split_percentile', 'v8n_qdq_split', 'Percentile minus MinMax (split)'),
+    ('v8n_split_percentile_silu6', 'v8n_split_percentile', 'SiLU bound on Percentile'),
+    ('v8n_dsplit_percentile_silu6', 'v8n_split_percentile_silu6', 'decoupled head minus split head (Percentile + SiLU bound)'),
+    ('v8n_dsplit_percentile_silu6_sig8', 'v8n_dsplit_percentile_silu6', 'Sigmoid bound -8'),
+    ('v8n_dsplit_percentile_silu6_sig6', 'v8n_dsplit_percentile_silu6', 'Sigmoid bound -6'),
+    ('v8n_tflite_pertensor', 'fp32_v8n_256', 'TFLite export minus FP32'),
+    ('v8n_qdq_minmax', 'fp32_v8n_256', 'ONNX QDQ MinMax minus FP32'),
+    ('v8n_split_percentile_silu6', 'fp32_v8n_256', 'split + Percentile + SiLU bound minus FP32'),
+    ('v8n_dsplit_percentile_silu6_sig8', 'fp32_v8n_256d', 'decoupled + both bounds (-8) minus FP32'),
+])
+""")
+md("""
+**Finding.** Every step of the recipe is confirmed on 4436 images: split outputs +0.24 points, Percentile instead of MinMax +0.80, the SiLU bound +0.24 and the decoupled head +0.21. The Sigmoid bound −8 adds nothing (+0.01, not confirmed). The bound −6 adds 0.54 points, but Sigmoid(−6) = 0.0025 lies above the scoring threshold 0.001, so this gain may come from scores that no application would use. The loss against FP32 falls from 2.88 points (TFLite export) to 1.17 (split outputs, Percentile, SiLU bound) and 0.94 (decoupled head with both bounds). The intervals are 4 to 7 times narrower than on the board, and every board interval contains the value measured here.
+
+## 19. Cutting the head: decoding on the processor
+
+**Why.** In all models so far the last steps of the head (the DFL box decoding and the Sigmoid of the class scores) run as 8 software steps on the Cortex-M55, about a quarter of the inference time, and they compute in 8 bit, which costs accuracy. Section 4 showed that moving them to float inside the network makes the model 3 to 176 times slower.
+
+**What we built.** `tools/cut_head.py` ends the network after the last convolution of each head branch. The model returns six INT8 tensors and has no software step left. The decoding runs outside the network: on the PC with `tools/decode_cut.py` for scoring, and on the processor with `cut_decode/yolo_cut_decode.c` (score threshold on the INT8 class values, Sigmoid and exp from two 256-entry tables, boxes only for anchors that pass). `tools/decode_cut_c_check.py` confirms that the C code and the PC decoding give the same boxes up to float rounding.
+
+**How to repeat it.** `python tools/cut_head.py work/<split>_qdq.onnx work/<cut>_qdq.onnx`, then `bash tools/run_variant.sh <name> work/<cut>_qdq.onnx 100 256`. The measured variants are listed in `cfg/chainCut*.txt`.
+""")
+code("""
+cut = nb.board([
+    ('v8n_split_percentile_silu6', '256 px, whole head in INT8 (Percentile + SiLU bound)'),
+    ('v8n_cut_split_percentile_silu6', '256 px, cut head'),
+    ('v8n_split_percentile_silu6_ec', '256 px, whole head, epoch controller'),
+    ('v8n_cut_split_percentile_silu6_ec', '256 px, cut head, epoch controller'),
+    ('v8n_320_qdq_split', '320 px, whole head in INT8 (MinMax)'),
+    ('v8n_320_cut_split_minmax', '320 px, cut head (MinMax)'),
+    ('v8n_320_cut_split_percentile_silu6', '320 px, cut head (Percentile + SiLU bound)'),
+    ('ip102_split_ip102_percentile', 'IP102 model, whole head in INT8 (Percentile)'),
+    ('ip102_cut_ip102_percentile_silu6', 'IP102 model, cut head (Percentile + SiLU bound)'),
+])
+cut
+""")
+md("The times in this table are the network alone; the decoding of the cut models is added in section 20. The next table gives the accuracy difference on the 4436 PC images.")
+code("""
+nb.large([
+    ('v8n_cut_split_percentile_silu6', 'v8n_split_percentile_silu6', '256 px: cut head minus whole head in INT8'),
+    ('v8n_cut_split_percentile_silu6', 'v8n_dsplit_percentile_silu6_sig8', '256 px: cut head minus decoupled head with both bounds'),
+    ('v8n_cut_split_percentile_silu6', 'fp32_v8n_256', '256 px: cut head minus FP32'),
+    ('v8n_320_cut_split_minmax', 'v8n_320_qdq_split', '320 px: cut head minus whole head in INT8 (MinMax)'),
+    ('v8n_320_cut_split_percentile_silu6', 'v8n_320_split_percentile_silu6', '320 px: cut head minus whole head in INT8 (Percentile + SiLU bound)'),
+    ('v8n_320_cut_split_percentile_silu6', 'v8n_320_cut_split_minmax', '320 px, cut head: Percentile + SiLU bound minus MinMax'),
+    ('v8n_320_cut_split_percentile_silu6', 'fp32_v8n_320', '320 px: cut head minus FP32'),
+])
+""")
+md("""
+**Finding.** The cut removes all software steps and shortens the network from 27.26 ms to 20.19 ms at 256 px (17.91 ms with the epoch controller) and from 34.71 ms to 22.86 ms at 320 px. Flash and RAM stay the same, except for 320 px with Percentile, which needs 115 KiB more RAM than with MinMax; the cause is not investigated. The accuracy rises: +0.99 points on 4436 images at 256 px, and only 0.18 points are left against FP32. On the board with 100 images the gain is confirmed for the COCO model at 256 px (+0.79, interval +0.23 to +1.51) and at 320 px (+1.28, interval +0.19 to +2.21), but not for the IP102 model (+0.21, interval −2.94 to +4.55). The cut head is better than the decoupled head with both bounds, which it replaces in the recommendation (section 22).
+
+## 20. Time of the decoding on the Cortex-M55
+
+**Why.** The cut moves work from the network to the application. Without the time of this work the statement "faster" holds for the network only.
+
+**What we built.** A measurement build of the camera application (`make APP_DECODE_BENCH=1`, `Src/app_decode_bench.c`) runs `ycd_decode` and `ycd_nms` on stored INT8 outputs of the board: per input size the image with the median and the image with the largest number of anchors above the threshold 0.25. The tensors lie in the RAM of the NPU, where the network outputs lie in the application. The time is the cycle counter of the CPU at 800 MHz, 20 repetitions, interrupts disabled. Both memory layouts (CHW and HWC) and two compiler levels are measured, because the layout in the application is still open.
+
+**How to repeat it.** With the board connected: `python tools/decode_bench_data.py ...` and `python tools/decode_bench_run.py` (commands in `board-benchmark/README.md`). Results: `results/decode_bench.json`.
+""")
+code("nb.decode_time()")
+code("""
+nb.decode_budget([
+    ('v8n_cut_split_percentile_silu6', 'v8n_split_percentile_silu6', 256, '256 px, Percentile + SiLU bound'),
+    ('v8n_cut_split_percentile_silu6_ec', 'v8n_split_percentile_silu6_ec', 256, '256 px, with epoch controller'),
+    ('v8n_320_cut_split_percentile_silu6', 'v8n_320_qdq_split', 320, '320 px, Percentile + SiLU bound'),
+    ('v8n_320_cut_split_minmax', 'v8n_320_qdq_split', 320, '320 px, MinMax'),
+])
+""")
+md("""
+**Finding.** Decoding and NMS together take 1.1 to 2.3 ms per image at 256 px and 1.8 to 3.2 ms at 320 px; the NMS alone takes at most 0.04 ms. The time depends mostly on the fixed part (looking at every class value once) and little on the number of anchors above the threshold. With the decoding included the cut model stays clearly faster: at most 22.5 ms against 27.26 ms at 256 px, and at most 26.1 ms against 34.71 ms at 320 px, which is below the 33.3 ms of 30 images per second. All 48 runs return the same detections as the same C code on the PC.
+
+**Limits.** The decoding was measured alone, not together with the network in the camera application; four images; the code is not optimized for the Cortex-M55; the memory layout in the application is open (HWC is 22 to 37 % faster than CHW).
+
+## 21. All board results in one table
 """)
 code("nb.all_board()")
 md("The chart shows the YOLOv8n variants at 256 pixels that run fully on the NPU path (under 30 ms), sorted by accuracy. The dashed line is FP32 on the same images.")
@@ -447,39 +533,43 @@ t = t[t.index.str.startswith('v8n_') & ~t.index.str.contains('_192_|_320_') & (t
 nb.barh(dict(t['mAP50-95']), 'YOLOv8n, 256 px, full INT8: accuracy on the board', 'mAP50-95', fmt='{:.3f}',
         ref=nb.fp32_ref('yolov8n_256'), ref_label='FP32')
 """)
-fig("fig_acc_latency", "Across all 38 COCO variants on the board, the working full-integer models lie between 19 and 35 ms per image, variants with float parts on the CPU are 2.9 to 176 times slower than the integer QDQ model (27.7 ms), and three variants return no usable detections.")
+fig("fig_acc_latency", "Across all 43 COCO variants on the board, the working full-integer models lie between 18 and 35 ms per image, variants with float parts on the CPU are 2.9 to 176 times slower than the integer QDQ model (27.7 ms), and three variants return no usable detections.")
 
 md("""
-## 19. What we recommend today, and what is open
+## 22. What we recommend today, and what is open
 
-**Recipe for the best accuracy without extra cost on the board**
+**Recipe**
 
-1. Export ONNX with the decoupled head and split outputs (section 9).
+1. Export ONNX with split outputs and cut the head; decode on the processor with `cut_decode/yolo_cut_decode.c` (sections 4, 19 and 20).
 2. Quantize with Percentile, using calibration images from the application (sections 5 and 11).
-3. Apply the SiLU lower bound and the Sigmoid lower bound −8 (sections 8 and 9).
-4. If there is time budget left, raise the input size before trying anything else (section 12).
+3. Apply the SiLU lower bound (section 8).
+4. If there is time budget left, raise the input size before trying anything else (section 12). With the cut head, 320 px runs in at most 26.1 ms including the decoding.
 
-Steps 1 to 3 change only value ranges and the wiring inside the head. Time, flash and RAM on the board stay the same.
+Every step is confirmed on 4436 images (sections 18 and 19). Flash and RAM stay the same, the network time falls by about a quarter, and 0.18 points are left against FP32 at 256 px.
+
+**If the head has to stay inside the network** (for example to keep an existing post-processor): split outputs, Percentile and the SiLU bound, optionally the decoupled head (+0.21 points, confirmed). The Sigmoid bound −8 brings nothing on 4436 images and is no longer part of the recommendation.
 
 **Open points**
 
-| Point | Why it is open |
+| Point | State |
 |---|---|
-| Significance of sections 8 and 9 | Measured on the board; the gains reach 1.5 points, but every paired 95 % interval on 100 images includes zero (section 6). A PC evaluation on several thousand images decides it |
-| 500 test images instead of 100 | Prepared, about 40 minutes per variant on the board; intended for the final candidates |
+| Significance of sections 8 and 9 | Decided on 4436 PC images (section 18) |
+| Cut head inside the camera application | Open. Network and decoding are measured separately (sections 19 and 20), not yet together with camera and display |
+| 115 KiB more RAM at 320 px with Percentile and cut head | Cause not investigated |
+| 500 test images instead of 100 on the board | Prepared, about 40 minutes per variant; largely replaced by the PC evaluation of section 18 |
 | SiLU against ReLU6 | Measured on PC and board (section 17); the order differs, no conclusion with 100 images |
-| Insect model on the board | Measured (section 11) |
+| Insect model on the board | Measured (section 11); the three architectures on IP102 are in Notebook 03 |
 | `stedgeai validate --mode target` | Done: board and PC outputs agree (cosine similarity 0.994 to 0.9999) |
 | Whole head in FP32 on the board | Measured as a diagnosis only: 4860 ms per image, mAP50-95 0.273 |
 | 16-bit activations | Needs ST Edge AI Core 4.1 |
 | Energy per image | Needs a power measurement setup on the board |
-| MobileNet detector | MobileNetV2 with the YOLOv8n neck and head replaces MobileNetV3 (no neck in that configuration, hard-swish is a known source of quantization loss); its IP102 result is in Notebook 03 |
-| Why YOLO11n fails through TFLite | Not investigated |
+| MobileNet detector | MobileNetV2 with the YOLOv8n neck and head replaces MobileNetV3 (no neck in that configuration, hard-swish is a known source of quantization loss). Measured on the board: 40.8 ms, 2364 KiB RAM (Notebook 03) |
+| Why YOLO11n fails through TFLite | Not investigated; the ONNX QDQ path works |
 """)
-fig("fig_arch_mobilenetv2_yolo", "The MobileNet candidate is now MobileNetV2 with the unchanged YOLOv8n neck and head (3.91 M parameters and 0.82 GMAC per image at 256 px, against 3.16 M and 0.70 GMAC for YOLOv8n); it replaces the MobileNetV3 model of the table above and has not been measured on the board yet.")
+fig("fig_arch_mobilenetv2_yolo", "The MobileNet candidate is now MobileNetV2 with the unchanged YOLOv8n neck and head (3.91 M parameters and 0.82 GMAC per image at 256 px, against 3.16 M and 0.70 GMAC for YOLOv8n); it replaces the MobileNetV3 model. On the board it needs 40.8 ms per image and 2364 KiB of RAM on IP102 (Notebook 03).")
 
 md("""
-## 20. Decisions and trade-offs
+## 23. Decisions and trade-offs
 
 Each row: what was on the table, what we chose and why.
 
@@ -498,13 +588,15 @@ Each row: what was on the table, what we chose and why.
 | 16 bit with ST Edge AI 4.0.1 | Update to 4.1 or try 4.0.1 | Try 4.0.1 | An update in the middle of the series would make all earlier times incomparable |
 | Own calibration algorithm (TAAC) | Exhaustive, independent per tensor, or greedy | Greedy in graph order, one pass, target = distance to the FP32 outputs (no labels needed) | Exhaustive search is impossible; greedy respects earlier choices. Ranges from images 1–300, selection on 501–564, test on 301–400, so selection and test never share images |
 | Weight methods after the error split | Keep investing in AdaRound/BRECQ/QAT, or focus on activations | Test each once, then focus on activations | Weights cost only 0.45 points (section 7) |
-| Sigmoid lower bound | −6 (best PC number) or −8 | −8 | Sigmoid(−6) = 0.0025 lies above the scoring threshold 0.001, so part of the −6 gain may come from tiny scores that do not matter in practice |
+| Sigmoid lower bound | −6 (best PC number) or −8 | −8 at first, later dropped | Sigmoid(−6) = 0.0025 lies above the scoring threshold 0.001, so part of the −6 gain may come from tiny scores that do not matter in practice. On 4436 images −8 adds nothing (section 18) |
+| Accuracy claims below one point | 100 board images, 500 board images, or thousands of images on the PC | 4436 images on the PC | The board needs about 5 s per image; board and PC outputs agree, and the intervals become 4 to 7 times narrower (section 18) |
+| End of the head | Keep it in the network in INT8, compute it in float inside the network, or cut it and decode in C | Cut and decode in C | No software step left in the network, about a quarter less time and 1 point more accuracy; float inside the network is 3 to 176 times slower (sections 4, 19 and 20) |
 | SiLU against ReLU6 | Ready-made weights, full training, short fine-tuning | 12 epochs fine-tuning of both | No ReLU6 weights found; full COCO training not possible on the laptop |
 | Board runs and training | In parallel or one after the other | One after the other | With training in parallel, board runs broke off with serial timeouts |
 """)
 
 md("""
-## 21. Dead ends and practical lessons
+## 24. Dead ends and practical lessons
 
 These cost time and are worth knowing before anyone repeats the study.
 

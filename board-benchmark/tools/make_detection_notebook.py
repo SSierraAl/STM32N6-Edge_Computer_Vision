@@ -132,7 +132,7 @@ md("""
 """)
 code("dh.training_settings()")
 md("""
-**Reading.** The augmentation is the Ultralytics default: mosaic (four images combined into one) for the first 10 epochs and switched off for the last 10 (`close_mosaic`), horizontal flips, colour changes in HSV, translation and scaling. The optimizer differs by design. The YOLO models keep Ultralytics' automatic choice, which for 20 epochs on this training split picks AdamW with a small learning rate, suited to fine-tuning complete COCO checkpoints. The MobileNet model trains a new neck and head and uses AdamW at 0.001 (section 0).
+**Reading.** The augmentation is the Ultralytics default: mosaic (four images combined into one) for the first 10 epochs and switched off for the last 10 (`close_mosaic`), horizontal flips, colour changes in HSV, translation and scaling. All three models use the same optimizer, AdamW with a learning rate of 0.001 (`pipeline.py --same-optimizer`), so that only the model differs. A first YOLOv8n run with Ultralytics' automatic choice (AdamW at about 1e-4) is kept in `detection-runs/ip102-20epochs` as a reference; on the whole test split the higher learning rate gains 3.4 points mAP50-95 (95 % interval +1.7 to +4.9).
 """)
 
 md("""
@@ -143,7 +143,7 @@ Losses on the training split (solid) and on the validation split (dashed), and t
 code("dh.learning_curves()")
 code("dh.convergence()")
 md("""
-**Reading.** A model counts as *not converged* if its validation mAP50-95 still rises by more than half a point over the last three epochs, and shows an *overfitting sign* if its validation class loss rises while its training class loss still falls. YOLOv8n is still improving after 20 epochs (its best value is in the last epoch) and its validation losses keep falling slowly, so longer training would probably help, and there is no sign of overfitting. All models get the same 20 epochs: the comparison is made at equal training budget, not at convergence.
+**Reading.** A model counts as *not converged* if its validation mAP50-95 still rises by more than half a point over the last three epochs, and shows an *overfitting sign* if its validation class loss rises while its training class loss still falls. All three models reach their best validation value in the last epoch and their validation losses fall until epoch 20, so longer training would probably help, and there is no sign of overfitting. All models get the same 20 epochs: the comparison is made at equal training budget, not at convergence.
 """)
 
 md("""
@@ -155,11 +155,17 @@ code("dh.comparison_table()")
 code("dh.parameters()")
 code("dh.summary()")
 md("""
-**On the board.** The table lists the insect models measured in the board study, through the ONNX QDQ path of Notebook 04 (section 11), one row per calibration variant; models without a board measurement are marked. Flash holds the weights and constants, RAM the activations of one inference.
+**On the board.** The table lists the insect models measured in the board study, through the ONNX QDQ path of Notebook 04 (split outputs, 300 IP102 calibration images), one row per calibration method; models without a board measurement are marked. Flash holds the weights and constants, RAM the activations of one inference.
 """)
 code("dh.board_table()")
 md("""
-**Comparing the two tables.** The board mAP is computed on 100 evenly sampled IP102 test images with the scorer of the board study (`board-benchmark/tools/score.py`), the table above on the full test split with Ultralytics' metrics. The two give different absolute values for the same model (YOLOv8n in FP32: 0.217 on the full test split, 0.410 on the 100 board images on the PC), so only differences inside one table are meaningful. Flash, RAM and board time do not depend on the test images.
+**Comparing the two tables.** The board mAP is computed on 100 evenly sampled IP102 test images with the scorer of the board study (`board-benchmark/tools/score.py`), the table above on the full test split with Ultralytics' metrics. The two give different absolute values for the same model, so only differences inside one table are meaningful. The 100 board images contain only 135 insects of 44 classes, so differences of a few points between the board rows are not confirmed. Flash, RAM and board time do not depend on the test images.
+
+**Whole test split with the board protocol.** To decide the ranking, the same ONNX QDQ files that run on the board were scored on the PC on all 3798 test images (`board-benchmark/tools/ip102_full.py`). The board computes like the PC (Notebook 04), so these numbers stand for the board accuracy. Each row is a paired comparison with a 95 % bootstrap interval; a difference is confirmed if the interval excludes zero.
+""")
+code("dh.full_test_table()")
+md("""
+**Reading.** MobileNetV2 with the YOLOv8n neck is the most accurate model, but its lead over YOLOv8n is small (+1.4 points in FP32 and +1.2 with Percentile, both not confirmed; +2.7 with MinMax, confirmed) and it costs about 40 % more time and 3.7 times the activation memory on the board. YOLO11n is confirmed to be less accurate than YOLOv8n in FP32 and with Percentile. With the ONNX QDQ path no model loses more than 1.3 points through INT8, while the INT8 TFLite export of the pipeline costs MobileNetV2 7.8 points (table at the top of this section). YOLOv8n is the best compromise of accuracy, time and memory on the STM32N6.
 """)
 
 md("""
